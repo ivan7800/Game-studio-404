@@ -13,7 +13,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0-rc.24'
+VERSION = '1.0.0-rc.25'
 OWNER = 'GAME-STUDIO-404-PRO-managed-v1'
 KEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
 MARKER = '.studio-install.json'

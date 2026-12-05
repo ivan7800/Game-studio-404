@@ -1,3 +1,9 @@
+## 1.0.0-rc.25 — Live Game Preview 404
+
+- Vista previa aislada de borradores del editor: topología, perfiles de combate, integridad, apertura en navegador y evidencia local.
+- Copia de un solo nivel; las salidas terminan la vista previa. Atlas de referencia y sin audio personalizado. Sin modificar mapas ni repositorios.
+- Pruebas unitarias, del botón Tk y del navegador en CI; publicación condicionada a la aceptación de Windows.
+
 ## 1.0.0-rc.24 — Visual Level Editor 404
 
 - Herramientas de arquitectura por dos esquinas, relleno contiguo y movimiento de entidades.

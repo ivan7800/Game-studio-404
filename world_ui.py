@@ -1,5 +1,8 @@
 """Tk tile editor. All edits stay in a draft until a new revision is saved."""
 import copy
+import queue
+import threading
+import live_preview
 import json
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
@@ -155,12 +158,35 @@ def open_editor(root,project):
     def export():
         if dirty():raise ValueError('Guarda una revisión antes de exportar.')
         status.set(str(world.export(project,state['saved']['id'])))
+    preview_busy=False
+    def preview():
+        nonlocal preview_busy
+        if preview_busy:return
+        if not messagebox.askyesno('Vista previa aislada','¿Crear y abrir una copia jugable del borrador? Las salidas terminarán este nivel. Se utilizan recursos de referencia, sin publicar ni guardar el mapa.',parent=win):return
+        snapshot=copy.deepcopy(state['map']);preview_busy=True;status.set('Preparando vista previa aislada…');preview_button.state(['disabled'])
+        results=queue.Queue()
+        def worker():
+            try:results.put((True,live_preview.prepare(project,snapshot)))
+            except Exception as e:results.put((False,str(e)))
+        def poll_preview():
+            nonlocal preview_busy
+            try:ok,value=results.get_nowait()
+            except queue.Empty:win.after(80,poll_preview);return
+            preview_busy=False;preview_button.state(['!disabled'])
+            if not ok:status.set('Vista previa bloqueada');messagebox.showerror('Vista previa',value,parent=win);return
+            status.set('Vista previa lista: '+str(value/'build'/'index.html'))
+            try:
+                if not live_preview.open_preview(value):messagebox.showinfo('Vista previa','Abre manualmente: '+str(value/'build'/'index.html'),parent=win)
+            except (ValueError,OSError,RuntimeError) as e:messagebox.showerror('Vista previa',str(e),parent=win)
+        threading.Thread(target=worker,daemon=True).start();win.after(80,poll_preview)
     bar=ttk.Frame(outer);bar.pack(fill='x')
     for i,(label,fn) in enumerate([('Nuevo',new),('Título',title),('Deshacer',undo),('Rehacer',redo),('Vincular GDD',bind),('Desvincular',unbind),('Validar',check),('Guardar revisión',save),('Exportar JSON',export)]):
         ttk.Button(bar,text=label,command=guard(fn)).grid(row=i//5,column=i%5,sticky='ew',padx=2,pady=2)
+    preview_button=ttk.Button(bar,text='Probar borrador',command=guard(preview));preview_button.grid(row=1,column=4,sticky='ew',padx=2,pady=2)
     for i in range(5):bar.columnconfigure(i,weight=1)
     tool.trace_add('write',cancel_tool)
     win.bind('<Escape>',cancel_tool);win.bind('<Control-z>',lambda e:undo());win.bind('<Control-y>',lambda e:redo())
     def close():
+        if preview_busy:messagebox.showinfo('Vista previa','La copia todavía se está preparando.',parent=win);return
         if not dirty() or messagebox.askyesno('Mapa','¿Cerrar y descartar borrador?',parent=win):win.destroy()
     win.protocol('WM_DELETE_WINDOW',close);chooser.bind('<<ComboboxSelected>>',guard(choose));canvas.bind('<Button-1>',guard(click));draw();return win

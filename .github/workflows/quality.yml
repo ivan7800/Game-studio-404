@@ -38,7 +38,7 @@ jobs:
         with:
           name: acceptance-${{ matrix.os }}
           path: acceptance-results/
-      - run: python -m compileall -q level_editor.py ai_creator.py project_manager.py smart_setup.py studio.py gui.py creative.py mcp_probe.py agents.py asset_studio.py playtest.py quality_gate.py publisher.py desktop.py desktop_shell.py desktop_views.py install.py mcp_session.py ohmygame_bridge.py game_use.py multimedia.py creative_canvas.py canvas_ui.py multi_agent.py agent_runner.py animation.py build_identity.py factory.py designer.py designer_ui.py world_builder.py world_ui.py combat.py combat_ui.py atmosphere.py atmosphere_ui.py runtime.py runtime_ui.py director.py director_ui.py verify_export.py acceptance.py
+      - run: python -m compileall -q live_preview.py level_editor.py ai_creator.py project_manager.py smart_setup.py studio.py gui.py creative.py mcp_probe.py agents.py asset_studio.py playtest.py quality_gate.py publisher.py desktop.py desktop_shell.py desktop_views.py install.py mcp_session.py ohmygame_bridge.py game_use.py multimedia.py creative_canvas.py canvas_ui.py multi_agent.py agent_runner.py animation.py build_identity.py factory.py designer.py designer_ui.py world_builder.py world_ui.py combat.py combat_ui.py atmosphere.py atmosphere_ui.py runtime.py runtime_ui.py director.py director_ui.py verify_export.py acceptance.py
       - name: Smoke GUI (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a python tests/desktop_smoke.py
@@ -48,3 +48,8 @@ jobs:
       - name: Smoke Visual Level Editor (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a python tests/level_editor_smoke.py
+      - name: Smoke Live Preview editor (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/live_preview_smoke.py
+      - name: Play a generated preview in Chromium
+        run: python tests/live_preview_browser.py
