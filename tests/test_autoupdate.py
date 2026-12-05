@@ -8,7 +8,8 @@ from unittest.mock import patch
 import autoupdate as au
 
 
-def fixture(tag='v1.0.0-rc.28', digest=None):
+def fixture(tag=None, digest=None):
+    tag=tag or 'v1.0.0-rc.'+str(au.version(au.studio.VERSION)[4]+1)
     def asset(name,size):return {'name':name,'state':'uploaded','size':size,'browser_download_url':au.asset_url(tag,name)}
     exe=asset(au.installer_name(tag),128);exe['digest']=digest
     return {'tag_name':tag,'draft':False,'prerelease':'-rc.' in tag,'assets':[exe,asset('SHA256SUMS.txt',120)],'body':'release notes'}

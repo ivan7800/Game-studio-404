@@ -155,3 +155,6 @@ tests/media_browser.py
 autoupdate.py
 tests/test_autoupdate.py
 MANUAL-AUTOUPDATE-RC27.md
+premium_ui.py
+tests/test_premium_ui.py
+MANUAL-PREMIUM-UI-RC28.md

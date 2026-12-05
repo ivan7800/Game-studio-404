@@ -1,4 +1,4 @@
-"""RC17 native desktop workspace; long-running operations do not block Tk."""
+"""RC28 native desktop workspace; long-running operations do not block Tk."""
 import json, threading, queue, tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 import studio
@@ -12,20 +12,21 @@ import project_manager
 import ai_creator
 import desktop_shell as shell_model
 import desktop_views as views
+import premium_ui as premium
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
-    palette={'bg':'#0b1420','panel':'#142233','surface':'#1c3043','text':'#e5edf5','muted':'#9eb1c5','accent':'#68d7c6','select':'#245566'}
+    palette=premium.PALETTE.copy()
     root.configure(bg=palette['bg']); root.option_add('*Toplevel.background',palette['panel']); style=ttk.Style(root); style.theme_use('clam')
     style.configure('.',font=('Segoe UI',10),background=palette['panel'],foreground=palette['text'],fieldbackground=palette['surface'])
-    style.configure('TButton',padding=(12,8),bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',relief='flat'); style.map('TButton',background=[('disabled',palette['panel']),('active',palette['select'])],foreground=[('disabled','#72879b')]); style.configure('Accent.TButton',background=palette['select'],foreground=palette['text'])
+    style.configure('TButton',padding=(10,7),bordercolor=palette['border'],lightcolor=palette['border'],darkcolor=palette['border'],relief='flat',anchor='w',background=palette['surface']); style.map('TButton',background=[('disabled',palette['panel']),('pressed',palette['select']),('active',palette['select'])],bordercolor=[('focus',palette['accent'])],foreground=[('disabled','#72879b')]); style.configure('Accent.TButton',background=palette['select'],foreground=palette['text']);style.configure('Header.TFrame',background=palette['bg']);style.configure('Header.TLabel',background=palette['bg'],foreground=palette['text'],font=('Segoe UI',19,'bold'));style.configure('HeaderBrand.TLabel',background=palette['bg'],foreground=palette['accent'],font=('Segoe UI',10,'bold'));style.configure('HeaderMuted.TLabel',background=palette['bg'],foreground=palette['muted']);style.configure('Card.TFrame',background=palette['surface']);style.configure('Context.TLabel',background=palette['surface'],foreground=palette['accent'],padding=(10,7),font=('Segoe UI',10,'bold'))
     style.configure('Title.TLabel',font=('Segoe UI',21,'bold')); style.configure('Section.TLabel',font=('Segoe UI',16,'bold')); style.configure('Muted.TLabel',foreground=palette['muted']); style.configure('Metric.TLabel',font=('Segoe UI',24,'bold'),foreground=palette['accent']); style.configure('Brand.TLabel',font=('Segoe UI',10,'bold'),foreground=palette['accent'])
     style.configure('Treeview',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',background=palette['bg'],fieldbackground=palette['bg'],foreground=palette['text'],rowheight=25,borderwidth=0); style.configure('Treeview.Heading',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',background=palette['surface'],foreground=palette['text'],font=('Segoe UI',10,'bold'));style.map('Treeview',background=[('selected',palette['select'])],foreground=[('selected','#ffffff')])
-    style.map('TCombobox',fieldbackground=[('readonly',palette['surface'])],foreground=[('readonly',palette['text'])],selectbackground=[('readonly',palette['surface'])],selectforeground=[('readonly',palette['text'])]); style.configure('TEntry',insertcolor=palette['text'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('TCombobox',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['text']);style.configure('Vertical.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TProgressbar',background=palette['accent'],troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('Metric.TFrame',background=palette['surface']);style.configure('MetricCaption.TLabel',background=palette['surface'],foreground=palette['muted']);style.configure('Metric.TLabel',background=palette['surface'])
+    style.map('TCombobox',fieldbackground=[('readonly',palette['surface'])],foreground=[('readonly',palette['text'])],selectbackground=[('readonly',palette['surface'])],selectforeground=[('readonly',palette['text'])]); style.configure('TEntry',insertcolor=palette['text'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('TCombobox',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['text']);style.configure('Vertical.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TProgressbar',background=palette['accent'],troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('Metric.TFrame',background=palette['surface']);style.configure('MetricCaption.TLabel',background=palette['surface'],foreground=palette['muted']);style.configure('Metric.TLabel',background=palette['surface'])
     shell=ttk.Frame(root,padding=14); shell.pack(fill='both',expand=True)
-    header=ttk.Frame(shell);header.pack(fill='x',pady=(0,10));brand=ttk.Frame(header);brand.pack(side='left')
-    ttk.Label(brand,text='404  /  DEVELOPMENT SUITE',style='Brand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404 PRO',style='Title.TLabel').pack(anchor='w')
-    ttk.Label(header,text=studio.VERSION+'  |  Entorno local',style='Muted.TLabel').pack(side='right',anchor='n',pady=8)
+    header=ttk.Frame(shell,padding=(12,8),style='Header.TFrame');header.pack(fill='x',pady=(0,10));brand=ttk.Frame(header,style='Header.TFrame');brand.pack(side='left')
+    ttk.Label(brand,text='UNIVERSO 404  /  ESTUDIO DE DESARROLLO',style='HeaderBrand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404 PRO',style='Header.TLabel').pack(anchor='w')
+    ttk.Label(header,text=studio.VERSION+'  |  Local',style='HeaderMuted.TLabel').pack(side='right',anchor='n',pady=8)
     body=ttk.Panedwindow(shell,orient='horizontal'); body.pack(fill='both',expand=True)
     left=ttk.Frame(body,padding=(4,4,12,4)); right=ttk.Frame(body,padding=(12,4,4,4)); body.add(left,weight=0); body.add(right,weight=1)
     ttk.Label(left,text='PROYECTO ACTIVO',style='Brand.TLabel').pack(anchor='w')
@@ -33,21 +34,21 @@ def run(smoke=False):
     search=ttk.Entry(left,textvariable=query,width=27);search.pack(fill='x',pady=(5,3));ttk.Label(left,text='Buscar por nombre',style='Muted.TLabel').pack(anchor='w')
     filters=ttk.Combobox(left,textvariable=state_filter,values=('Todos',*shell_model.STATUS_LABELS.values()),state='readonly',width=25);filters.pack(fill='x',pady=(4,4))
     project_list=ttk.Frame(left); project_list.pack(fill='x',pady=(0,4))
-    box=tk.Listbox(project_list,bg=palette['bg'],fg=palette['text'],selectbackground=palette['select'],selectforeground='#ffffff',font=('Segoe UI',10),exportselection=False,height=5,width=29,relief='flat',highlightthickness=0); box.pack(side='left',fill='both',expand=True)
+    box=tk.Listbox(project_list,bg=palette['bg'],fg=palette['text'],selectbackground=palette['select'],selectforeground='#ffffff',font=('Segoe UI',10),exportselection=False,height=5,width=29,relief='flat',highlightthickness=1,highlightbackground=palette['border'],highlightcolor=palette['accent']); box.pack(side='left',fill='both',expand=True)
     ps=ttk.Scrollbar(project_list,command=box.yview); ps.pack(side='right',fill='y'); box.configure(yscrollcommand=ps.set)
     summary=tk.StringVar(); ttk.Label(left,textvariable=summary,wraplength=230,style='Muted.TLabel').pack(anchor='w',pady=(0,8))
     ttk.Separator(left).pack(fill='x',pady=(0,8));ttk.Label(left,text='ÁREAS DE TRABAJO',style='Brand.TLabel').pack(anchor='w')
     nav_frame=ttk.Frame(left); nav_frame.pack(fill='both',expand=True,pady=4)
     nav=ttk.Treeview(nav_frame,show='tree',selectmode='browse',height=10);nav.column('#0',width=245,minwidth=195,stretch=True);nav.pack(side='left',fill='both',expand=True)
-    ns=ttk.Scrollbar(nav_frame,command=nav.yview);ns.pack(side='right',fill='y');nav.configure(yscrollcommand=ns.set);nav.tag_configure('group',foreground=palette['accent'],font=('Segoe UI',9,'bold'))
+    ns=ttk.Scrollbar(nav_frame,command=nav.yview);ns.pack(side='right',fill='y');nav.configure(yscrollcommand=ns.set);nav.tag_configure('group',foreground=palette['accent'],font=('Segoe UI',9,'bold'));nav.tag_configure('module',font=('Segoe UI',10))
     modules=tuple(shell_model.MODULES)
     for i,(group,members) in enumerate(shell_model.GROUPS):
         gid='group-'+str(i);nav.insert('','end',iid=gid,text=group,open=True,tags=('group',))
-        for m in members:nav.insert(gid,'end',iid=m,text=shell_model.MODULES[m][0])
+        for m in members:nav.insert(gid,'end',iid=m,text=shell_model.MODULES[m][0],tags=('module',))
     section=tk.StringVar(value='Inicio'); section_label=tk.StringVar(); description=tk.StringVar(); context=tk.StringVar(value='Ningún proyecto seleccionado')
-    ttk.Label(right,textvariable=section_label,style='Section.TLabel').pack(anchor='w');ttk.Label(right,textvariable=context,style='Brand.TLabel').pack(anchor='w',pady=(5,3));ttk.Label(right,textvariable=description,style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(0,10))
+    ttk.Label(right,textvariable=section_label,style='Section.TLabel').pack(anchor='w');ttk.Label(right,textvariable=context,style='Context.TLabel').pack(fill='x',pady=(5,3));ttk.Label(right,textvariable=description,style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(0,10))
     tool_panel=ttk.Frame(right); tool_panel.pack(fill='x'); bar=tool_panel
-    panels={m:ttk.Frame(tool_panel) for m in modules}
+    panels={m:ttk.Frame(tool_panel) for m in modules};action_index={m:[] for m in modules};layout_cols=2
     for panel in panels.values():
         panel.columnconfigure(0,weight=1,uniform='actions');panel.columnconfigure(1,weight=1,uniform='actions')
     home_panel=ttk.Frame(right);home_metrics=ttk.Frame(home_panel);home_metrics.pack(fill='x',pady=(0,10))
@@ -55,16 +56,19 @@ def run(smoke=False):
     for i,title in enumerate(('Proyectos registrados','Copias locales','Sin copia Git local')):
         f=ttk.Frame(home_metrics,padding=10,style='Metric.TFrame');f.grid(row=0,column=i,sticky='nsew',padx=(0,7) if i<2 else 0);home_metrics.columnconfigure(i,weight=1,uniform='metrics');ttk.Label(f,text=title,style='MetricCaption.TLabel').pack(anchor='w');ttk.Label(f,textvariable=metrics[i],style='Metric.TLabel').pack(anchor='w')
     ttk.Label(home_panel,text='Cartera de videojuegos',style='Section.TLabel').pack(anchor='w',pady=(2,6))
-    home_tree=views.table(home_panel,[('name','Proyecto',230),('state','Estado local',175),('repo','Repositorio',230)],rows=4)
-    ttk.Label(home_panel,text='Selecciona un proyecto de la tabla o del panel lateral. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620).pack(anchor='w',pady=(6,8))
+    home_tree=views.table(home_panel,[('name','Proyecto',210),('state','Estado local',155),('repo','Repositorio',210)],rows=4)
+    for tag,color in [('local',palette['accent']),('review',palette['warning']),('pending',palette['muted']),('danger',palette['danger'])]:home_tree.tag_configure(tag,foreground=color)
+    home_note=ttk.Label(home_panel,text='Selecciona un proyecto. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620);home_note.pack(anchor='w',pady=(4,4))
     shortcuts=ttk.Frame(home_panel);shortcuts.pack(fill='x',pady=(0,8))
-    for i,(m,label) in enumerate((('Creative Engine','Estudio multimedia'),('Agent Engine','Centro de agentes'),('Quality Gate','Control de calidad'),('Configuración','Configuración'))):
-        shortcuts.columnconfigure(i%2,weight=1);ttk.Button(shortcuts,text=label,command=lambda m=m:open_module(m),style='Accent.TButton').grid(row=i//2,column=i%2,sticky='ew',padx=3,pady=3)
-    tools_status=tk.StringVar(value='');ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(4,0))
+    for i,(m,label) in enumerate((('Game Factory','Crear videojuego'),('World Builder','Diseñar niveles'),('Asset Studio','Biblioteca multimedia'),('Playtest','Probar juego'),('Quality Gate','Control de calidad'),('Configuración','Configuración'))):
+        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:open_module(m),style='Accent.TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
+    tools_status=tk.StringVar(value='');tools_label=ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650);tools_label.pack(anchor='w',pady=(4,0))
+    # Allocate bottom controls before the flexible table so compact windows do not clip them.
+    tools_label.pack_configure(side='bottom',before=home_tree.master,fill='x');shortcuts.pack_configure(side='bottom',before=home_tree.master);home_note.pack_configure(side='bottom',before=home_tree.master,fill='x')
     output_area=ttk.Frame(right)
     result_header=ttk.Frame(output_area);result_header.pack(fill='x',pady=(0,5));result_title=tk.StringVar(value='Resultados de operaciones');ttk.Label(result_header,textvariable=result_title,style='Brand.TLabel',wraplength=570).pack(side='left',anchor='w')
     output_body=ttk.Frame(output_area);output_body.pack(fill='both',expand=True)
-    output=tk.Text(output_body,bg=palette['bg'],fg=palette['text'],insertbackground='white',wrap='word',font=('Consolas',10),state='disabled',relief='flat',padx=10,pady=8);output.pack(side='left',fill='both',expand=True)
+    output=tk.Text(output_body,bg=palette['bg'],fg=palette['text'],insertbackground='white',wrap='word',font=('Consolas',10),state='disabled',relief='flat',padx=10,pady=8,highlightthickness=1,highlightbackground=palette['border'],highlightcolor=palette['accent']);output.pack(side='left',fill='both',expand=True)
     oscr=ttk.Scrollbar(output_body,command=output.yview); oscr.pack(side='right',fill='y'); output.configure(yscrollcommand=oscr.set)
     def copy_output():
         root.clipboard_clear();root.clipboard_append(output.get('1.0','end-1c'))
@@ -97,7 +101,7 @@ def run(smoke=False):
             box.delete(0,'end');home_tree.delete(*home_tree.get_children())
             if active not in {p['project'] for p in visible}:active=None
             for i,p in enumerate(visible):
-                n=p['project'];box.insert('end',n);home_tree.insert('','end',iid=n,values=(n,shell_model.STATUS_LABELS.get(p['status'],p['status']),p.get('url','')))
+                n=p['project'];box.insert('end',n);home_tree.insert('','end',iid=n,values=(n,shell_model.STATUS_LABELS.get(p['status'],p['status']),p.get('url','')),tags=(premium.status_tag(p['status']),))
                 if n==active:box.selection_set(i);box.see(i);home_tree.selection_set(n)
             summary.set(f"{len(visible)} visibles / {data['registered']} registrados")
             context_update()
@@ -160,9 +164,46 @@ def run(smoke=False):
         if busy:return
         try:refresh();status.set('Cartera actualizada')
         except Exception as e:status.set('Error de catálogo: '+str(e))
-    ttk.Button(header,text='Actualizar cartera',command=refresh_safe).pack(side='right',padx=12)
+    ttk.Button(header,text='Actualizar cartera',command=refresh_safe).pack(side='right',padx=5)
     root.bind('<Control-f>',lambda e:search.focus_set() if not busy else None)
     root.bind('<F5>',lambda e:refresh_safe())
+    def reflow(event=None):
+        nonlocal layout_cols
+        width=right.winfo_width()
+        if width<=1:return
+        cols=premium.action_columns(width)
+        if cols==layout_cols:return
+        layout_cols=cols
+        for m,panel in panels.items():
+            for i in range(3):panel.columnconfigure(i,weight=1 if i<cols else 0,uniform='actions' if i<cols else '')
+            for i,b in enumerate(action_index[m]):b.grid_configure(row=i//cols,column=i%cols)
+    right.bind('<Configure>',reflow,add='+')
+    def tool_finder():
+        win=tk.Toplevel(root);win.title('Buscar herramientas · 404');win.transient(root);win.grab_set();win.geometry('640x440');win.minsize(480,320)
+        frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text='Buscar herramientas',style='Section.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Navega hasta una herramienta. No ejecuta operaciones.',style='Muted.TLabel').pack(anchor='w',pady=(4,8))
+        term=tk.StringVar();entry=ttk.Entry(frame,textvariable=term);entry.pack(fill='x',pady=(0,8))
+        listing=tk.Listbox(frame,bg=palette['bg'],fg=palette['text'],selectbackground=palette['select'],exportselection=False,highlightthickness=1,highlightcolor=palette['accent']);listing.pack(fill='both',expand=True)
+        matches=[]
+        def update(*_):
+            matches[:]=premium.find_tools(term.get(),shell_model.MODULES,{m:[b.cget('text') for b in bs] for m,bs in action_index.items()});listing.delete(0,'end')
+            for _,_,label in matches:listing.insert('end',label)
+            if matches:listing.selection_set(0)
+        def go(event=None):
+            sel=listing.curselection()
+            if not sel:return
+            m,action,_=matches[sel[0]];win.destroy();open_module(m)
+            if action:
+                for b in action_index[m]:
+                    if b.cget('text')==action:b.focus_set();break
+        def down(event):
+            if listing.size():listing.focus_set()
+            return 'break'
+        ttk.Button(frame,text='Ir a herramienta',command=go,style='Accent.TButton').pack(anchor='e',pady=(8,0))
+        term.trace_add('write',update);entry.bind('<Down>',down);entry.bind('<Return>',go);listing.bind('<Return>',go);listing.bind('<Double-Button-1>',go);win.bind('<Escape>',lambda e:win.destroy());update();entry.focus_set();return win
+    ttk.Button(header,text='Buscar herramientas  Ctrl+K',command=tool_finder,style='Accent.TButton').pack(side='right',padx=5)
+    root.bind('<Control-k>',lambda e:tool_finder())
     def project_task(action,fn):
         try:n=selected(); task(action,lambda:fn(n))
         except ValueError as e:messagebox.showerror('Proyecto',str(e))
@@ -192,7 +233,7 @@ def run(smoke=False):
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
-        index=len(panels[group].winfo_children());b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//2,column=index%2,sticky='ew',padx=3,pady=3);buttons.append(b)
+        index=len(action_index[group]);b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//layout_cols,column=index%layout_cols,sticky='ew',padx=3,pady=3);buttons.append(b);action_index[group].append(b)
     def import_repos():
         raw=simpledialog.askstring('Importar repositorios','Pega URL HTTPS de GitHub separadas por espacios o punto y coma:',parent=root)
         if not raw:return
@@ -443,7 +484,7 @@ def run(smoke=False):
         toolbar=ttk.Frame(frame);toolbar.pack(fill='x',pady=(0,8));search_asset=tk.StringVar();ttk.Label(toolbar,text='Buscar recurso:').pack(side='left');ttk.Entry(toolbar,textvariable=search_asset).pack(side='left',fill='x',expand=True,padx=8)
         body=ttk.Panedwindow(frame,orient='horizontal');body.pack(fill='both',expand=True);catalog_frame=ttk.Frame(body,padding=(0,0,8,0));preview_frame=ttk.Frame(body,padding=(8,0,0,0));body.add(catalog_frame,weight=1);body.add(preview_frame,weight=1)
         listing=views.table(catalog_frame,[('filename','Recurso',220),('type','Formato',75),('state','Integridad',90)],rows=10)
-        records=[];visible={};count=tk.StringVar();ttk.Label(catalog_frame,textvariable=count,style='Muted.TLabel').pack(anchor='w',pady=6)
+        filterbar=ttk.Frame(catalog_frame);filterbar.pack(fill='x',before=listing.master);asset_kind=tk.StringVar(value='Todos');asset_integrity=tk.StringVar(value='Todos');ttk.Combobox(filterbar,textvariable=asset_kind,values=('Todos','Imagen','Audio','Vídeo / 3D','Otros'),state='readonly',width=12).pack(side='left',padx=2,pady=(0,5));ttk.Combobox(filterbar,textvariable=asset_integrity,values=('Todos','Íntegro','Revisar'),state='readonly',width=10).pack(side='left',padx=2,pady=(0,5));records=[];visible={};count=tk.StringVar();ttk.Label(catalog_frame,textvariable=count,style='Muted.TLabel').pack(anchor='w',pady=6)
         preview=ttk.Label(preview_frame,text='Selecciona un recurso',anchor='center');preview.pack(fill='x',pady=8)
         info=views.detail(preview_frame)
         controls=ttk.Frame(frame);controls.pack(fill='x',pady=(10,0));edit_buttons=[]
@@ -470,7 +511,7 @@ def run(smoke=False):
             for rec in records:
                 filename=rec.get('filename',rec.get('id',''))
                 fmt=rec.get('asset','').rsplit('.',1)[-1].upper() if rec.get('asset') else '—'
-                if term not in (filename+' '+fmt+' '+rec['id']).casefold():continue
+                if not premium.matches_asset(rec,term,asset_kind.get(),asset_integrity.get()):continue
                 visible[rec['id']]=rec;listing.insert('','end',iid=rec['id'],values=(filename,fmt,rec.get('integrity','ERROR')))
             count.set(f'{len(visible)} de {len(records)} recursos')
             if selected_id in visible:listing.selection_set(selected_id);inspect()
@@ -497,7 +538,7 @@ def run(smoke=False):
                 except Exception as e:messagebox.showerror('Biblioteca',str(e),parent=win)
         for label,fn in [('Cuadrícula',grid_check),('Escalar x2',lambda:edit('scale')),('Recortar alpha',lambda:edit('trim')),('Voltear',lambda:edit('flip')),('Reutilizar',share)]:
             b=ttk.Button(controls,text=label,command=fn);b.pack(side='left',padx=(0,4));edit_buttons.append(b)
-        listing.bind('<<TreeviewSelect>>',inspect);search_asset.trace_add('write',display);reload();return win
+        listing.bind('<<TreeviewSelect>>',inspect);search_asset.trace_add('write',display);asset_kind.trace_add('write',display);asset_integrity.trace_add('write',display);reload();return win
     button(tool_panel,'Asset Studio 404',asset_window)
     def multimedia_window():
         try:
@@ -844,8 +885,19 @@ def run(smoke=False):
                 if viewer.title().startswith('Biblioteca') and tree.item(tree.get_children()[0],'values')[1] in ('PNG','JPG','JPEG','WEBP','GIF') and tree.item(tree.get_children()[0],'values')[2]=='OK':
                     assert any(isinstance(w,ttk.Label) and getattr(w,'image',None) for w in descendants(viewer))
             viewer.destroy()
+        finder=tool_finder();root.update();entry=next(w for w in descendants(finder) if isinstance(w,ttk.Entry));entry.insert(0,'multimedia engine 404');root.update();lst=next(w for w in descendants(finder) if isinstance(w,tk.Listbox));assert lst.size()==1,lst.get(0,'end')
+        next(w for w in descendants(finder) if isinstance(w,ttk.Button) and w.cget('text')=='Ir a herramienta').invoke();root.update();assert section.get()=='Asset Studio' and not busy and selected()==first
         root.geometry('1000x660');open_module('Inicio');root.update();assert shortcuts.winfo_height()>10 and home_tree.winfo_height()>25
-        root.geometry('1320x820');root.update();factory_window(); root.update_idletasks()
+        assert all(w.winfo_ismapped() and w.winfo_rooty()+w.winfo_height()<=root.winfo_rooty()+root.winfo_height() for w in shortcuts.winfo_children())
+        open_module('Configuración');root.update();assert output.winfo_height()>50
+        root.geometry('1500x900');root.update();assert layout_cols==3
+        open_module('Inicio');root.update()
+        root.geometry('1320x820');root.update();
+        import os
+        if os.environ.get('GS404_UI_SCREENSHOT'):
+            from PIL import ImageGrab
+            root.update();ImageGrab.grab(bbox=(root.winfo_rootx(),root.winfo_rooty(),root.winfo_rootx()+root.winfo_width(),root.winfo_rooty()+root.winfo_height())).save(os.environ['GS404_UI_SCREENSHOT'])
+        factory_window(); root.update_idletasks()
         windows=[w for w in root.winfo_children() if isinstance(w,tk.Toplevel)]
         assert len(windows)==1 and windows[0].winfo_ismapped()
         windows[0].destroy()

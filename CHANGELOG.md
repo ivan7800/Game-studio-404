@@ -1,3 +1,9 @@
+## 1.0.0-rc.28 — Premium UI 404
+
+- Navegación por herramientas con Ctrl+K, sin ejecución implícita.
+- Dashboard, estados, controles con foco visible, columnas adaptativas y filtros de biblioteca.
+- Pruebas del actualizador con candidato posterior a la versión instalada.
+
 ## 1.0.0-rc.27 — AutoUpdate 404
 
 - Consulta explícita de versiones oficiales, selección semántica y canal RC/estable.

@@ -37,7 +37,7 @@ func python() string {
 }
 func run() error {
  uninstall:=len(os.Args)==2&&os.Args[1]=="--uninstall"; if len(os.Args)>1&&!uninstall{return fmt.Errorf("argumento no admitido")}
- fmt.Println("GAME-STUDIO-404 PRO | RC27 | Instalador Windows x64")
+ fmt.Println("GAME-STUDIO-404 PRO | RC28 | Instalador Windows x64")
  if uninstall {if !ask("Cierra GAME STUDIO 404 si esta abierto. Desinstalar el programa y sus accesos directos? Se conservan proyectos y recursos fuera del directorio de instalacion."){return nil}} else {if !ask("Cierra GAME STUDIO 404 si esta abierto. Instalar o actualizar para el usuario actual? Se descargaran dependencias de Python y Chromium si lo autorizas."){return nil}}
  p:=python();if p=="" {if uninstall{return fmt.Errorf("Python no disponible; consulta el manual de desinstalacion")}; if !ask("No se encontro Python compatible. Instalar Python 3.12 desde WinGet y aceptar los acuerdos del paquete y origen?"){return fmt.Errorf("Python necesario")}; c:=exec.Command("winget.exe","install","--id","Python.Python.3.12","--exact","--source","winget","--scope","user","--accept-package-agreements","--accept-source-agreements","--disable-interactivity");c.Stdout=os.Stdout;c.Stderr=os.Stderr;if e:=c.Run();e!=nil{return fmt.Errorf("WinGet: %w",e)};for i:=0;i<5&&p=="";i++ {p=python();if p==""{time.Sleep(time.Second)}};if p==""{return fmt.Errorf("Python instalado pero no detectable; vuelve a abrir el instalador")}}
  dir,e:=os.MkdirTemp("","gs404-setup-");if e!=nil{return e};defer os.RemoveAll(dir);if e=unpack(dir);e!=nil{return e}

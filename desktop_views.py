@@ -28,8 +28,9 @@ def table(parent,columns,rows=9):
     tree=ttk.Treeview(frame,columns=[c[0] for c in columns],show='headings',height=rows,selectmode='browse')
     for key,label,width in columns:
         tree.heading(key,text=label); tree.column(key,width=width,minwidth=60,stretch=key==columns[-1][0])
-    scroll=ttk.Scrollbar(frame,orient='vertical',command=tree.yview); scroll.pack(side='right',fill='y')
-    tree.configure(yscrollcommand=scroll.set); tree.pack(fill='both',expand=True)
+    scroll=ttk.Scrollbar(frame,orient='vertical',command=tree.yview); scroll.grid(row=0,column=1,sticky='ns')
+    horizontal=ttk.Scrollbar(frame,orient='horizontal',command=tree.xview);horizontal.grid(row=1,column=0,sticky='ew')
+    tree.configure(yscrollcommand=scroll.set,xscrollcommand=horizontal.set);tree.grid(row=0,column=0,sticky='nsew');frame.rowconfigure(0,weight=1);frame.columnconfigure(0,weight=1)
     return tree
 
 
