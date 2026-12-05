@@ -6,6 +6,7 @@ import creative
 import mcp_probe
 import agents
 import desktop
+import smart_setup
 import desktop_shell as shell_model
 import desktop_views as views
 
@@ -186,7 +187,7 @@ def run(smoke=False):
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
             'Game Director':('Abrir Game Director',),
-            'Configuración':('Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
+            'Configuración':('Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(panels[group].winfo_children());b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//2,column=index%2,sticky='ew',padx=3,pady=3);buttons.append(b)
     button(tool_panel,'Añadir repositorio',add); button(tool_panel,'Clonar copia local',lambda:project_task('Clonando…',studio.clone)); button(tool_panel,'Auditar / inventario',lambda:project_task('Auditando…',lambda n:json.dumps(studio.audit(n)[0],ensure_ascii=False,indent=2))); button(tool_panel,'Abrir GitHub',lambda:project_task('Abriendo GitHub…',lambda n:studio.webbrowser.open(studio.catalog()[n])))
@@ -656,8 +657,16 @@ def run(smoke=False):
     button(tool_panel,'Abrir Game Director',director_window)
     def set_launcher():
         f=filedialog.askopenfilename(parent=root,title='Selecciona JSON MCP (solo se guarda la ruta)',filetypes=[('JSON','*.json')])
-        if f: task('Guardando ruta MCP…',lambda:desktop.set_mcp_config(f))
-        elif messagebox.askyesno('Launcher MCP','¿Quitar la ruta guardada?',parent=root): task('Quitando ruta MCP…',lambda:desktop.set_mcp_config(''))
+        if f: task('Validando ruta MCP…',lambda:smart_setup.configure_launcher(f))
+    def clear_launcher():
+        if messagebox.askyesno('Launcher MCP','¿Quitar la ruta guardada? No se elimina el archivo original.',parent=root):
+            task('Quitando ruta MCP…',lambda:desktop.set_mcp_config(''))
+    def smart_mcp():
+        if messagebox.askyesno('Conexión MCP','Se ejecutará el launcher seleccionado con sus argumentos y entorno. Solo continúa si confías en él. Se solicita únicamente descubrimiento de herramientas; no se solicita generación ni pago.',parent=root):
+            task('Descubrimiento MCP…',lambda:json.dumps(smart_setup.probe_mcp(trusted=True),ensure_ascii=False,indent=2))
+    def smart_browser():
+        if messagebox.askyesno('Chromium','¿Probar el navegador en un proyecto temporal aislado? No se modifican tus juegos.',parent=root):
+            task('Probando navegador…',lambda:json.dumps(smart_setup.probe_browser(),ensure_ascii=False,indent=2))
     def open_data():
         studio.HOME.mkdir(parents=True,exist_ok=True)
         import os, subprocess, sys
@@ -666,7 +675,12 @@ def run(smoke=False):
         return str(studio.HOME)
     button(bar,'Ver dashboard',lambda:task('Dashboard…',lambda:json.dumps(desktop.dashboard(),ensure_ascii=False,indent=2)))
     button(bar,'Diagnóstico de escritorio',lambda:task('Diagnóstico…',lambda:json.dumps(desktop.diagnostics(),ensure_ascii=False,indent=2)))
+    button(bar,'Smart Setup 404',lambda:task('Diagnóstico inicial…',lambda:smart_setup.render(smart_setup.scan())))
+    button(bar,'Probar navegador aislado',smart_browser)
+    button(bar,'Probar conexión MCP',smart_mcp)
+    button(bar,'Exportar diagnóstico',lambda:task('Exportando diagnóstico…',smart_setup.export_report))
     button(bar,'Configurar launcher MCP',set_launcher)
+    button(bar,'Quitar launcher MCP',clear_launcher)
     button(bar,'Copia de configuración',lambda:task('Copia local…',desktop.backup))
     button(bar,'Abrir carpeta de datos',lambda:task('Abriendo carpeta…',open_data))
     def close():
@@ -690,6 +704,14 @@ def run(smoke=False):
         for m in modules:
             open_module(m);root.update_idletasks()
             for b in panels[m].winfo_children():assert b.winfo_ismapped(),(m,b.cget('text'))
+        open_module('Configuración');root.update_idletasks()
+        setup_button=next(b for b in panels['Configuración'].winfo_children() if b.cget('text')=='Smart Setup 404')
+        setup_button.invoke()
+        import time
+        deadline=time.monotonic()+10
+        while busy and time.monotonic()<deadline:
+            root.update();time.sleep(.02)
+        assert not busy and 'SMART SETUP 404' in output.get('1.0','end-1c')
         def descendants(widget):
             for child in widget.winfo_children():
                 yield child

@@ -1,3 +1,10 @@
+## 1.0.0-rc.21 — Smart Setup 404
+
+- Diagnóstico pasivo de herramientas, REA MCP y launcher OhMyGame.
+- Validación del JSON antes de guardar; cancelar no cambia la configuración.
+- Pruebas opcionales aisladas y exportación de diagnóstico sin secretos.
+- Conservación del escritorio y del inventario de instalación.
+
 # 1.0.0-rc.20 — Final Acceptance
 
 - Diagnóstico de herramientas, dependencias, Chromium y descubrimiento MCP opcional.

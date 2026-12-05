@@ -24,7 +24,7 @@ MODULES = {
     'Playtest': ('Pruebas de juego', 'Playtest Chromium y escenarios interactivos GAME USE.'),
     'Quality Gate': ('Control de calidad', 'Auditorías y evidencias locales. No certifica publicación.'),
     'GitHub Publisher': ('Versiones y GitHub', 'Inspección de cambios, planes y publicación autorizada.'),
-    'Configuración': ('Configuración', 'Diagnóstico local, launcher MCP y copia de configuración.'),
+    'Configuración': ('Configuración', 'Smart Setup 404, diagnóstico de herramientas, launcher MCP y copia de configuración.'),
 }
 GROUPS = (
     ('ESPACIO DE TRABAJO', ('Inicio', 'Proyectos')),

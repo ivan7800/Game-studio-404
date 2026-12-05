@@ -127,3 +127,6 @@ ACEPTACION-FINAL-WINDOWS.bat
 MANUAL-ACEPTACION-RC20.md
 final_acceptance.py
 tests/test_rc20_acceptance.py
+smart_setup.py
+tests/test_smart_setup.py
+MANUAL-SMART-SETUP-RC21.md

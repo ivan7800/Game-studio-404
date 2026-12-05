@@ -1,8 +1,12 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.20
+# GAME-STUDIO-404 PRO · 1.0.0-rc.21
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
-## RC20 — Final Acceptance (empieza aquí)
+## RC21 — Smart Setup 404 (empieza aquí)
+
+En **Configuración → Smart Setup 404** detecta Git, Node, Bun, Codex y REA; valida el launcher de OhMyGame y exporta un informe sin secretos. Las pruebas MCP y Chromium son opcionales y requieren confirmación. Consulta [MANUAL-SMART-SETUP-RC21.md](MANUAL-SMART-SETUP-RC21.md). No se instala ningún proveedor automáticamente.
+
+## RC20 — Final Acceptance
 
 Ejecuta `ACEPTACION-FINAL-WINDOWS.bat` o `python final_acceptance.py`. Consulta [MANUAL-ACEPTACION-RC20.md](MANUAL-ACEPTACION-RC20.md). Los resultados no autorizan publicación ni certifican GOLD.
 
