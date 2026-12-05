@@ -8,6 +8,7 @@ import agents
 import desktop
 import smart_setup
 import project_manager
+import ai_creator
 import desktop_shell as shell_model
 import desktop_views as views
 
@@ -181,7 +182,7 @@ def run(smoke=False):
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404'),
             'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet'),
             'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
-            'Game Factory':('Abrir Game Factory',),
+            'Game Factory':('Abrir Game Factory','AI Game Creator 404','Abrir prototipo creado','Plan IA del prototipo'),
             'Game Designer':('Abrir Game Designer',),
             'World Builder':('Abrir Visual World Builder',),
             'Combat Intelligence':('Abrir Combat Intelligence',),
@@ -646,6 +647,33 @@ def run(smoke=False):
         listing.bind('<<ListboxSelect>>',display)
         if records: listing.selection_set(0); display()
     button(tool_panel,'Abrir Game Factory',factory_window)
+    def creator_new():
+        try: n=selected()
+        except ValueError as e:messagebox.showerror('AI Game Creator',str(e),parent=root);return
+        title=simpledialog.askstring('AI Game Creator','Título del nuevo prototipo:',parent=root)
+        if not title:return
+        description=simpledialog.askstring('Idea del juego','Describe el mundo, género y objetivo (máximo 1600 caracteres):',parent=root)
+        if not description:return
+        try: plan=ai_creator.suggest(title,description)
+        except ValueError as e:messagebox.showerror('AI Game Creator',str(e),parent=root);return
+        prompt='Perfil propuesto: '+plan['design']['genre']+'\nNiveles: '+', '.join(l['name'] for l in plan['design']['levels'])+'\n\n'+'\n'.join(plan['limitations'])+'\n\nSe guardarán nuevas revisiones aisladas en '+n+'. ¿Crear prototipo?'
+        if messagebox.askyesno('Revisar propuesta',prompt,parent=root):
+            task('Creando prototipo local…',lambda:ai_creator.render(ai_creator.create(n,title,description,approved=True,expected=ai_creator.digest(plan))))
+    def creator_open():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('AI Game Creator',str(e),parent=root);return
+        ident=simpledialog.askstring('Prototipo','ID de creación (aparece en el informe):',parent=root)
+        if ident and messagebox.askyesno('Abrir juego','¿Confías en los archivos locales del prototipo y autorizas abrirlos en tu navegador?',parent=root):
+            task('Abriendo prototipo…',lambda:studio.webbrowser.open(ai_creator.prototype_path(n,ident).resolve().as_uri()))
+    def creator_agents():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('AI Game Creator',str(e),parent=root);return
+        ident=simpledialog.askstring('Plan de especialistas','ID de creación:',parent=root)
+        if ident and messagebox.askyesno('Plan IA','¿Preparar un plan para los once especialistas sobre la copia Git limpia? No ejecuta agentes ni publica.',parent=root):
+            task('Preparando plan IA…',lambda:json.dumps(ai_creator.prepare_agents(n,ident,approved=True),ensure_ascii=False,indent=2))
+    button(tool_panel,'AI Game Creator 404',creator_new)
+    button(tool_panel,'Abrir prototipo creado',creator_open)
+    button(tool_panel,'Plan IA del prototipo',creator_agents)
     def designer_window():
         try:
             from designer_ui import open_editor
@@ -753,6 +781,13 @@ def run(smoke=False):
         while busy and time.monotonic()<deadline:
             root.update();time.sleep(.02)
         assert not busy and '"branch": "main"' in output.get('1.0','end-1c')
+        open_module('Game Factory');root.update_idletasks()
+        create_button=next(b for b in panels['Game Factory'].winfo_children() if b.cget('text')=='AI Game Creator 404')
+        with patch.object(simpledialog,'askstring',side_effect=['El umbral','Terror cósmico en ruinas']),patch.object(messagebox,'askyesno',return_value=True):create_button.invoke()
+        deadline=time.monotonic()+15
+        while busy and time.monotonic()<deadline:
+            root.update();time.sleep(.02)
+        assert not busy and 'AI GAME CREATOR 404 — Prototipo exportado' in output.get('1.0','end-1c'),output.get('1.0','end-1c')
         def descendants(widget):
             for child in widget.winfo_children():
                 yield child

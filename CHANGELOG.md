@@ -1,3 +1,9 @@
+## 1.0.0-rc.23 — AI Game Creator 404
+
+- Borrador por lenguaje natural y cuatro perfiles temáticos, con revisión previa.
+- GDD, tres mapas conectados, combate y exportación local verificada; prompt y plan opcional de especialistas.
+- Sin llamadas externas, sin cambios en checkout ni publicación.
+
 ## 1.0.0-rc.22 — GitHub Project Manager
 
 - Importación asistida de repositorios, inspección Git, creación de ramas locales y consultas GitHub de solo lectura.

@@ -1,6 +1,10 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.22
+# GAME-STUDIO-404 PRO · 1.0.0-rc.23
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
+
+## RC23 — AI Game Creator 404
+
+En Producción de juegos → AI Game Creator 404, describe una idea y revisa la propuesta. Genera tres mapas, GDD, perfiles de combate y exportación web independiente por reglas y plantillas; no es un LLM local. Consulta [MANUAL-AI-CREATOR-RC23.md](MANUAL-AI-CREATOR-RC23.md). No toca el repositorio ni ejecuta proveedores.
 
 ## RC22 — GitHub Project Manager
 

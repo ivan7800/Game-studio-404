@@ -11,7 +11,7 @@ MODULES = {
     'Inicio': ('Inicio', 'Resumen de proyectos y acceso directo a las áreas de producción.'),
     'Proyectos': ('Proyectos', 'Importación asistida, estado Git, ramas locales y consultas GitHub; selecciona el juego activo.'),
     'Game Director': ('Dirección de juego', 'Objetivos, decisiones y coherencia de la experiencia.'),
-    'Game Factory': ('Producción de juegos', 'Campañas de trabajo con evidencia y revisión en cada etapa.'),
+    'Game Factory': ('Producción de juegos', 'AI Game Creator: prototipos locales y campañas con evidencia y revisión.'),
     'Game Designer': ('Diseño de juego', 'Mecánicas, documentación de diseño y estructura de campaña.'),
     'World Builder': ('Diseño de mundos', 'Editor visual de mapas y niveles.'),
     'Combat Intelligence': ('Combate e IA', 'Diseño y simulación de enemigos y jefes.'),
