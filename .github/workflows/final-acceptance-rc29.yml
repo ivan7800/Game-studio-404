@@ -1,0 +1,121 @@
+name: Final acceptance RC29
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/final-acceptance-rc29.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  updater:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install published RC28, obtain RC29 through installed updater and validate upgrade
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GAME_STUDIO_HOME = Join-Path $env:RUNNER_TEMP 'final-rc29-data'
+          New-Item -ItemType Directory -Force $env:GAME_STUDIO_HOME | Out-Null
+          $fixture = Join-Path $env:GAME_STUDIO_HOME 'keep.txt'
+          Set-Content $fixture 'keep'
+          $base = 'https://github.com/ivan7800/Game-studio-404/releases/download/v1.0.0-rc.28'
+          $old = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-RC28-Setup-x64.exe'
+          $sum = Join-Path $env:RUNNER_TEMP 'RC28-SHA256SUMS.txt'
+          Invoke-WebRequest "$base/GAME-STUDIO-404-PRO-RC28-Setup-x64.exe" -OutFile $old
+          Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile $sum
+          $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-RC28-Setup-x64\.exe$' }
+          if (!$line -or (Get-FileHash $old -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw 'RC28 checksum mismatch' }
+          @('s','n','') | & $old
+          if ($LASTEXITCODE -ne 0) { throw 'RC28 installer failed' }
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
+          $first = Get-ItemProperty $key
+          if ($first.DisplayVersion -ne '1.0.0-rc.28') { throw 'Unexpected installed version' }
+          $python = Join-Path $first.InstallLocation '.venv\Scripts\python.exe'
+          $env:GS_RESULT = Join-Path $env:RUNNER_TEMP 'updater-result.json'
+          Push-Location $first.InstallLocation
+          try {
+            @'
+          import json, os
+          from pathlib import Path
+          import autoupdate as u
+          import studio
+          assert studio.VERSION == '1.0.0-rc.28'
+          candidates = json.loads(u.fetch(u.API, u.MAX_METADATA))
+          candidate = u.select([r for r in candidates if r.get('tag_name') == 'v1.0.0-rc.29'])
+          assert candidate and candidate.tag == 'v1.0.0-rc.29'
+          item = u.download(candidate)
+          assert u.verify(item) == item.path
+          with open(str(item.path)+':Zone.Identifier', encoding='ascii') as f:
+              assert 'ZoneId=3' in f.read().splitlines()
+          try:
+              u.launch(item, approved=False)
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('Launch without consent')
+          Path(os.environ['GS_RESULT']).write_text(json.dumps({'version':candidate.tag,'sha256':item.sha256,'path':str(item.path),'verified':True,'motw':True}),encoding='utf-8')
+          '@ | & $python -X utf8 -
+            if ($LASTEXITCODE -ne 0) { throw 'Installed updater download failed' }
+          } finally { Pop-Location }
+          $result = Get-Content $env:GS_RESULT -Raw | ConvertFrom-Json
+          $setup = $result.path
+          if ((Get-FileHash -LiteralPath $setup -Algorithm SHA256).Hash -ne $result.sha256) { throw 'Downloaded installer changed' }
+          # CI-only scripted installer consent. Interactive ShellExecute/SmartScreen still requires physical acceptance.
+          @('s','n','') | & $setup
+          if ($LASTEXITCODE -ne 0) { throw 'Downloaded RC29 installer failed' }
+          $app = Get-ItemProperty $key
+          if ($app.DisplayVersion -ne '1.0.0-rc.29' -or $app.InstallLocation -eq $first.InstallLocation) { throw 'Upgrade failed' }
+          $shell = New-Object -ComObject WScript.Shell
+          foreach($kind in @('Desktop','Programs')) {
+            $link = Join-Path $shell.SpecialFolders.Item($kind) 'GAME STUDIO 404 PRO.lnk'
+            if (!(Test-Path $link)) { throw 'Shortcut missing' }
+            $target = $shell.CreateShortcut($link).TargetPath
+            if (!(Test-Path -LiteralPath $target) -or !$target.StartsWith($app.InstallLocation,[StringComparison]::OrdinalIgnoreCase)) { throw 'Shortcut incorrect' }
+          }
+          if ((Get-Content $fixture) -ne 'keep') { throw 'Data loss on upgrade' }
+          @('s','') | & $setup --uninstall
+          if ($LASTEXITCODE -ne 0 -or (Test-Path $key)) { throw 'Uninstall failed' }
+          if ((Get-Content $fixture) -ne 'keep') { throw 'Data loss on uninstall' }
+          Write-Host 'PASS: actual RC28 updater download, RC29 install and uninstall, data preserved. ShellExecute not tested.'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc29-updater-evidence
+          path: ${{ runner.temp }}/updater-result.json
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 433a64fbefce9a7d3369d313fda1c5f55c051bc0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Inventory actual resolved dependencies and license metadata
+        run: |
+          mkdir -p evidence
+          python -m venv "$RUNNER_TEMP/studio-env"
+          "$RUNNER_TEMP/studio-env/bin/python" -m pip install -r requirements.txt
+          "$RUNNER_TEMP/studio-env/bin/python" -m pip check
+          "$RUNNER_TEMP/studio-env/bin/python" -m pip freeze --all > evidence/resolved.txt
+          "$RUNNER_TEMP/studio-env/bin/python" -m pip inspect --local > evidence/metadata.json
+      - name: Check published Python vulnerability advisories
+        run: |
+          python -m venv "$RUNNER_TEMP/audit-env"
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip install pip-audit
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip_audit --version > evidence/auditor-version.txt
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip_audit -r evidence/resolved.txt --no-deps --format json --output evidence/vulnerabilities.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rc29-dependency-audit
+          path: evidence/
