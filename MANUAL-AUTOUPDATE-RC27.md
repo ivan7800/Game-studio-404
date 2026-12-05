@@ -1,0 +1,9 @@
+# AutoUpdate 404 — RC27
+
+En Configuración, selecciona **Comprobar actualizaciones**. Se consulta exclusivamente el listado público de releases de `ivan7800/Game-studio-404`; no se envían credenciales ni se instala nada. La versión RC acepta candidatas posteriores; una versión estable no acepta RC por defecto. Se muestran las notas y el enlace oficial. Se consideran hasta 100 releases, no borradores ni archivos incompletos.
+
+Selecciona **Descargar actualización** y confirma. Windows x64 únicamente. La descarga se guarda en una carpeta nueva bajo `GAME_STUDIO_HOME/updates`. Se limita el tamaño, se valida el destino HTTPS, se comprueba la huella SHA-256 del archivo exacto (y el digest de la API cuando existe), la longitud y la cabecera PE x64. Se añade la marca de zona de Internet de Windows. Si falla, no se abre el instalador. Si la unidad no soporta la marca de zona, utiliza el navegador y la release oficial.
+
+Selecciona **Instalar actualización** y confirma de nuevo. Se revalida el archivo y se abre mediante el mecanismo de Windows; la app se cierra, y el instalador todavía requiere su propia confirmación. Conserva los avisos de Windows. Guarda antes el trabajo. La apertura no implica instalación exitosa: revisa la versión en la aplicación al volver a abrirla. Los proyectos, recursos y configuración permanecen separados del directorio de instalación. Se conservan las descargas verificadas para revisión manual.
+
+No hay comprobaciones periódicas en segundo plano, elevación automática, reemplazo de la versión en ejecución ni rollback automático. No se descargan ni ejecutan scripts. La comprobación de hash detecta corrupción, pero no protege frente a compromiso del repositorio o de la cuenta publicadora: todavía no hay firma Authenticode. No se recomienda ignorar advertencias de seguridad. Si no confías en la release, cancela. Pruebas automáticas usan fixtures, no ejecutables descargados sin consentimiento.

@@ -7,6 +7,7 @@ import mcp_probe
 import agents
 import desktop
 import smart_setup
+import autoupdate
 import project_manager
 import ai_creator
 import desktop_shell as shell_model
@@ -189,7 +190,7 @@ def run(smoke=False):
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
             'Game Director':('Abrir Game Director',),
-            'Configuración':('Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
+            'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(panels[group].winfo_children());b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//2,column=index%2,sticky='ew',padx=3,pady=3);buttons.append(b)
     def import_repos():
@@ -736,6 +737,33 @@ def run(smoke=False):
         return str(studio.HOME)
     button(bar,'Ver dashboard',lambda:task('Dashboard…',lambda:json.dumps(desktop.dashboard(),ensure_ascii=False,indent=2)))
     button(bar,'Diagnóstico de escritorio',lambda:task('Diagnóstico…',lambda:json.dumps(desktop.diagnostics(),ensure_ascii=False,indent=2)))
+    updates={'candidate':None,'download':None}
+    def update_check():
+        def worker():
+            updates.update(candidate=None,download=None)
+            updates['candidate']=autoupdate.check()
+            return autoupdate.describe(updates['candidate'])
+        task('Consultando versiones oficiales…',worker)
+    def update_download():
+        candidate=updates['candidate']
+        if candidate is None:messagebox.showinfo('AutoUpdate','Comprueba primero si hay una actualización.',parent=root);return
+        if not messagebox.askyesno('AutoUpdate',f'¿Descargar {candidate.tag} desde GitHub? No se ejecutará.',parent=root):return
+        def worker():
+            updates['download']=None
+            item=autoupdate.download(candidate);updates['download']=item
+            return 'Descarga verificada: '+str(item.path)+'\nSHA-256: '+item.sha256+'\nSin firma digital. Usa Instalar actualización solo si confías en la publicación.'
+        task('Descargando y verificando…',worker)
+    def update_install():
+        if busy:return
+        item=updates['download']
+        if item is None:messagebox.showinfo('AutoUpdate','Descarga primero la actualización verificada.',parent=root);return
+        if not messagebox.askyesno('Instalar actualización',f'¿Abrir el instalador {item.candidate.tag}? No está firmado. SHA-256 verifica integridad, no identidad del editor. La aplicación se cerrará; el instalador pedirá confirmación. Guarda antes cualquier trabajo externo.',parent=root):return
+        try:autoupdate.launch(item,approved=True)
+        except (ValueError,OSError,RuntimeError) as e:messagebox.showerror('AutoUpdate',str(e),parent=root);return
+        root.destroy()
+    button(bar,'Comprobar actualizaciones',update_check)
+    button(bar,'Descargar actualización',update_download)
+    button(bar,'Instalar actualización',update_install)
     button(bar,'Smart Setup 404',lambda:task('Diagnóstico inicial…',lambda:smart_setup.render(smart_setup.scan())))
     button(bar,'Probar navegador aislado',smart_browser)
     button(bar,'Probar conexión MCP',smart_mcp)
@@ -773,6 +801,14 @@ def run(smoke=False):
         while busy and time.monotonic()<deadline:
             root.update();time.sleep(.02)
         assert not busy and 'SMART SETUP 404' in output.get('1.0','end-1c')
+        from unittest.mock import patch
+        update_button=next(b for b in panels['Configuración'].winfo_children() if b.cget('text')=='Comprobar actualizaciones')
+        with patch.object(autoupdate,'check',return_value=None):
+            update_button.invoke()
+            deadline=time.monotonic()+10
+            while busy and time.monotonic()<deadline:
+                root.update();time.sleep(.02)
+        assert not busy and 'AUTOUPDATE 404' in output.get('1.0','end-1c')
         # Test the actual Project Manager button using a disposable Git repository.
         from unittest.mock import patch
         fixture=studio.project_path(first);fixture.mkdir(parents=True,exist_ok=True)

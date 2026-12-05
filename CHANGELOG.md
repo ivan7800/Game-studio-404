@@ -1,3 +1,10 @@
+## 1.0.0-rc.27 — AutoUpdate 404
+
+- Consulta explícita de versiones oficiales, selección semántica y canal RC/estable.
+- Descarga HTTPS limitada, comparación de SHA-256 y cabecera PE x64; sin ejecución automática.
+- Confirmación separada, marca de procedencia de Internet y comprobación antes de abrir el instalador.
+- No se cambia el espacio de trabajo ni se ocultan avisos de Windows.
+
 ## 1.0.0-rc.26 — Multimedia Engine 404
 
 - Editor pixel RGBA con paleta y deshacer; nuevos derivados en revisión.

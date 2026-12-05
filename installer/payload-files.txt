@@ -152,3 +152,6 @@ tests/test_media_engine.py
 tests/media_smoke.py
 MANUAL-MULTIMEDIA-ENGINE-RC26.md
 tests/media_browser.py
+autoupdate.py
+tests/test_autoupdate.py
+MANUAL-AUTOUPDATE-RC27.md
