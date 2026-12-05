@@ -1,0 +1,51 @@
+{
+  "id": "estacion",
+  "title": "Estación vacía",
+  "direction": "Terror ambiental: viento distante, tensión gradual y señales reconocibles.",
+  "fade_ms": 1500,
+  "buses": {
+    "music": 70,
+    "ambience": 65,
+    "effects": 80
+  },
+  "layers": [
+    {
+      "id": "drone",
+      "bus": "music",
+      "asset": null,
+      "prompt": "Drone original oscuro, bucle sin percusión, 30 segundos.",
+      "states": [
+        "tension",
+        "combat",
+        "boss"
+      ],
+      "gain": 55,
+      "position": null
+    },
+    {
+      "id": "viento",
+      "bus": "ambience",
+      "asset": null,
+      "prompt": "Viento hueco original, bucle de 30 segundos.",
+      "states": [
+        "exploration",
+        "tension",
+        "combat",
+        "boss"
+      ],
+      "gain": 45,
+      "position": null
+    }
+  ],
+  "events": [
+    {
+      "id": "alerta",
+      "trigger": "enemy_alert",
+      "asset": null,
+      "prompt": "Señal breve metálica original, sin saturación.",
+      "gain": 60,
+      "entity": null
+    }
+  ],
+  "map": null
+}

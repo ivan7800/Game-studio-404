@@ -1,0 +1,46 @@
+name: Quality
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check runtime_web/engine.js
+      - run: node --check runtime_web/realtime.js
+      - run: node --check runtime_web/app.js
+      - run: node --check runtime_web/render.js
+      - run: python -m pip install -r requirements.txt
+      - name: Install Chromium (Linux)
+        if: runner.os == 'Linux'
+        run: python -m playwright install --with-deps chromium
+      - name: Install Chromium (Windows)
+        if: runner.os == 'Windows'
+        run: python -m playwright install chromium
+      - name: Acceptance suite with persistent evidence
+        run: python acceptance.py --output acceptance-results
+      - name: Final acceptance probes
+        if: always()
+        run: python final_acceptance.py --output acceptance-results/probes
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: acceptance-${{ matrix.os }}
+          path: acceptance-results/
+      - run: python -m compileall -q studio.py gui.py creative.py mcp_probe.py agents.py asset_studio.py playtest.py quality_gate.py publisher.py desktop.py desktop_shell.py desktop_views.py install.py mcp_session.py ohmygame_bridge.py game_use.py multimedia.py creative_canvas.py canvas_ui.py multi_agent.py agent_runner.py animation.py build_identity.py factory.py designer.py designer_ui.py world_builder.py world_ui.py combat.py combat_ui.py atmosphere.py atmosphere_ui.py runtime.py runtime_ui.py director.py director_ui.py verify_export.py acceptance.py
+      - name: Smoke GUI (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/desktop_smoke.py
+      - name: Smoke Creative Canvas (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/canvas_smoke.py

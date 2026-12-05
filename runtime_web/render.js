@@ -1,0 +1,32 @@
+/* RC8 visual layer. Never changes the deterministic simulation. */
+(function(root){'use strict';
+const TILE=32, slots={floor:0,wall:1,water:2,door:3,player:4,enemy:5,boss:6,exit:7,checkpoint:8,item:9,open:10};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function camera(map,player,width,height){let cols=Math.floor(width/TILE),rows=Math.floor(height/TILE);return {x:clamp(player.x-Math.floor(cols/2),0,Math.max(0,map.width-cols)),y:clamp(player.y-Math.floor(rows/2),0,Math.max(0,map.height-rows)),cols,rows};}
+function hash(s){let h=2166136261;for(const c of String(s)){h=Math.imul(h^c.charCodeAt(0),16777619);}return h>>>0;}
+function theme(level){return hash(level)%2;}
+function frame(time,animated=true){return animated?Math.floor(Math.max(0,time)/180)%4:0;}
+function visible(c,x,y){return x>c.x-1&&y>c.y-1&&x<c.x+c.cols&&y<c.y+c.rows;}
+class Renderer{
+ constructor(canvas,data,images,atlas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.data=data;this.images=images;this.atlas=atlas;this.motion=true;this.lighting=true;this.previous=null;this.particles=[];this.transition=-1e9;this.smooth=null;}
+ reset(){this.previous=null;this.particles=[];this.transition=-1e9;this.smooth=null;}
+ setMotion(on){this.motion=!!on;if(!on)this.particles=[];}
+ observe(game,now){const prev=this.previous;if(prev&&prev.level!==game.level){this.transition=now;this.particles=[];}if(this.motion&&prev&&prev.level===game.level&&prev.turn!==game.turn){for(const e of game.events){if(!['enemy_dead','player_hurt','player_attack','checkpoint','door'].includes(e.trigger))continue;const target=game.local.enemies.find(n=>n.id===e.entity)||game.player;for(let i=0;i<8;i++){const a=i*Math.PI/4;this.particles.push({x:target.x+.5,y:target.y+.5,vx:Math.cos(a),vy:Math.sin(a),start:now,color:e.trigger==='checkpoint'?'#9ae6ce':e.trigger==='player_hurt'?'#ec826c':'#d6b17e'});}}this.particles=this.particles.slice(-96);}this.previous={level:game.level,turn:game.turn};}
+ image(key,x,y,size,slot,band,f,base){const ctx=this.ctx,im=this.images.get(key);if(im?.complete&&im.naturalWidth){ctx.drawImage(im,x,y,size,size);return;}if(this.atlas?.complete&&this.atlas.naturalWidth===352&&this.atlas.naturalHeight===256){ctx.drawImage(this.atlas,slots[slot]*32,(band*4+f)*32,32,32,x,y,size,size);return;}ctx.fillStyle=base;ctx.fillRect(x,y,size,size);}
+ draw(game,now){const {canvas,ctx}=this,m=game.map,c=camera(m,game.player,canvas.width,canvas.height),px=x=>(x-c.x)*TILE,py=y=>(y-c.y)*TILE,band=theme(game.level),f=frame(now,this.motion);if(game.facing){const target={x:c.x,y:c.y};if(!this.smooth||this.smooth.level!==game.level||!this.motion)this.smooth={...target,level:game.level,now};else{const k=1-Math.exp(-Math.max(0,Math.min(100,now-this.smooth.now))/90);this.smooth.x+=(target.x-this.smooth.x)*k;this.smooth.y+=(target.y-this.smooth.y)*k;this.smooth.now=now;}c.x=this.smooth.x;c.y=this.smooth.y;}this.observe(game,now);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#080e13';ctx.fillRect(0,0,canvas.width,canvas.height);
+ for(let y=Math.floor(c.y);y<Math.min(m.height,Math.ceil(c.y+c.rows));y++)for(let x=Math.floor(c.x);x<Math.min(m.width,Math.ceil(c.x+c.cols));x++){const t=game.tile(x,y),open=t==='D'&&game.walk(x,y),slot=open?'open':({'#':'wall','.':'floor','~':'water','D':'door'}[t]||'wall'),variant=slot==='water'?f:(hash(`${x},${y}`)%4);this.image(open?'floor':slot,px(x),py(y),32,slot,band,variant,{'wall':'#27363b','floor':'#53605a','water':'#245467','door':'#987247','open':'#53605a'}[slot]);}
+ const items=m.entities.filter(e=>!['enemy','boss','spawn'].includes(e.kind)&&!Object.hasOwn(game.local.taken,e.id));
+ for(const e of items){if(!visible(c,e.x,e.y))continue;this.image(e.kind,px(e.x),py(e.y),32,e.kind,band,f,'#b5bd91');}
+ const actors=[...game.local.enemies.filter(e=>e.hp>0),{...game.player,kind:'player',ref:'player'}].sort((a,b)=>a.y-b.y||a.x-b.x);
+ for(const e of actors){if(!visible(c,e.x,e.y))continue;let x=px(e.x),y=py(e.y);ctx.fillStyle='#03070a88';ctx.fillRect(x+5,y+25,22,5);const key=this.images.has(e.ref)?e.ref:e.kind;if(e.kind==='player'&&game.facing?.x<-.1){ctx.save();ctx.translate(x+32,y);ctx.scale(-1,1);this.image(key,0,0,32,e.kind,band,f,'#b8e4d3');ctx.restore();}else this.image(key,x,y,32,e.kind,band,f,e.kind==='player'?'#b8e4d3':'#ca7772');}
+ // Visual lighting: vignette only, not a visibility/gameplay rule.
+ if(this.lighting){const x=px(game.player.x)+16,y=py(game.player.y)+16,g=ctx.createRadialGradient(x,y,30,x,y,Math.max(canvas.width,canvas.height)*.67);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.4,'rgba(4,10,15,.10)');g.addColorStop(1,band?'rgba(15,9,20,.60)':'rgba(4,15,23,.64)');ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);}
+ // Warnings remain above the atmospheric layer for readability.
+ for(const e of actors){if(e.kind==='player'||!visible(c,e.x,e.y))continue;const x=px(e.x),y=py(e.y);if(e.state==='WINDUP'){ctx.strokeStyle='#ffcf80';ctx.lineWidth=2;ctx.strokeRect(x+2,y+2,28,28);if(e.aim&&visible(c,e.aim.x,e.aim.y)){ctx.strokeRect(px(e.aim.x)+3,py(e.aim.y)+3,26,26);}}ctx.fillStyle='#080f14';ctx.fillRect(x+3,y+1,26,3);ctx.fillStyle=e.kind==='boss'?'#dca1c6':'#e18c79';ctx.fillRect(x+3,y+1,26*clamp(e.hp/this.data.profiles[e.ref].health,0,1),3);}
+ this.particles=this.particles.filter(p=>now-p.start<550);for(const p of this.particles){let age=(now-p.start)/1000;ctx.globalAlpha=clamp(1-age/.55,0,1);ctx.fillStyle=p.color;ctx.fillRect(Math.round(px(p.x+p.vx*age)),Math.round(py(p.y+p.vy*age)),3,3);}ctx.globalAlpha=1;
+ if(this.motion){ctx.fillStyle=band?'#d7a07b38':'#a0d5d52b';for(let i=0;i<24;i++){let h=hash(i+':'+game.level);ctx.fillRect(((h%canvas.width+Math.floor(now/140)*(i%3+1)-c.x*(i%3+1)*4)%canvas.width+canvas.width)%canvas.width,(((h>>>12)+Math.floor(now/240)-c.y*(i%3+1)*4)%canvas.height+canvas.height)%canvas.height,2,2);}const fade=clamp(1-(now-this.transition)/350,0,1);if(fade>0){ctx.fillStyle=`rgba(5,9,13,${fade})`;ctx.fillRect(0,0,canvas.width,canvas.height);}}
+ if(game.status!=='playing'){ctx.fillStyle='#0b1318dc';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#e2d4b8';ctx.textAlign='center';ctx.font='bold 34px system-ui';ctx.fillText(game.status==='victory'?'FIN DEL PROTOTIPO':'HAS CAÍDO',canvas.width/2,canvas.height/2);ctx.textAlign='start';}
+ }
+}
+const api={Renderer,camera,theme,frame,visible,slots};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.Render404=api;
+})(globalThis);

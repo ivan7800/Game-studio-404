@@ -1,0 +1,16 @@
+{
+  "name": "Prueba inicial: menú y movimiento",
+  "viewport": {"width": 1280, "height": 720},
+  "steps": [
+    {"operation": "inspect"},
+    {"operation": "capture"},
+    {"operation": "check", "kind": "not_blank"},
+    {"operation": "act", "actions": [{"type": "press", "key": "Enter"}, {"type": "wait", "milliseconds": 800}]},
+    {"operation": "act", "actions": [{"type": "press", "key": "ArrowRight", "duration": 1000}]},
+    {"operation": "inspect"},
+    {"operation": "check", "kind": "no_console_errors"},
+    {"operation": "check", "kind": "no_failed_requests"},
+    {"operation": "capture"},
+    {"operation": "check", "kind": "not_blank"}
+  ]
+}

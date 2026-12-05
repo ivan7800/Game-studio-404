@@ -1,0 +1,48 @@
+name: Publish RC20 prerelease
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-rc20.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release-rc20
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+      - name: Build unsigned Windows installer
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '1.0.0-rc.20' README.md
+          mkdir -p "$RUNNER_TEMP/gs404-release"
+          python installer/build.py "$RUNNER_TEMP/gs404-release/GAME-STUDIO-404-PRO-RC20-Setup-x64.exe"
+          git archive --format=zip --prefix=GAME-STUDIO-404/ "$GITHUB_SHA" > "$RUNNER_TEMP/gs404-release/GAME-STUDIO-404-PRO-v1.0.0-rc.20.zip"
+          cd "$RUNNER_TEMP/gs404-release"
+          sha256sum *.exe *.zip > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rc20-distribution
+          path: ${{ runner.temp }}/gs404-release/
+      - name: Publish prerelease (never overwrite)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v1.0.0-rc.20 >/dev/null 2>&1; then
+            echo 'Prerelease already exists; no changes made.'
+            exit 0
+          fi
+          gh release create v1.0.0-rc.20 "$RUNNER_TEMP"/gs404-release/* --target "$GITHUB_SHA" --prerelease --title 'GAME-STUDIO-404 PRO · RC20' --notes 'Candidata RC20, no GOLD. EXE x64 sin firma digital, compilado desde el código de este commit. Aceptación real de Windows y proveedores externos pendiente. Verificar SHA256SUMS.txt. OhMyGame se instala por separado.'

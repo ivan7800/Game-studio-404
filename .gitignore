@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+projects/
+engine/
+reports/
+catalog.json
+agent_runs/
+assets/
+backups/
+briefs/
+playtests/
+quality/
+publish/
+tasks/
+desktop.json
+launcher.json
+factory/
+
+# Local Studio state (if GAME_STUDIO_HOME points here)
+creative/
+acceptance-results/

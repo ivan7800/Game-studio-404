@@ -1,0 +1,115 @@
+{
+  "version": "1.0.0-rc.20",
+  "timestamp": "2026-12-05T14:43:34.413722+00:00",
+  "platform": "linux",
+  "status": "ACCEPTANCE_INCOMPLETE",
+  "stable_certified": false,
+  "counts": {
+    "total": 414,
+    "passed": 410,
+    "failures": 4,
+    "errors": 0,
+    "skipped": 0,
+    "not_completed": 0
+  },
+  "new_tests": {
+    "total": 8,
+    "passed": 8
+  },
+  "diagnostic": {
+    "schema": 1,
+    "version": "1.0.0-rc.20",
+    "timestamp": "2026-12-05T14:42:56.232225+00:00",
+    "platform": "linux",
+    "source_identity": {
+      "sha256": "2210a9b8ab29a8cdff4bc7dfd127638caa44e25ccb476f3a8772ee3ebf0b9183",
+      "files": 129,
+      "scope": "Inventario del instalador, excepto informes QA"
+    },
+    "probes": {
+      "git": {
+        "status": "PASS",
+        "exit_code": 0,
+        "scope": "Solo disponibilidad y código de salida; no prueba funcional"
+      },
+      "node": {
+        "status": "PASS",
+        "exit_code": 0,
+        "scope": "Solo disponibilidad y código de salida; no prueba funcional"
+      },
+      "bun": {
+        "status": "BLOCKED",
+        "reason": "No disponible en PATH"
+      },
+      "codex": {
+        "status": "BLOCKED",
+        "reason": "No disponible en PATH"
+      },
+      "rea": {
+        "status": "BLOCKED",
+        "reason": "No disponible en PATH"
+      },
+      "gh": {
+        "status": "BLOCKED",
+        "reason": "No disponible en PATH"
+      },
+      "dependencies": {
+        "status": "PARTIAL",
+        "direct": {
+          "Pillow": {
+            "expected": "12.3.0",
+            "installed": "12.3.0"
+          },
+          "playwright": {
+            "expected": "1.57.0",
+            "installed": "1.57.0"
+          }
+        },
+        "pip_check_exit": 1,
+        "scope": "Entorno Python actual; no es auditoría CVE"
+      },
+      "browser": {
+        "status": "FAIL",
+        "smoke": "ERROR",
+        "evidence": "browser.json",
+        "screenshot": false
+      },
+      "ohmygame_discovery": {
+        "status": "NOT_RUN",
+        "reason": "Requiere configuración y consentimiento explícito"
+      }
+    },
+    "manual_pending": [
+      "windows_11_install_upgrade_uninstall",
+      "physical_gui_gamepad_audio_art_performance",
+      "codex_real_task",
+      "rea_optional_contract",
+      "ohmygame_real_playtest_and_paid_generation",
+      "github_test_repo_actions_pages",
+      "dependency_vulnerability_and_license_review",
+      "authenticode"
+    ],
+    "stable_certified": false,
+    "status": "ACCEPTANCE_INCOMPLETE"
+  },
+  "system_browser": {
+    "status": "FAIL",
+    "reason": "ERR_BLOCKED_BY_ADMINISTRATOR"
+  },
+  "desktop_smoke": "PASS: 17 apartados, filtro, selección, visor tareas, informe, preview raster y editores anteriores",
+  "canvas_smoke": "PASS: render, drag, persistence, reopen",
+  "windows_execution": "NOT_RUN",
+  "remote_workflows": "NOT_RUN",
+  "online_vulnerability_audit": "NOT_RUN",
+  "authenticode": "unsigned",
+  "manual_pending": [
+    "windows_11_install_upgrade_uninstall",
+    "physical_gui_gamepad_audio_art_performance",
+    "codex_real_task",
+    "rea_optional_contract",
+    "ohmygame_real_playtest_and_paid_generation",
+    "github_test_repo_actions_pages",
+    "dependency_vulnerability_and_license_review",
+    "authenticode"
+  ]
+}

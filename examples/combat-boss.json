@@ -1,0 +1,30 @@
+{
+  "id": "guardian",
+  "kind": "boss",
+  "health": 120,
+  "vision": 6,
+  "hearing": 4,
+  "leash": 10,
+  "memory": 4,
+  "phases": [
+    {
+      "threshold": 100,
+      "damage": 10,
+      "range": 1,
+      "windup": 2,
+      "cooldown": 3,
+      "move_every": 1,
+      "pattern": "melee"
+    },
+    {
+      "threshold": 40,
+      "damage": 15,
+      "range": 2,
+      "windup": 2,
+      "cooldown": 3,
+      "move_every": 1,
+      "pattern": "area"
+    }
+  ],
+  "gdd": null
+}

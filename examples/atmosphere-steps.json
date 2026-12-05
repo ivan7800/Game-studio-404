@@ -1,0 +1,7 @@
+[
+  {"state":"exploration","ms":1500,"listener":null,"events":[]},
+  {"state":"tension","ms":750,"listener":null,"events":[]},
+  {"state":"combat","ms":750,"listener":null,"events":[{"trigger":"enemy_alert","entity":null}]},
+  {"state":"boss","ms":1500,"listener":null,"events":[]},
+  {"state":"silence","ms":1500,"listener":null,"events":[]}
+]

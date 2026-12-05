@@ -1,0 +1,719 @@
+"""RC17 native desktop workspace; long-running operations do not block Tk."""
+import json, threading, queue, tkinter as tk
+from tkinter import ttk, messagebox, simpledialog, filedialog
+import studio
+import creative
+import mcp_probe
+import agents
+import desktop
+import desktop_shell as shell_model
+import desktop_views as views
+
+def run(smoke=False):
+    root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
+    palette={'bg':'#0b1420','panel':'#142233','surface':'#1c3043','text':'#e5edf5','muted':'#9eb1c5','accent':'#68d7c6','select':'#245566'}
+    root.configure(bg=palette['bg']); root.option_add('*Toplevel.background',palette['panel']); style=ttk.Style(root); style.theme_use('clam')
+    style.configure('.',font=('Segoe UI',10),background=palette['panel'],foreground=palette['text'],fieldbackground=palette['surface'])
+    style.configure('TButton',padding=(12,8),bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',relief='flat'); style.map('TButton',background=[('disabled',palette['panel']),('active',palette['select'])],foreground=[('disabled','#72879b')]); style.configure('Accent.TButton',background=palette['select'],foreground=palette['text'])
+    style.configure('Title.TLabel',font=('Segoe UI',21,'bold')); style.configure('Section.TLabel',font=('Segoe UI',16,'bold')); style.configure('Muted.TLabel',foreground=palette['muted']); style.configure('Metric.TLabel',font=('Segoe UI',24,'bold'),foreground=palette['accent']); style.configure('Brand.TLabel',font=('Segoe UI',10,'bold'),foreground=palette['accent'])
+    style.configure('Treeview',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',background=palette['bg'],fieldbackground=palette['bg'],foreground=palette['text'],rowheight=25,borderwidth=0); style.configure('Treeview.Heading',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',background=palette['surface'],foreground=palette['text'],font=('Segoe UI',10,'bold'));style.map('Treeview',background=[('selected',palette['select'])],foreground=[('selected','#ffffff')])
+    style.map('TCombobox',fieldbackground=[('readonly',palette['surface'])],foreground=[('readonly',palette['text'])],selectbackground=[('readonly',palette['surface'])],selectforeground=[('readonly',palette['text'])]); style.configure('TEntry',insertcolor=palette['text'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('TCombobox',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['text']);style.configure('Vertical.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TProgressbar',background=palette['accent'],troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('Metric.TFrame',background=palette['surface']);style.configure('MetricCaption.TLabel',background=palette['surface'],foreground=palette['muted']);style.configure('Metric.TLabel',background=palette['surface'])
+    shell=ttk.Frame(root,padding=14); shell.pack(fill='both',expand=True)
+    header=ttk.Frame(shell);header.pack(fill='x',pady=(0,10));brand=ttk.Frame(header);brand.pack(side='left')
+    ttk.Label(brand,text='404  /  DEVELOPMENT SUITE',style='Brand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404 PRO',style='Title.TLabel').pack(anchor='w')
+    ttk.Label(header,text=studio.VERSION+'  |  Entorno local',style='Muted.TLabel').pack(side='right',anchor='n',pady=8)
+    body=ttk.Panedwindow(shell,orient='horizontal'); body.pack(fill='both',expand=True)
+    left=ttk.Frame(body,padding=(4,4,12,4)); right=ttk.Frame(body,padding=(12,4,4,4)); body.add(left,weight=0); body.add(right,weight=1)
+    ttk.Label(left,text='PROYECTO ACTIVO',style='Brand.TLabel').pack(anchor='w')
+    query=tk.StringVar(); state_filter=tk.StringVar(value='Todos')
+    search=ttk.Entry(left,textvariable=query,width=27);search.pack(fill='x',pady=(5,3));ttk.Label(left,text='Buscar por nombre',style='Muted.TLabel').pack(anchor='w')
+    filters=ttk.Combobox(left,textvariable=state_filter,values=('Todos',*shell_model.STATUS_LABELS.values()),state='readonly',width=25);filters.pack(fill='x',pady=(4,4))
+    project_list=ttk.Frame(left); project_list.pack(fill='x',pady=(0,4))
+    box=tk.Listbox(project_list,bg=palette['bg'],fg=palette['text'],selectbackground=palette['select'],selectforeground='#ffffff',font=('Segoe UI',10),exportselection=False,height=5,width=29,relief='flat',highlightthickness=0); box.pack(side='left',fill='both',expand=True)
+    ps=ttk.Scrollbar(project_list,command=box.yview); ps.pack(side='right',fill='y'); box.configure(yscrollcommand=ps.set)
+    summary=tk.StringVar(); ttk.Label(left,textvariable=summary,wraplength=230,style='Muted.TLabel').pack(anchor='w',pady=(0,8))
+    ttk.Separator(left).pack(fill='x',pady=(0,8));ttk.Label(left,text='ÁREAS DE TRABAJO',style='Brand.TLabel').pack(anchor='w')
+    nav_frame=ttk.Frame(left); nav_frame.pack(fill='both',expand=True,pady=4)
+    nav=ttk.Treeview(nav_frame,show='tree',selectmode='browse',height=10);nav.column('#0',width=245,minwidth=195,stretch=True);nav.pack(side='left',fill='both',expand=True)
+    ns=ttk.Scrollbar(nav_frame,command=nav.yview);ns.pack(side='right',fill='y');nav.configure(yscrollcommand=ns.set);nav.tag_configure('group',foreground=palette['accent'],font=('Segoe UI',9,'bold'))
+    modules=tuple(shell_model.MODULES)
+    for i,(group,members) in enumerate(shell_model.GROUPS):
+        gid='group-'+str(i);nav.insert('','end',iid=gid,text=group,open=True,tags=('group',))
+        for m in members:nav.insert(gid,'end',iid=m,text=shell_model.MODULES[m][0])
+    section=tk.StringVar(value='Inicio'); section_label=tk.StringVar(); description=tk.StringVar(); context=tk.StringVar(value='Ningún proyecto seleccionado')
+    ttk.Label(right,textvariable=section_label,style='Section.TLabel').pack(anchor='w');ttk.Label(right,textvariable=context,style='Brand.TLabel').pack(anchor='w',pady=(5,3));ttk.Label(right,textvariable=description,style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(0,10))
+    tool_panel=ttk.Frame(right); tool_panel.pack(fill='x'); bar=tool_panel
+    panels={m:ttk.Frame(tool_panel) for m in modules}
+    for panel in panels.values():
+        panel.columnconfigure(0,weight=1,uniform='actions');panel.columnconfigure(1,weight=1,uniform='actions')
+    home_panel=ttk.Frame(right);home_metrics=ttk.Frame(home_panel);home_metrics.pack(fill='x',pady=(0,10))
+    metrics=[tk.StringVar(value='—') for _ in range(3)]
+    for i,title in enumerate(('Proyectos registrados','Copias locales','Sin copia Git local')):
+        f=ttk.Frame(home_metrics,padding=10,style='Metric.TFrame');f.grid(row=0,column=i,sticky='nsew',padx=(0,7) if i<2 else 0);home_metrics.columnconfigure(i,weight=1,uniform='metrics');ttk.Label(f,text=title,style='MetricCaption.TLabel').pack(anchor='w');ttk.Label(f,textvariable=metrics[i],style='Metric.TLabel').pack(anchor='w')
+    ttk.Label(home_panel,text='Cartera de videojuegos',style='Section.TLabel').pack(anchor='w',pady=(2,6))
+    home_tree=views.table(home_panel,[('name','Proyecto',230),('state','Estado local',175),('repo','Repositorio',230)],rows=4)
+    ttk.Label(home_panel,text='Selecciona un proyecto de la tabla o del panel lateral. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620).pack(anchor='w',pady=(6,8))
+    shortcuts=ttk.Frame(home_panel);shortcuts.pack(fill='x',pady=(0,8))
+    for i,(m,label) in enumerate((('Creative Engine','Estudio multimedia'),('Agent Engine','Centro de agentes'),('Quality Gate','Control de calidad'),('Configuración','Configuración'))):
+        shortcuts.columnconfigure(i%2,weight=1);ttk.Button(shortcuts,text=label,command=lambda m=m:open_module(m),style='Accent.TButton').grid(row=i//2,column=i%2,sticky='ew',padx=3,pady=3)
+    tools_status=tk.StringVar(value='');ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(4,0))
+    output_area=ttk.Frame(right)
+    result_header=ttk.Frame(output_area);result_header.pack(fill='x',pady=(0,5));result_title=tk.StringVar(value='Resultados de operaciones');ttk.Label(result_header,textvariable=result_title,style='Brand.TLabel',wraplength=570).pack(side='left',anchor='w')
+    output_body=ttk.Frame(output_area);output_body.pack(fill='both',expand=True)
+    output=tk.Text(output_body,bg=palette['bg'],fg=palette['text'],insertbackground='white',wrap='word',font=('Consolas',10),state='disabled',relief='flat',padx=10,pady=8);output.pack(side='left',fill='both',expand=True)
+    oscr=ttk.Scrollbar(output_body,command=output.yview); oscr.pack(side='right',fill='y'); output.configure(yscrollcommand=oscr.set)
+    def copy_output():
+        root.clipboard_clear();root.clipboard_append(output.get('1.0','end-1c'))
+    ttk.Button(result_header,text='Copiar resultado',command=copy_output).pack(side='right')
+    footer=ttk.Frame(shell);footer.pack(fill='x',pady=(8,0));status=tk.StringVar(value='Preparado');ttk.Label(footer,textvariable=status,style='Muted.TLabel').pack(side='left');progress=ttk.Progressbar(footer,mode='indeterminate',length=100);ttk.Label(footer,text='Local · Publicación bajo autorización',style='Muted.TLabel').pack(side='right',padx=10)
+    q=queue.Queue(); buttons=[]; busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False
+    def show(s):
+        output.configure(state='normal'); output.delete('1.0','end'); output.insert('end',s); output.configure(state='disabled')
+    def navigate(event=None):
+        items=nav.selection()
+        if not items or items[0] not in modules:return
+        m=items[0]; section.set(m);section_label.set(shell_model.MODULES[m][0]);description.set(shell_model.MODULES[m][1])
+        for p in panels.values():p.pack_forget()
+        home_panel.pack_forget();output_area.pack_forget()
+        panels[m].pack(fill='x')
+        if m=='Inicio':home_panel.pack(fill='both',expand=True)
+        else:output_area.pack(fill='both',expand=True,pady=(10,0))
+    def open_module(m):
+        nav.selection_set(m);nav.see(m);navigate()
+    nav.bind('<<TreeviewSelect>>',navigate)
+    def context_update():
+        record=next((p for p in data['projects'] if p['project']==active),None)
+        context.set('Proyecto: '+active+'  ·  '+shell_model.STATUS_LABELS.get(record['status'],record['status']) if record else 'Ningún proyecto seleccionado')
+    def display_projects(*args):
+        nonlocal active,syncing
+        if busy:return
+        visible=shell_model.filtered_projects(data,query.get(),state_filter.get())
+        syncing=True
+        try:
+            box.delete(0,'end');home_tree.delete(*home_tree.get_children())
+            if active not in {p['project'] for p in visible}:active=None
+            for i,p in enumerate(visible):
+                n=p['project'];box.insert('end',n);home_tree.insert('','end',iid=n,values=(n,shell_model.STATUS_LABELS.get(p['status'],p['status']),p.get('url','')))
+                if n==active:box.selection_set(i);box.see(i);home_tree.selection_set(n)
+            summary.set(f"{len(visible)} visibles / {data['registered']} registrados")
+            context_update()
+        finally:syncing=False
+    def pick_project(name):
+        nonlocal active,syncing
+        if busy or syncing or name==active:return
+        active=name;syncing=True
+        try:
+            box.selection_clear(0,'end')
+            if name in box.get(0,'end'):
+                i=box.get(0,'end').index(name);box.selection_set(i);box.see(i)
+            if name and home_tree.exists(name):home_tree.selection_set(name);home_tree.see(name)
+            else:home_tree.selection_remove(*home_tree.selection())
+            context_update()
+        finally:syncing=False
+    def from_list(event=None):
+        if syncing or not box.curselection():return
+        pick_project(box.get(box.curselection()[0]))
+    def from_table(event=None):
+        if syncing or not home_tree.selection():return
+        pick_project(home_tree.selection()[0])
+    box.bind('<<ListboxSelect>>',from_list);home_tree.bind('<<TreeviewSelect>>',from_table)
+    query.trace_add('write',display_projects);state_filter.trace_add('write',display_projects)
+    def refresh():
+        nonlocal data
+        data=desktop.dashboard();urls=studio.catalog()
+        for p in data['projects']:p['url']=urls.get(p['project'],'').removeprefix('https://github.com/')
+        for var,value in zip(metrics,(data['registered'],data['local'],data['registered']-data['local'])):var.set(str(value))
+        try:
+            diag=desktop.diagnostics();e=diag['executables']
+            tools_status.set('Disponibilidad local (sin validar conexión):  '+'  ·  '.join(f"{n}: {'detectado' if e[n] else 'no detectado'}" for n in ('git','codex','rea'))+'  ·  MCP: '+('ruta existente' if diag['mcp_config_exists'] else 'sin configurar'))
+        except (ValueError,OSError) as exc:tools_status.set('Configuración no legible: '+str(exc))
+        display_projects()
+    def selected():
+        if active is None or active not in box.get(0,'end'):raise ValueError('Selecciona un proyecto visible en el panel lateral.')
+        return active
+    def task(label,fn):
+        nonlocal busy
+        if busy:return
+        busy=True;status.set(label);result_title.set(label+' · '+(active or 'Sin proyecto activo'));show('Operación en curso…');progress.pack(side='right');progress.start(12)
+        for b in buttons:b.state(['disabled'])
+        search.state(['disabled']);filters.state(['disabled']);box.configure(state='disabled');home_tree.state(['disabled'])
+        def worker():
+            try:q.put((True,str(fn())))
+            except Exception as e:q.put((False,str(e)))
+        threading.Thread(target=worker,daemon=True).start()
+    def poll():
+        nonlocal busy
+        try:
+            ok,s=q.get_nowait();show(s);status.set('Operación finalizada; consulta el resultado' if ok else 'Error: consulta el resultado');busy=False;progress.stop();progress.pack_forget()
+            for b in buttons:b.state(['!disabled'])
+            search.state(['!disabled']);filters.state(['!disabled']);box.configure(state='normal');home_tree.state(['!disabled'])
+            if section.get()=='Inicio':open_module('Proyectos')
+            try:refresh()
+            except Exception as e:status.set('Error de catálogo: '+str(e))
+        except queue.Empty:pass
+        root.after(100,poll)
+    def refresh_safe():
+        if busy:return
+        try:refresh();status.set('Cartera actualizada')
+        except Exception as e:status.set('Error de catálogo: '+str(e))
+    ttk.Button(header,text='Actualizar cartera',command=refresh_safe).pack(side='right',padx=12)
+    root.bind('<Control-f>',lambda e:search.focus_set() if not busy else None)
+    root.bind('<F5>',lambda e:refresh_safe())
+    def project_task(action,fn):
+        try:n=selected(); task(action,lambda:fn(n))
+        except ValueError as e:messagebox.showerror('Proyecto',str(e))
+    def add():
+        n=simpledialog.askstring('Proyecto','Nombre:',parent=root)
+        if not n:return
+        u=simpledialog.askstring('Proyecto','URL HTTPS de GitHub:',parent=root)
+        if not u:return
+        if studio.main(['add',n,u])==0:refresh()
+        else:messagebox.showerror('Proyecto','Nombre o URL no válidos o duplicados.')
+    def confirmed(label,fn):
+        if messagebox.askyesno('Ejecutar código externo', 'Se ejecutará código del motor OhMyGame en tu equipo. Solo continúa si confías en el código y sus dependencias. ¿Continuar?'):task(label,fn)
+    def button(parent,label,fn):
+        groups={
+            'Proyectos':('Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
+            'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
+            'Creative Canvas':('Abrir Creative Canvas 404',),
+            'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404'),
+            'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet'),
+            'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
+            'Game Factory':('Abrir Game Factory',),
+            'Game Designer':('Abrir Game Designer',),
+            'World Builder':('Abrir Visual World Builder',),
+            'Combat Intelligence':('Abrir Combat Intelligence',),
+            'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
+            'Game Runtime':('Abrir Game Runtime',),
+            'Game Director':('Abrir Game Director',),
+            'Configuración':('Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
+        group=next(g for g,labels in groups.items() if label in labels)
+        index=len(panels[group].winfo_children());b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//2,column=index%2,sticky='ew',padx=3,pady=3);buttons.append(b)
+    button(tool_panel,'Añadir repositorio',add); button(tool_panel,'Clonar copia local',lambda:project_task('Clonando…',studio.clone)); button(tool_panel,'Auditar / inventario',lambda:project_task('Auditando…',lambda n:json.dumps(studio.audit(n)[0],ensure_ascii=False,indent=2))); button(tool_panel,'Abrir GitHub',lambda:project_task('Abriendo GitHub…',lambda n:studio.webbrowser.open(studio.catalog()[n])))
+    def mcp_tools():
+        cfg=desktop.preferences()['mcp_config']
+        if not cfg: messagebox.showerror('MCP','Configura primero el launcher MCP.'); return
+        if messagebox.askyesno('MCP','¿Confías en el launcher configurado?'):
+            from mcp_session import execute
+            task('Consultando proyectos MCP…',lambda:json.dumps(execute(cfg,'list_projects',trust=True),ensure_ascii=False,indent=2))
+    def run_agent():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Proyecto',str(e));return
+        ident=simpledialog.askstring('Codex','ID de tarea aprobada:',parent=root)
+        if ident and messagebox.askyesno('Ejecutar Codex','Se ejecutará Codex con tu configuración local y posibles costes en una copia independiente. Revisa los MCP configurados; no se garantiza que sean inocuos. ¿Continuar?'):
+            from agent_runner import run
+            task('Ejecutando Codex…',lambda:json.dumps(run(n,ident,trusted=True),ensure_ascii=False,indent=2))
+    def animate_asset():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Proyecto',str(e));return
+        ident=simpledialog.askstring('Animación','ID del spritesheet importado:',parent=root)
+        if not ident:return
+        cols=simpledialog.askinteger('Animación','Columnas:',minvalue=1,maxvalue=64,parent=root)
+        if cols is None:return
+        rows=simpledialog.askinteger('Animación','Filas:',minvalue=1,maxvalue=64,parent=root)
+        if rows is None:return
+        fps=simpledialog.askinteger('Animación','FPS:',minvalue=1,maxvalue=30,initialvalue=12,parent=root)
+        if fps is not None:
+            from animation import export
+            task('Exportando APNG…',lambda:export(n,ident,cols,rows,fps=fps))
+    button(tool_panel,'MCP: proyectos y herramientas',mcp_tools)
+    def bridge_menu():
+        import ohmygame_bridge as bridge
+        try: n=selected(); cfg=desktop.preferences()['mcp_config']
+        except (ValueError,OSError) as e: messagebox.showerror('OhMyGame',str(e)); return
+        action=views.choose(root,'OhMyGame RC12','Selecciona una operación:',('descubrir','modelos','generar','recuperar','historial','recibo','importar'))
+        if not action:return
+        if action=='historial':task('Consultando historial…',lambda:json.dumps(bridge.history(n),ensure_ascii=False,indent=2));return
+        if action=='recibo':
+            ident=simpledialog.askstring('Recibo','ID de recibo:',parent=root)
+            if ident:task('Abriendo recibo…',lambda:json.dumps(bridge.load(n,ident),ensure_ascii=False,indent=2))
+            return
+        if action=='importar':
+            ident=simpledialog.askstring('Recibo','ID de recibo:',parent=root)
+            if not ident:return
+            rel=simpledialog.askstring('Recurso','Ruta relativa que devuelve OhMyGame:',parent=root)
+            if not rel:return
+            rights=simpledialog.askstring('Derechos','Licencia o condiciones del proveedor:',parent=root)
+            if rights:task('Importando a revisión…',lambda:bridge.import_asset(n,ident,rel,rights))
+            return
+        if action not in ('descubrir','modelos','generar','recuperar'):messagebox.showerror('OhMyGame','Operación no reconocida.');return
+        if not cfg:messagebox.showerror('OhMyGame','Configura antes el launcher en Configuración.');return
+        if not messagebox.askyesno('Launcher MCP','¿Confías en el ejecutable y en su configuración local?',parent=root):return
+        def output(fn):return lambda:json.dumps(fn(),ensure_ascii=False,indent=2)
+        if action=='descubrir':task('Consultando contrato y proyectos…',output(lambda:bridge.discovery(cfg,trust=True)));return
+        if action=='recuperar':
+            ident=simpledialog.askstring('Recibo','ID de recibo pendiente:',parent=root)
+            if ident:task('Consultando trabajo sin reenviar…',output(lambda:bridge.recover(cfg,n,ident,trust=True)))
+            return
+        ident=simpledialog.askstring('Proyecto OhMyGame','ID exacto obtenido en descubrir:',parent=root)
+        if not ident:return
+        workspace=filedialog.askdirectory(parent=root,title='Workspace creativo independiente (sin Git)')
+        if not workspace:return
+        tool=None
+        if action=='generar':
+            tool=views.choose(root,'Generación','Selecciona herramienta:',sorted(bridge.GEN))
+            if not tool:return
+        args_file=filedialog.askopenfilename(parent=root,title='JSON de argumentos según schema descubierto',filetypes=[('JSON','*.json')])
+        if not args_file:return
+        try:
+            from pathlib import Path
+            args=json.loads(Path(args_file).read_text(encoding='utf-8'))
+        except (ValueError,OSError) as e:messagebox.showerror('Argumentos',str(e));return
+        if action=='modelos':task('Consultando modelos…',output(lambda:bridge.inspect(cfg,ident,workspace,args,trust=True)));return
+        if messagebox.askyesno('Generación de pago','Comprueba modelo, argumentos y costes. Se enviará una sola solicitud; un error puede seguir implicando un cargo. ¿Autorizar?',parent=root):
+            task('Generando y guardando recibo…',output(lambda:bridge.generate(cfg,n,ident,workspace,tool,args,trust=True,paid=True)))
+    button(tool_panel,'OhMyGame: integración RC12',bridge_menu)
+    def multimedia_menu():
+        import multimedia as mm
+        from pathlib import Path
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Multimedia',str(e));return
+        action=views.choose(root,'Premium Multimedia Studio','Selecciona una operación:',('plan','generar','revisar'))
+        if action=='plan':
+            profile=views.choose(root,'Perfil','Selecciona perfil de producción:',mm.PROFILES)
+            if not profile:return
+            description=simpledialog.askstring('Dirección artística','Describe el recurso original:',parent=root)
+            if description:task('Preparando plan…',lambda:mm.create(n,profile,description))
+        elif action in ('generar','revisar'):
+            ident=simpledialog.askstring('Plan','ID de carpeta del plan:',parent=root)
+            if not ident:return
+            if action=='revisar':
+                asset=simpledialog.askstring('Recurso','ID del recurso en Asset Studio:',parent=root)
+                if asset:task('Revisión técnica…',lambda:json.dumps(mm.review(n,ident,asset),ensure_ascii=False,indent=2))
+                return
+            try:
+                plan=mm.load(n,ident);cfg=desktop.preferences()['mcp_config']
+                if not cfg:raise ValueError('Configura primero el launcher MCP.')
+            except (ValueError,OSError) as e:messagebox.showerror('Plan',str(e));return
+            pid=simpledialog.askstring('OhMyGame','ID exacto del proyecto creativo:',parent=root)
+            if not pid:return
+            work=filedialog.askdirectory(parent=root,title='Workspace independiente sin Git')
+            if not work:return
+            settings={}
+            if messagebox.askyesno('Modelo','¿Cargar ajustes de modelo JSON revisados según inspect_media_models?',parent=root):
+                path=filedialog.askopenfilename(parent=root,filetypes=[('JSON','*.json')])
+                if not path:return
+                try:settings=json.loads(Path(path).read_text(encoding='utf-8'))
+                except (ValueError,OSError) as e:messagebox.showerror('Ajustes',str(e));return
+            if not messagebox.askyesno('Launcher y costes',f"Herramienta: {plan['tool']}\n{json.dumps(plan['args'],ensure_ascii=False)}\nAjustes: {json.dumps(settings,ensure_ascii=False)}\n¿Confías en el launcher y autorizas una solicitud con posibles cargos?",parent=root):return
+            task('Generación única con recibo…',lambda:json.dumps(mm.submit(cfg,n,ident,pid,work,settings,trust=True,paid=True),ensure_ascii=False,indent=2))
+    button(tool_panel,'Premium Multimedia Studio',multimedia_menu)
+    def canvas_window():
+        try:
+            from canvas_ui import open_canvas
+            open_canvas(root,selected())
+        except Exception as e:messagebox.showerror('Creative Canvas',str(e),parent=root)
+    button(tool_panel,'Abrir Creative Canvas 404',canvas_window)
+
+
+    button(tool_panel,'Ejecutar tarea Codex',run_agent)
+    button(tool_panel,'Animar spritesheet',animate_asset)
+    def new_brief():
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
+        k=views.choose(root,'Categoría','Selecciona tipo de recurso:',creative.KINDS)
+        if not k:return
+        d=simpledialog.askstring('Dirección artística','Describe el recurso y sus requisitos:',parent=root)
+        if d:task('Creando brief…',lambda:creative.brief(n,k,d))
+    def stage_file():
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
+        f=filedialog.askopenfilename(parent=root,title='Selecciona un recurso generado')
+        if not f:return
+        origin=simpledialog.askstring('Procedencia','Proveedor, modelo o autor:',parent=root)
+        if not origin:return
+        rights=simpledialog.askstring('Derechos','Licencia / condiciones (o desconocidas):',parent=root)
+        if rights:task('Importando a revisión…',lambda:creative.stage(n,f,origin,rights))
+    def discover_mcp():
+        try: f=desktop.preferences()['mcp_config']
+        except (ValueError,OSError) as e: messagebox.showerror('Configuración',str(e)); return
+        if not f: f=filedialog.askopenfilename(parent=root,title='Configuración del launcher MCP',filetypes=[('JSON','*.json')])
+        if f and messagebox.askyesno('Launcher externo','Se ejecutará el programa especificado en este JSON. ¿Has revisado el archivo y confías en el ejecutable?'):
+            task('Descubriendo herramientas MCP…',lambda:json.dumps(mcp_probe.probe(f),ensure_ascii=False,indent=2))
+    button(tool_panel,'Crear brief artístico',new_brief); button(tool_panel,'Importar recurso a revisión',stage_file); button(tool_panel,'Biblioteca / integridad',lambda:project_task('Verificando…',lambda n:json.dumps(creative.inventory(n),ensure_ascii=False,indent=2)))
+    bar=tool_panel
+    button(bar,'Comprobar requisitos',lambda:task('Diagnóstico…',lambda:json.dumps(studio.doctor(),indent=2))); button(bar,'Instalar motor OhMyGame',lambda:confirmed('Instalando motor…',studio.setup_engine)); button(bar,'Abrir motor OhMyGame',lambda:confirmed('Iniciando motor…',studio.start_engine))
+    button(bar,'Comprobar MCP OhMyGame',discover_mcp)
+    def agent_create():
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
+        role=views.choose(root,'Rol','Selecciona especialista:',agents.ROLES)
+        if not role:return
+        goal=simpledialog.askstring('Objetivo','Describe la tarea:',parent=root)
+        if goal:task('Creando tarea…',lambda:json.dumps(agents.create(n,role,goal),ensure_ascii=False,indent=2))
+    def agent_action(export=False):
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Proyecto',str(e));return
+        ident=simpledialog.askstring('Tarea','ID de tarea:',parent=root)
+        if not ident:return
+        if export:task('Preparando instrucciones…',lambda:agents.handoff(n,ident));return
+        state=simpledialog.askstring('Estado',', '.join(agents.TRANSITIONS),parent=root)
+        if not state:return
+        note=simpledialog.askstring('Evidencia','Motivo o evidencia de revisión:',parent=root)
+        if note:task('Actualizando tarea…',lambda:agents.transition(n,ident,state,note))
+    button(tool_panel,'Nueva tarea de agente',agent_create)
+    button(tool_panel,'Cola de agentes',lambda:project_task('Consultando…',lambda n:json.dumps(agents.listing(n),ensure_ascii=False,indent=2)))
+    button(bar,'Cambiar estado de tarea',agent_action)
+    button(bar,'Preparar prompt para Codex',lambda:agent_action(True))
+    button(bar,'Diagnóstico de agentes',lambda:task('Diagnóstico…',lambda:agents.doctor()))
+    def multi_agent_menu():
+        import multi_agent as ma
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Multi-Agent',str(e));return
+        action=views.choose(root,'Multi-Agent RC16','Selecciona una operación:',('crear','listar','ver','despachar','entregar','revisar','diagnóstico'))
+        if not action:return
+        action=action.strip().lower()
+        def output_json(label,fn):task(label,lambda:json.dumps(fn(),ensure_ascii=False,indent=2))
+        if action=='diagnóstico':output_json('Diagnóstico…',ma.doctor);return
+        if action=='listar':output_json('Consultando planes…',lambda:ma.listing(n));return
+        if action=='crear':
+            goal=simpledialog.askstring('Objetivo','Objetivo del equipo (máx. 2000 caracteres):',parent=root)
+            if goal:output_json('Creando plan…',lambda:ma.create(n,goal))
+            return
+        if action not in ('ver','despachar','entregar','revisar'):
+            messagebox.showerror('Multi-Agent','Operación desconocida.');return
+        ident=simpledialog.askstring('Plan','ID del plan:',parent=root)
+        if not ident:return
+        if action=='ver':output_json('Consultando plan…',lambda:ma.load(n,ident));return
+        role=views.choose(root,'Especialista','Selecciona rol del plan:',ma.STEPS)
+        if not role:return
+        if role not in ma.STEPS:messagebox.showerror('Multi-Agent','Rol desconocido.');return
+        if action=='despachar':
+            if messagebox.askyesno('Despachar','¿Crear o recuperar una tarea aprobada? No ejecutará Codex.',parent=root):output_json('Preparando tarea…',lambda:ma.dispatch(n,ident,role,approved=True))
+        elif action=='entregar':
+            evidence=simpledialog.askstring('Evidencia','Resumen verificable y limitaciones (máx. 1200 caracteres):',parent=root)
+            if not evidence:return
+            run_id=simpledialog.askstring('Informe','ID de ejecución Codex (opcional, vacío para evidencia manual):',parent=root)
+            if run_id is not None:output_json('Guardando evidencia…',lambda:ma.submit(n,ident,role,evidence,run_id=run_id or None))
+        elif action=='revisar':
+            reviewer=ma.REVIEWER[role]
+            note=simpledialog.askstring('Revisión','Rol revisor '+reviewer+'. Justificación de la revisión humana (máx. 600 caracteres):',parent=root)
+            if not note:return
+            decision=messagebox.askyesnocancel('Revisión humana','¿Aceptar la evidencia? No autoriza publicación. No = rechazar.',parent=root)
+            if decision is not None:output_json('Guardando revisión…',lambda:ma.review(n,ident,role,reviewer,note,accept=decision))
+    button(bar,'Multi-Agent Intelligence 404',multi_agent_menu)
+    def browse_agents():
+        try:return views.agent_center(root,selected())
+        except Exception as e:messagebox.showerror('Centro de agentes',str(e),parent=root)
+    def browse_reports(kinds):
+        try:return views.report_center(root,selected(),kinds)
+        except Exception as e:messagebox.showerror('Evidencias locales',str(e),parent=root)
+    button(bar,'Visor de tareas y planes',browse_agents)
+    def asset_window():
+        try:
+            n=selected()
+            import asset_studio as assets
+            from PIL import ImageTk
+        except (ValueError, ImportError) as e:
+            messagebox.showerror('Biblioteca de recursos',str(e)); return
+        win=tk.Toplevel(root);win.title('Biblioteca de recursos · '+n);win.geometry('1040x690');win.minsize(800,500);win.transient(root)
+        frame=ttk.Frame(win,padding=14);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text='Biblioteca de recursos · '+n,style='Section.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Recursos en revisión. Las operaciones de imagen crean derivados; no modifican el juego.',style='Muted.TLabel',wraplength=790).pack(anchor='w',pady=(4,9))
+        toolbar=ttk.Frame(frame);toolbar.pack(fill='x',pady=(0,8));search_asset=tk.StringVar();ttk.Label(toolbar,text='Buscar recurso:').pack(side='left');ttk.Entry(toolbar,textvariable=search_asset).pack(side='left',fill='x',expand=True,padx=8)
+        body=ttk.Panedwindow(frame,orient='horizontal');body.pack(fill='both',expand=True);catalog_frame=ttk.Frame(body,padding=(0,0,8,0));preview_frame=ttk.Frame(body,padding=(8,0,0,0));body.add(catalog_frame,weight=1);body.add(preview_frame,weight=1)
+        listing=views.table(catalog_frame,[('filename','Recurso',220),('type','Formato',75),('state','Integridad',90)],rows=10)
+        records=[];visible={};count=tk.StringVar();ttk.Label(catalog_frame,textvariable=count,style='Muted.TLabel').pack(anchor='w',pady=6)
+        preview=ttk.Label(preview_frame,text='Selecciona un recurso',anchor='center');preview.pack(fill='x',pady=8)
+        info=views.detail(preview_frame)
+        controls=ttk.Frame(frame);controls.pack(fill='x',pady=(10,0));edit_buttons=[]
+        def current():
+            selection=listing.selection()
+            if not selection or selection[0] not in visible:raise ValueError('Selecciona un recurso.')
+            return visible[selection[0]]
+        def inspect(event=None):
+            preview.image=None;preview.configure(image='',text='Sin vista previa')
+            for b in edit_buttons:b.state(['disabled'])
+            try:
+                rec=current();ident=rec['id']
+                is_raster=rec.get('integrity')=='OK' and rec.get('asset','').lower().endswith(tuple(assets.RASTER))
+                if is_raster:
+                    im,_=assets.load(n,ident);im.thumbnail((420,245));preview.image=ImageTk.PhotoImage(im);preview.configure(image=preview.image,text='')
+                    report=assets.analyze(n,ident);info({'metadata':rec,'analisis':report});
+                    for b in edit_buttons:b.state(['!disabled'])
+                else:
+                    preview.configure(text='Vista previa raster no disponible');info(rec)
+            except Exception as e:info('No se pudo consultar el recurso: '+str(e))
+        def display(*args):
+            selected_id=listing.selection()[0] if listing.selection() else None
+            term=search_asset.get().strip().casefold();listing.delete(*listing.get_children());visible.clear()
+            for rec in records:
+                filename=rec.get('filename',rec.get('id',''))
+                fmt=rec.get('asset','').rsplit('.',1)[-1].upper() if rec.get('asset') else '—'
+                if term not in (filename+' '+fmt+' '+rec['id']).casefold():continue
+                visible[rec['id']]=rec;listing.insert('','end',iid=rec['id'],values=(filename,fmt,rec.get('integrity','ERROR')))
+            count.set(f'{len(visible)} de {len(records)} recursos')
+            if selected_id in visible:listing.selection_set(selected_id);inspect()
+            else:
+                preview.image=None;preview.configure(image='',text='Selecciona un recurso');info('No hay recursos visibles.' if not visible else 'Selecciona un recurso para ver sus metadatos.')
+                for b in edit_buttons:b.state(['disabled'])
+        def reload():
+            try:records[:]=creative.inventory(n);display()
+            except Exception as e:messagebox.showerror('Biblioteca',str(e),parent=win)
+        ttk.Button(toolbar,text='Actualizar',command=reload).pack(side='right')
+        def edit(op):
+            try:assets.derive(n,current()['id'],op);reload()
+            except Exception as e:messagebox.showerror('Biblioteca',str(e),parent=win)
+        def grid_check():
+            try:
+                c=simpledialog.askinteger('Spritesheet','Columnas',minvalue=1,maxvalue=64,parent=win)
+                r=simpledialog.askinteger('Spritesheet','Filas',minvalue=1,maxvalue=64,parent=win)
+                if c and r:info(assets.analyze(n,current()['id'],c,r))
+            except Exception as e:messagebox.showerror('Biblioteca',str(e),parent=win)
+        def share():
+            target=views.choose(win,'Reutilizar','Proyecto destino registrado:',studio.catalog())
+            if target:
+                try:assets.reuse(n,current()['id'],target);messagebox.showinfo('Biblioteca','Copia en revisión; derechos sin modificar.',parent=win)
+                except Exception as e:messagebox.showerror('Biblioteca',str(e),parent=win)
+        for label,fn in [('Cuadrícula',grid_check),('Escalar x2',lambda:edit('scale')),('Recortar alpha',lambda:edit('trim')),('Voltear',lambda:edit('flip')),('Reutilizar',share)]:
+            b=ttk.Button(controls,text=label,command=fn);b.pack(side='left',padx=(0,4));edit_buttons.append(b)
+        listing.bind('<<TreeviewSelect>>',inspect);search_asset.trace_add('write',display);reload();return win
+    button(tool_panel,'Asset Studio 404',asset_window)
+    def playtest_game():
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
+        folder=simpledialog.askstring('Playtest','Carpeta web relativa (ej. dist o .):',initialvalue='.',parent=root)
+        if folder is None:return
+        if messagebox.askyesno('Ejecutar juego','¿Confías en el código local? Se ejecutará en Chromium con solicitudes externas bloqueadas.'):
+            from playtest import run as test_game
+            task('Playtest Chromium…',lambda: str(test_game(n,folder,trusted=True)))
+    button(tool_panel,'Playtest web',playtest_game)
+    def game_use_menu():
+        from pathlib import Path
+        import game_use
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('GAME USE',str(e));return
+        cfg=desktop.preferences()['mcp_config']
+        if not cfg: messagebox.showerror('GAME USE','Configura el launcher MCP en Configuración.');return
+        ident=simpledialog.askstring('GAME USE','ID exacto del proyecto OhMyGame:',parent=root)
+        if not ident:return
+        work=filedialog.askdirectory(title='Workspace independiente de OhMyGame',parent=root)
+        if not work:return
+        scenario=filedialog.askopenfilename(title='Escenario JSON revisado',filetypes=[('JSON','*.json')],parent=root)
+        if not scenario:return
+        try:
+            plan=game_use.validate(json.loads(Path(scenario).read_text(encoding='utf-8')))
+            game_use.bridge.workspace_path(work)
+        except (ValueError,OSError) as e:messagebox.showerror('GAME USE',str(e));return
+        if not messagebox.askyesno('Ejecutar escenario','¿Confías en el launcher, el juego y las acciones del escenario? OhMyGame abre una ventana real, puede ejecutar código y acceder a la red. Se guardarán capturas y estados privados. No es un sandbox.',parent=root):return
+        def perform():
+            f=game_use.run(cfg,n,ident,work,plan,trust=True,trust_game=True)
+            r=json.loads((f/'report.json').read_text(encoding='utf-8'))
+            return str(f)+'\n'+json.dumps(r,ensure_ascii=False,indent=2)
+        task('GAME USE: ejecutando escenario…',perform)
+    button(tool_panel,'GAME USE 404: escenario MCP',game_use_menu)
+    def quality_window():
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
+        from quality_gate import run as gate
+        win=tk.Toplevel(root); win.transient(root); win.grab_set(); win.title('Quality Gate 404'); win.geometry('520x310')
+        ttk.Label(win,text='Auditoría de '+n,style='Title.TLabel').pack(pady=12)
+        ttk.Label(win,text='El análisis estático no modifica el repositorio.\nLas opciones adicionales requieren confianza en el proyecto.',wraplength=460).pack(pady=6)
+        trust=tk.BooleanVar(value=False); network=tk.BooleanVar(value=False)
+        ttk.Checkbutton(win,text='Ejecutar scripts npm test/build (código local)',variable=trust).pack(anchor='w',padx=20)
+        ttk.Checkbutton(win,text='Consultar vulnerabilidades npm (envía metadatos)',variable=network).pack(anchor='w',padx=20)
+        def go():
+            t,b=trust.get(),network.get()
+            if (t or b) and not messagebox.askyesno('Confirmar','Los scripts pueden modificar archivos o usar la red. npm audit transmite metadatos al registro configurado. ¿Continuar?',parent=win): return
+            win.destroy()
+            def report():
+                r,p=gate(n,trusted=t,network=b)
+                return str(p)+'\n'+json.dumps(r,ensure_ascii=False,indent=2)
+            task('Quality Gate…',report)
+        ttk.Button(win,text='Ejecutar auditoría',command=go).pack(pady=16)
+    button(tool_panel,'Quality Gate 404',quality_window)
+    def publisher_window():
+        try: n=selected()
+        except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
+        import publisher
+        win=tk.Toplevel(root); win.transient(root); win.grab_set(); win.title('GitHub Publisher 404'); win.geometry('620x410')
+        ttk.Label(win,text='Publicación controlada: '+n,style='Title.TLabel').pack(pady=12)
+        ttk.Label(win,text='Consulta cambios, prepara un plan y confirma el SHA completo.\nNo se crean commits ni se modifica Pages automáticamente.',wraplength=460).pack(pady=10)
+        def view(fn):
+            win.destroy(); task('GitHub Publisher…',lambda:json.dumps(fn(n),ensure_ascii=False,indent=2))
+        ttk.Button(win,text='Inspeccionar cambios locales',command=lambda:view(publisher.inspect)).pack(pady=5)
+        ttk.Button(win,text='Consultar Actions / Pages (red)',command=lambda:view(publisher.remote_status)).pack(pady=5)
+        def prepare_plan():
+            qid=simpledialog.askstring('Quality Gate','ID del informe Quality Gate (carpeta UUID):',parent=win)
+            if not qid:return
+            pid=simpledialog.askstring('Playtest','ID del informe Playtest (carpeta UUID):',parent=win)
+            if not pid:return
+            if not messagebox.askyesno('Revisión manual','¿Has revisado campaña, mandos, rendimiento, derechos, procedencia del build, historial saliente y controles no aplicables?',parent=win):return
+            win.destroy()
+            def prepare():
+                plan,path=publisher.prepare(n,qid.strip(),pid.strip(),manual_review=True)
+                return str(path)+'\n'+json.dumps(plan,ensure_ascii=False,indent=2)
+            task('Preparando plan (red)…',prepare)
+        def push_plan():
+            plan=simpledialog.askstring('Plan','ID del plan de publicación (carpeta UUID):',parent=win)
+            if not plan:return
+            sha=simpledialog.askstring('Confirmación','Introduce el SHA completo del plan revisado:',parent=win)
+            if not sha:return
+            if not messagebox.askyesno('Publicar en main','Se intentará subir el commit exacto a main de '+n+'. ¿Autorizas el push?',parent=win):return
+            win.destroy()
+            def push():
+                receipt,path=publisher.publish(n,plan.strip(),sha.strip())
+                return str(path)+'\n'+json.dumps(receipt,ensure_ascii=False,indent=2)
+            task('Publicación controlada…',push)
+        ttk.Button(win,text='Preparar plan de publicación',command=prepare_plan).pack(pady=5)
+        ttk.Button(win,text='Publicar plan aprobado',command=push_plan).pack(pady=5)
+    button(tool_panel,'GitHub Publisher 404',publisher_window)
+    button(tool_panel,'Historial de pruebas',lambda:browse_reports(('playtest','game-use')))
+    button(tool_panel,'Historial de calidad',lambda:browse_reports(('quality',)))
+    button(tool_panel,'Historial de versiones',lambda:browse_reports(('publish','receipt')))
+    def factory_window():
+        import factory
+        try: n=selected(); records=factory.listing(n)
+        except Exception as e: messagebox.showerror('Game Factory',str(e)); return
+        win=tk.Toplevel(root); win.transient(root); win.grab_set(); win.title('Game Factory — '+n); win.geometry('790x660')
+        ttk.Label(win,text='Producción asistida · '+n,style='Section.TLabel').pack(pady=8)
+        ttk.Label(win,text='Cada etapa requiere evidencia. No hay merge, pago ni push automático.').pack()
+        listing=tk.Listbox(win,exportselection=False,height=7); listing.pack(fill='x',padx=10,pady=8)
+        for r in records: listing.insert('end',r['state']+' | '+r['goal'][:70]+' | '+r['id'][:8])
+        view=tk.Text(win,height=10,wrap='word',state='disabled'); view.pack(fill='both',expand=True,padx=10)
+        actions=ttk.Frame(win); actions.pack(fill='x',padx=10,pady=8)
+        def display(event=None):
+            if not listing.curselection(): return
+            r=records[listing.curselection()[0]]
+            view.configure(state='normal'); view.delete('1.0','end'); view.insert('end',json.dumps(r,ensure_ascii=False,indent=2)); view.configure(state='disabled')
+        def create_campaign():
+            goal=simpledialog.askstring('Campaña','Objetivo:',parent=win)
+            if not goal:return
+            criteria=simpledialog.askstring('Aceptación','Criterios verificables (incluye arte, controles y campaña):',parent=win)
+            if not criteria:return
+            role=simpledialog.askstring('Especialista','Rol: '+', '.join(agents.ROLES),initialvalue='codigo',parent=win)
+            if not role:return
+            win.destroy(); task('Creando campaña…',lambda:json.dumps(factory.create(n,goal,criteria,role),ensure_ascii=False,indent=2))
+        def do(action):
+            if not listing.curselection():messagebox.showwarning('Factory','Selecciona una campaña.',parent=win);return
+            r=records[listing.curselection()[0]]; kw={}
+            prompts={'approve':'Confirma el objetivo y criterios; se creará y aprobará la tarea.', 'candidate':'Describe la revisión del diff y la integración manual en main.', 'prepare':'Confirma la revisión manual de campaña, mandos, rendimiento, derechos, procedencia del build, historial saliente y controles no aplicables.', 'cancel':'Motivo de cancelación (no cancela procesos externos).','recover':'Verifica los efectos externos y anota la recuperación; no reintenta automáticamente.', 'brief':'Describe el recurso y sus requisitos.'}
+            if action in prompts:
+                note=simpledialog.askstring('Evidencia / autorización',prompts[action],parent=win)
+                if not note:return
+                kw['note']=note
+            if action=='brief':
+                k=simpledialog.askstring('Categoría',', '.join(creative.KINDS),parent=win)
+                if not k:return
+                kw['kind']=k
+            if action=='quality':
+                kw['trusted']=messagebox.askyesno('Scripts npm','¿Autorizar ejecución de scripts del proyecto?',parent=win)
+                kw['network']=messagebox.askyesno('Red','¿Autorizar npm audit y envío de metadatos al registro?',parent=win)
+            if action in ('run-agent','playtest'):
+                if not messagebox.askyesno('Confianza','¿Confías en el código/configuración local? Codex puede usar servicios externos y créditos; Playtest ejecuta código del juego.',parent=win):return
+                kw['trusted']=True
+            if action=='playtest':
+                f=simpledialog.askstring('Build','Carpeta web relativa:',initialvalue='.',parent=win)
+                if f is None:return
+                kw['folder_name']=f
+            if action=='publish':
+                sha=simpledialog.askstring('Publicación','Introduce SHA completo del plan revisado:',parent=win)
+                if not sha or not messagebox.askyesno('Push','¿Autorizas publicar este commit en main?',parent=win):return
+                kw['confirmation']=sha.strip()
+            if action in ('prepare','check-publication') and not messagebox.askyesno('GitHub','¿Autorizar consulta al remoto?',parent=win):return
+            win.destroy(); task('Factory · '+action+'…',lambda:json.dumps(factory.advance(n,r['id'],action,**kw),ensure_ascii=False,indent=2))
+        for i,(label,action) in enumerate([('Nueva campaña',None),('Aprobar plan','approve'),('Brief artístico','brief'),('Ejecutar Codex','run-agent'),('Registrar candidato','candidate'),('Auditar','quality'),('Playtest','playtest'),('Plan publicación','prepare'),('Publicar SHA','publish'),('Consultar remoto','check-publication'),('Recuperar','recover'),('Cancelar','cancel')]):
+            ttk.Button(actions,text=label,command=create_campaign if action is None else lambda a=action:do(a)).grid(row=i//3,column=i%3,sticky='ew',padx=2,pady=2)
+        for i in range(3):actions.columnconfigure(i,weight=1)
+        listing.bind('<<ListboxSelect>>',display)
+        if records: listing.selection_set(0); display()
+    button(tool_panel,'Abrir Game Factory',factory_window)
+    def designer_window():
+        try:
+            from designer_ui import open_editor
+            return open_editor(root,selected(),task)
+        except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Game Designer',str(e),parent=root)
+    button(tool_panel,'Abrir Game Designer',designer_window)
+    def world_window():
+        try:
+            from world_ui import open_editor
+            return open_editor(root,selected())
+        except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('World Builder',str(e),parent=root)
+    button(tool_panel,'Abrir Visual World Builder',world_window)
+    def combat_window():
+        try:
+            from combat_ui import open_editor
+            return open_editor(root,selected())
+        except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Combat Intelligence',str(e),parent=root)
+    button(tool_panel,'Abrir Combat Intelligence',combat_window)
+    def atmosphere_window():
+        try:
+            from atmosphere_ui import open_editor
+            return open_editor(root,selected())
+        except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Audio & Atmosphere',str(e),parent=root)
+    button(tool_panel,'Abrir Audio & Atmosphere',atmosphere_window)
+    def runtime_window():
+        try:
+            from runtime_ui import open_editor
+            return open_editor(root,selected(),task)
+        except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Game Runtime',str(e),parent=root)
+    button(tool_panel,'Abrir Game Runtime',runtime_window)
+    def director_window():
+        try:
+            from director_ui import open_editor
+            return open_editor(root,selected(),task)
+        except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Game Director',str(e),parent=root)
+    button(tool_panel,'Abrir Game Director',director_window)
+    def set_launcher():
+        f=filedialog.askopenfilename(parent=root,title='Selecciona JSON MCP (solo se guarda la ruta)',filetypes=[('JSON','*.json')])
+        if f: task('Guardando ruta MCP…',lambda:desktop.set_mcp_config(f))
+        elif messagebox.askyesno('Launcher MCP','¿Quitar la ruta guardada?',parent=root): task('Quitando ruta MCP…',lambda:desktop.set_mcp_config(''))
+    def open_data():
+        studio.HOME.mkdir(parents=True,exist_ok=True)
+        import os, subprocess, sys
+        if os.name=='nt': os.startfile(str(studio.HOME))
+        else: subprocess.Popen(['open' if sys.platform=='darwin' else 'xdg-open',str(studio.HOME)])
+        return str(studio.HOME)
+    button(bar,'Ver dashboard',lambda:task('Dashboard…',lambda:json.dumps(desktop.dashboard(),ensure_ascii=False,indent=2)))
+    button(bar,'Diagnóstico de escritorio',lambda:task('Diagnóstico…',lambda:json.dumps(desktop.diagnostics(),ensure_ascii=False,indent=2)))
+    button(bar,'Configurar launcher MCP',set_launcher)
+    button(bar,'Copia de configuración',lambda:task('Copia local…',desktop.backup))
+    button(bar,'Abrir carpeta de datos',lambda:task('Abriendo carpeta…',open_data))
+    def close():
+        if busy:
+            messagebox.showwarning('Operación activa','Espera a que termine la operación antes de cerrar.',parent=root); return
+        root.destroy()
+    root.protocol('WM_DELETE_WINDOW',close)
+    refresh_safe(); open_module('Inicio'); show('Selecciona un módulo y una operación. Los resultados permanecerán aquí hasta la siguiente operación.'); poll()
+    if smoke:
+        root.update()
+        # Exercise all navigation pages without running external commands.
+        for m in modules:
+            open_module(m);root.update_idletasks()
+            assert section.get()==m and panels[m].winfo_ismapped()
+        open_module('Inicio');root.update_idletasks()
+        assert home_panel.winfo_ismapped() and int(metrics[0].get())==len(data['projects'])
+        assert len(home_tree.get_children())==len(data['projects'])
+        first=data['projects'][0]['project'];home_tree.selection_set(first);from_table();assert selected()==first
+        query.set('___no_match___');assert not home_tree.get_children() and active is None
+        query.set('');pick_project(first);assert selected()==first
+        for m in modules:
+            open_module(m);root.update_idletasks()
+            for b in panels[m].winfo_children():assert b.winfo_ismapped(),(m,b.cget('text'))
+        def descendants(widget):
+            for child in widget.winfo_children():
+                yield child
+                yield from descendants(child)
+        for viewer in (browse_agents(),browse_reports(('quality','playtest','game-use','publish','receipt')),asset_window()):
+            root.update_idletasks();assert viewer and viewer.winfo_ismapped()
+            tree=next(w for w in descendants(viewer) if isinstance(w,ttk.Treeview))
+            if tree.get_children():
+                tree.selection_set(tree.get_children()[0]);tree.event_generate('<<TreeviewSelect>>');root.update()
+                details=next(w for w in descendants(viewer) if isinstance(w,tk.Text)).get('1.0','end-1c')
+                assert not details.startswith(('No se pudo','Selecciona')),details
+                if viewer.title().startswith('Biblioteca') and tree.item(tree.get_children()[0],'values')[1] in ('PNG','JPG','JPEG','WEBP','GIF') and tree.item(tree.get_children()[0],'values')[2]=='OK':
+                    assert any(isinstance(w,ttk.Label) and getattr(w,'image',None) for w in descendants(viewer))
+            viewer.destroy()
+        root.geometry('1000x660');open_module('Inicio');root.update();assert shortcuts.winfo_height()>10 and home_tree.winfo_height()>25
+        root.geometry('1320x820');root.update();factory_window(); root.update_idletasks()
+        windows=[w for w in root.winfo_children() if isinstance(w,tk.Toplevel)]
+        assert len(windows)==1 and windows[0].winfo_ismapped()
+        windows[0].destroy()
+        editor=designer_window(); root.update_idletasks(); assert editor and editor.winfo_ismapped(); editor.destroy()
+        editor=world_window(); root.update_idletasks(); assert editor and editor.winfo_ismapped(); editor.destroy()
+        editor=combat_window(); root.update_idletasks(); assert editor and editor.winfo_ismapped(); editor.destroy()
+        editor=atmosphere_window(); root.update_idletasks(); assert editor and editor.winfo_ismapped(); editor.destroy()
+        editor=runtime_window(); root.update_idletasks(); assert editor and editor.winfo_ismapped(); editor.destroy()
+        editor=director_window(); root.update_idletasks(); assert editor and editor.winfo_ismapped(); editor.destroy()
+        root.after(100,root.destroy)
+    root.mainloop()

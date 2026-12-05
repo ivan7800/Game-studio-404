@@ -1,0 +1,123 @@
+"""Tk tile editor. All edits stay in a draft until a new revision is saved."""
+import copy
+import json
+import tkinter as tk
+from tkinter import ttk, messagebox, simpledialog
+import world_builder as world
+import designer
+
+COLORS={'.':'#354956','#':'#101820','~':'#174e77','D':'#98703b'}
+MARKS={'spawn':('S','#68d7a2'),'exit':('X','#8ad8ff'),'enemy':('E','#f28b82'),'boss':('B','#d5a5fa'),'checkpoint':('C','#f9dd82'),'item':('I','#fafafa')}
+
+
+def open_editor(root,project):
+    win=tk.Toplevel(root); win.transient(root); win.grab_set(); win.title('Visual World Builder — '+project); win.geometry('1120x750'); win.minsize(800,550)
+    outer=ttk.Frame(win,padding=10); outer.pack(fill='both',expand=True)
+    ttk.Label(outer,text='VISUAL WORLD BUILDER · '+project,style='Section.TLabel').pack(anchor='w')
+    records=world.listing(project); state={'map':world.template(),'parent':None,'saved':None,'index':0,'undo':[],'enemy':None}; status=tk.StringVar(value='Mapa nuevo · ejemplo editable')
+    chooser=ttk.Combobox(outer,state='readonly'); chooser.pack(fill='x',pady=4)
+    def choices(): chooser.configure(values=['Nuevo mapa']+[r['id']+' | '+r['map']['title'] for r in records])
+    choices(); chooser.current(0)
+    area=ttk.Frame(outer); area.pack(fill='both',expand=True); sidebar=ttk.Frame(area,padding=6); sidebar.pack(side='left',fill='y'); grid=ttk.Frame(area); grid.pack(side='left',fill='both',expand=True)
+    canvas=tk.Canvas(grid,background='#0e151d',highlightthickness=0); canvas.grid(row=0,column=0,sticky='nsew'); xs=ttk.Scrollbar(grid,orient='horizontal',command=canvas.xview); xs.grid(row=1,column=0,sticky='ew'); ys=ttk.Scrollbar(grid,command=canvas.yview); ys.grid(row=0,column=1,sticky='ns'); canvas.configure(xscrollcommand=xs.set,yscrollcommand=ys.set); grid.columnconfigure(0,weight=1); grid.rowconfigure(0,weight=1)
+    tool=tk.StringVar(value='tile:.'); size=tk.IntVar(value=24); selected=tk.StringVar(value='Sin enemigo seleccionado'); info=tk.StringVar(); ttk.Label(sidebar,text='HERRAMIENTAS').pack(anchor='w')
+    for key,label in [(f'tile:{k}',v) for k,v in world.TILES.items()]+[('entity:spawn','Inicio'),('entity:exit','Salida'),('entity:enemy','Enemigo'),('entity:boss','Jefe'),('entity:checkpoint','Checkpoint'),('entity:item','Objeto'),('select','Seleccionar enemigo'),('patrol','Añadir punto patrulla'),('clearpatrol','Borrar patrulla'),('erase','Eliminar entidad')]:
+        ttk.Radiobutton(sidebar,text=label,value=key,variable=tool).pack(anchor='w')
+    ttk.Label(sidebar,textvariable=selected,wraplength=170).pack(anchor='w',pady=4); ttk.Label(sidebar,text='Zoom').pack(anchor='w'); ttk.Scale(sidebar,from_=12,to=40,variable=size,command=lambda _:draw()).pack(fill='x')
+    ttk.Label(outer,textvariable=info,wraplength=1000).pack(fill='x'); ttk.Label(outer,textvariable=status,wraplength=1000).pack(fill='x',pady=4)
+    def draw():
+        d=state['map']; z=size.get(); canvas.delete('all'); canvas.configure(scrollregion=(0,0,d['width']*z,d['height']*z))
+        for y,row in enumerate(d['tiles']):
+            for x,t in enumerate(row): canvas.create_rectangle(x*z,y*z,(x+1)*z,(y+1)*z,fill=COLORS[t],outline='#23303a')
+        for e in d['entities']:
+            if e['patrol']:
+                pts=[(e['x'],e['y'])]+[tuple(p) for p in e['patrol']]; coords=[n for x,y in pts for n in ((x+.5)*z,(y+.5)*z)]
+                canvas.create_line(*coords,fill='#e4a95c',dash=(3,3),width=2)
+                for x,y in pts[1:]: canvas.create_oval((x+.38)*z,(y+.38)*z,(x+.62)*z,(y+.62)*z,fill='#e4a95c',outline='')
+        for e in d['entities']:
+            x,y=e['x'],e['y']; mark,col=MARKS[e['kind']]; canvas.create_oval(x*z+2,y*z+2,(x+1)*z-2,(y+1)*z-2,fill=col,outline='white' if e['id']==state['enemy'] else '#101820',width=2); canvas.create_text((x+.5)*z,(y+.5)*z,text=mark,fill='#101820',font=('TkDefaultFont',max(7,z//2),'bold'))
+        binding=d['gdd']; info.set(f"{d['title']} · {d['width']}×{d['height']} · {len(d['entities'])} entidades · GDD: "+(binding['level']+' / '+binding['revision'][:8] if binding else 'sin vincular'))
+    def dirty(): return state['saved'] is None or state['map']!=state['saved']['map']
+    def remember():
+        state['undo'].append(copy.deepcopy(state['map'])); state['undo']=state['undo'][-30:]
+    def undo():
+        if state['undo']: state['map']=state['undo'].pop(); state['enemy']=None; selected.set('Sin enemigo seleccionado'); draw(); status.set('Cambio deshecho')
+    def guard(fn):
+        def execute(*args):
+            try:return fn(*args)
+            except (ValueError,RuntimeError,OSError,KeyError) as e:messagebox.showerror('World Builder',str(e),parent=win)
+        return execute
+    def click(event):
+        z=size.get(); x,y=int(canvas.canvasx(event.x)//z),int(canvas.canvasy(event.y)//z); d=state['map']
+        if not (0<=x<d['width'] and 0<=y<d['height']):return
+        mode=tool.get(); e=next((e for e in d['entities'] if (e['x'],e['y'])==(x,y)),None)
+        if mode.startswith('tile:'):
+            t=mode[-1]; row=d['tiles'][y]
+            if row[x]==t:return
+            remember(); d['tiles'][y]=row[:x]+t+row[x+1:]
+        elif mode=='erase':
+            if not e:return
+            remember(); d['entities'].remove(e)
+            if state['enemy']==e['id']:state['enemy']=None; selected.set('Sin enemigo seleccionado')
+        elif mode=='select':
+            if not e or e['kind']!='enemy':raise ValueError('Selecciona un enemigo existente.')
+            state['enemy']=e['id']; selected.set('Patrulla: '+e['id'])
+        elif mode in ('patrol','clearpatrol'):
+            enemy=next((v for v in d['entities'] if v['id']==state['enemy'] and v['kind']=='enemy'),None)
+            if enemy is None:raise ValueError('Selecciona un enemigo primero.')
+            if mode=='patrol' and (d['tiles'][y][x] not in world.WALKABLE or len(enemy['patrol'])>=32):raise ValueError('Punto bloqueado o límite de patrulla alcanzado.')
+            remember(); enemy['patrol']=[] if mode=='clearpatrol' else enemy['patrol']+[[x,y]]
+        else:
+            k=mode.split(':')[1]
+            if e or d['tiles'][y][x] not in world.WALKABLE:raise ValueError('Usa una casilla libre y transitable.')
+            if len(d['entities'])>=300:raise ValueError('Límite de entidades.')
+            ref=''
+            if k in ('enemy','boss','item','exit'):
+                ref=simpledialog.askstring('Referencia','ID de tipo o destino (vacío para salida final u objeto sin tipo):',parent=win)
+                if ref is None:return
+                if ref:designer.ident(ref,'Referencia')
+                if k in ('enemy','boss') and not ref:raise ValueError('Referencia obligatoria.')
+            i=1
+            while any(v['id']==f'{k}_{i}' for v in d['entities']):i+=1
+            remember()
+            if k=='spawn':d['entities']=[v for v in d['entities'] if v['kind']!='spawn']
+            d['entities'].append({'id':f'{k}_{i}','kind':k,'x':x,'y':y,'ref':ref,'patrol':[]})
+        draw(); status.set('Borrador · valida y guarda una revisión')
+    def check():
+        r=world.validate(state['map'],project); status.set(r['status']+f" · {r['reachable_tiles']}/{r['walkable_tiles']} tiles alcanzables")
+        messagebox.showinfo('Topología', '\n'.join([status.get(),*r['errors'],*r['warnings'],r['note']]),parent=win)
+    def choose(event=None):
+        i=chooser.current()
+        if dirty() and not messagebox.askyesno('Mapa','¿Descartar borrador?',parent=win):chooser.current(state['index']);return
+        r=records[i-1] if i else None; state.update(map=copy.deepcopy(r['map']) if r else world.template(),parent=r['id'] if r else None,saved=r,index=i,undo=[],enemy=None); selected.set('Sin enemigo seleccionado'); draw(); status.set('Revisión cargada' if r else 'Mapa nuevo')
+    def new():
+        if dirty() and not messagebox.askyesno('Mapa','¿Descartar borrador?',parent=win):return
+        w=simpledialog.askinteger('Nuevo mapa','Ancho (5–80)',minvalue=5,maxvalue=80,parent=win)
+        if w is None:return
+        h=simpledialog.askinteger('Nuevo mapa','Alto (5–80)',minvalue=5,maxvalue=80,parent=win)
+        if h is None:return
+        state.update(map=world.template(w,h),parent=None,saved=None,index=0,undo=[],enemy=None); chooser.current(0);selected.set('Sin enemigo seleccionado');draw();status.set('Mapa nuevo')
+    def title():
+        t=simpledialog.askstring('Mapa','Título:',initialvalue=state['map']['title'],parent=win)
+        if t is not None:designer.text(t,'Título',120);remember();state['map']['title']=t;draw()
+    def bind():
+        rs=designer.listing(project)
+        if not rs:raise ValueError('Guarda primero una revisión del GDD.')
+        rev=simpledialog.askstring('GDD','ID de revisión (última por defecto):',initialvalue=rs[0]['id'],parent=win)
+        if not rev:return
+        r=designer.load(project,rev); level=simpledialog.askstring('GDD','Nivel: '+', '.join(x['id'] for x in r['design']['levels']),parent=win)
+        if not level:return
+        d=world.bind(project,state['map'],rev,level);remember();state['map']=d;draw()
+    def unbind():
+        if state['map']['gdd'] is not None:
+            remember();state['map']['gdd']=None;draw();status.set('Vínculo retirado del borrador')
+    def save():
+        r=world.save(project,state['map'],state['parent']); records.insert(0,r); choices();chooser.current(1);state.update(parent=r['id'],saved=r,index=1);status.set('Guardada '+r['id']+' · '+r['validation']['status'])
+    def export():
+        if dirty():raise ValueError('Guarda una revisión antes de exportar.')
+        status.set(str(world.export(project,state['saved']['id'])))
+    bar=ttk.Frame(outer);bar.pack(fill='x')
+    for label,fn in [('Nuevo',new),('Título',title),('Deshacer',undo),('Vincular GDD',bind),('Desvincular',unbind),('Validar',check),('Guardar revisión',save),('Exportar JSON',export)]:ttk.Button(bar,text=label,command=guard(fn)).pack(side='left',padx=2)
+    def close():
+        if not dirty() or messagebox.askyesno('Mapa','¿Cerrar y descartar borrador?',parent=win):win.destroy()
+    win.protocol('WM_DELETE_WINDOW',close);chooser.bind('<<ComboboxSelected>>',guard(choose));canvas.bind('<Button-1>',guard(click));draw();return win

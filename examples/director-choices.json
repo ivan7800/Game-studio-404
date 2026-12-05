@@ -1,0 +1,10 @@
+{
+  "maps": {},
+  "combat": {},
+  "atmosphere": {},
+  "sprites": {},
+  "player": {
+    "health": 120,
+    "damage": 20
+  }
+}

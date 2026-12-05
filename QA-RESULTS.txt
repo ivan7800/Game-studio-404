@@ -1,0 +1,750 @@
+RC20 — ejecución local de 414 pruebas: 410 correctas, 4 fallos Chromium.
+
+test_ai (test_action.ActionTests.test_ai) ... ok
+test_app_boot (test_action.ActionTests.test_app_boot) ... ok
+test_campaign (test_action.ActionTests.test_campaign) ... ok
+test_checkpoint (test_action.ActionTests.test_checkpoint) ... ok
+test_combat (test_action.ActionTests.test_combat) ... ok
+test_determinism (test_action.ActionTests.test_determinism) ... ok
+test_door (test_action.ActionTests.test_door) ... ok
+test_export (test_action.ActionTests.test_export) ... ok
+test_movement (test_action.ActionTests.test_movement) ... ok
+test_agent_isolated_clone (test_advanced.AdvancedTests.test_agent_isolated_clone) ... ok
+test_agent_no_consent (test_advanced.AdvancedTests.test_agent_no_consent) ... ok
+test_agent_pending (test_advanced.AdvancedTests.test_agent_pending) ... ok
+test_animation (test_advanced.AdvancedTests.test_animation) ... ok
+test_animation_empty (test_advanced.AdvancedTests.test_animation_empty) ... ok
+test_animation_invalid_fps (test_advanced.AdvancedTests.test_animation_invalid_fps) ... ok
+test_mcp_generation_once (test_advanced.AdvancedTests.test_mcp_generation_once) ... ok
+test_mcp_no_consent (test_advanced.AdvancedTests.test_mcp_no_consent) ... ok
+test_mcp_no_game_workspace (test_advanced.AdvancedTests.test_mcp_no_game_workspace) ... ok
+test_mcp_schema (test_advanced.AdvancedTests.test_mcp_schema) ... ok
+test_mcp_wrong_project (test_advanced.AdvancedTests.test_mcp_wrong_project) ... ok
+test_paid_consent (test_advanced.AdvancedTests.test_paid_consent) ... ok
+test_create (test_agents.AgentsTests.test_create) ... ok
+test_invalid_id (test_agents.AgentsTests.test_invalid_id) ... ok
+test_invalid_project (test_agents.AgentsTests.test_invalid_project) ... ok
+test_invalid_role (test_agents.AgentsTests.test_invalid_role) ... ok
+test_lifecycle (test_agents.AgentsTests.test_lifecycle) ... ok
+test_pending_handoff (test_agents.AgentsTests.test_pending_handoff) ... ok
+test_real_git (test_agents.AgentsTests.test_real_git) ... ok
+test_skip (test_agents.AgentsTests.test_skip) ... ok
+test_bad_grid (test_asset_studio.Assets.test_bad_grid) ... ok
+test_bad_scale (test_asset_studio.Assets.test_bad_scale) ... ok
+test_corrupt (test_asset_studio.Assets.test_corrupt) ... ok
+test_flip (test_asset_studio.Assets.test_flip) ... ok
+test_grid (test_asset_studio.Assets.test_grid) ... ok
+test_invalid_id (test_asset_studio.Assets.test_invalid_id) ... ok
+test_reuse (test_asset_studio.Assets.test_reuse) ... ok
+test_scale (test_asset_studio.Assets.test_scale) ... ok
+test_trim (test_asset_studio.Assets.test_trim) ... ok
+test_bad_asset_id (test_atmosphere.AtmosphereTests.test_bad_asset_id) ... ok
+test_bad_gain (test_atmosphere.AtmosphereTests.test_bad_gain) ... ok
+test_brief (test_atmosphere.AtmosphereTests.test_brief) ... ok
+test_compressed (test_atmosphere.AtmosphereTests.test_compressed) ... ok
+test_default (test_atmosphere.AtmosphereTests.test_default) ... ok
+test_duplicate (test_atmosphere.AtmosphereTests.test_duplicate) ... ok
+test_entity_event (test_atmosphere.AtmosphereTests.test_entity_event) ... ok
+test_event (test_atmosphere.AtmosphereTests.test_event) ... ok
+test_export (test_atmosphere.AtmosphereTests.test_export) ... ok
+test_export_pending (test_atmosphere.AtmosphereTests.test_export_pending) ... ok
+test_fade (test_atmosphere.AtmosphereTests.test_fade) ... ok
+test_invalid_state (test_atmosphere.AtmosphereTests.test_invalid_state) ... ok
+test_listener_required (test_atmosphere.AtmosphereTests.test_listener_required) ... ok
+test_map (test_atmosphere.AtmosphereTests.test_map) ... ok
+test_missing_asset (test_atmosphere.AtmosphereTests.test_missing_asset) ... ok
+test_nominal_warning (test_atmosphere.AtmosphereTests.test_nominal_warning) ... ok
+test_pcm (test_atmosphere.AtmosphereTests.test_pcm) ... ok
+test_pcm24 (test_atmosphere.AtmosphereTests.test_pcm24) ... ok
+test_pcm32_stereo (test_atmosphere.AtmosphereTests.test_pcm32_stereo) ... ok
+test_pos_without_map (test_atmosphere.AtmosphereTests.test_pos_without_map) ... ok
+test_positional (test_atmosphere.AtmosphereTests.test_positional) ... ok
+test_retarget (test_atmosphere.AtmosphereTests.test_retarget) ... ok
+test_revision (test_atmosphere.AtmosphereTests.test_revision) ... ok
+test_silence (test_atmosphere.AtmosphereTests.test_silence) ... ok
+test_tamper (test_atmosphere.AtmosphereTests.test_tamper) ... ok
+test_unknown_entity (test_atmosphere.AtmosphereTests.test_unknown_entity) ... ok
+test_wall_source (test_atmosphere.AtmosphereTests.test_wall_source) ... ok
+test_bad_revision (test_combat.CombatTests.test_bad_revision) ... ok
+test_bind (test_combat.CombatTests.test_bind) ... ok
+test_boss_gdd (test_combat.CombatTests.test_boss_gdd) ... ok
+test_chase_and_attack (test_combat.CombatTests.test_chase_and_attack) ... ok
+test_closed_door (test_combat.CombatTests.test_closed_door) ... ok
+test_death (test_combat.CombatTests.test_death) ... ok
+test_default (test_combat.CombatTests.test_default) ... ok
+test_dodge (test_combat.CombatTests.test_dodge) ... ok
+test_duel_loss (test_combat.CombatTests.test_duel_loss) ... ok
+test_duel_phase (test_combat.CombatTests.test_duel_phase) ... ok
+test_duel_win (test_combat.CombatTests.test_duel_win) ... ok
+test_export (test_combat.CombatTests.test_export) ... ok
+test_gdd_map_match (test_combat.CombatTests.test_gdd_map_match) ... ok
+test_gdd_map_mismatch (test_combat.CombatTests.test_gdd_map_mismatch) ... ok
+test_invalid_bool (test_combat.CombatTests.test_invalid_bool) ... ok
+test_invalid_melee (test_combat.CombatTests.test_invalid_melee) ... ok
+test_invalid_move (test_combat.CombatTests.test_invalid_move) ... ok
+test_invalid_phase (test_combat.CombatTests.test_invalid_phase) ... ok
+test_leash_patrol (test_combat.CombatTests.test_leash_patrol) ... ok
+test_noise (test_combat.CombatTests.test_noise) ... ok
+test_path_avoid (test_combat.CombatTests.test_path_avoid) ... ok
+test_patrol (test_combat.CombatTests.test_patrol) ... ok
+test_phase_boundary (test_combat.CombatTests.test_phase_boundary) ... ok
+test_revision (test_combat.CombatTests.test_revision) ... ok
+test_script_cap (test_combat.CombatTests.test_script_cap) ... ok
+test_tamper (test_combat.CombatTests.test_tamper) ... ok
+test_vision_corner (test_combat.CombatTests.test_vision_corner) ... ok
+test_vision_wall (test_combat.CombatTests.test_vision_wall) ... ok
+test_wrong_gdd_stats (test_combat.CombatTests.test_wrong_gdd_stats) ... ok
+test_active_file_rejected (test_creative.CreativeTests.test_active_file_rejected) ... ok
+test_brief (test_creative.CreativeTests.test_brief) ... ok
+test_brief_unique (test_creative.CreativeTests.test_brief_unique) ... ok
+test_corruption (test_creative.CreativeTests.test_corruption) ... ok
+test_invalid_kind (test_creative.CreativeTests.test_invalid_kind) ... ok
+test_no_overwrite (test_creative.CreativeTests.test_no_overwrite) ... ok
+test_rights_required (test_creative.CreativeTests.test_rights_required) ... ok
+test_signature (test_creative.CreativeTests.test_signature) ... ok
+test_size (test_creative.CreativeTests.test_size) ... ok
+test_stage (test_creative.CreativeTests.test_stage) ... ok
+test_traversal_in_metadata (test_creative.CreativeTests.test_traversal_in_metadata) ... ok
+test_unknown_project (test_creative.CreativeTests.test_unknown_project) ... ok
+test_worktree_unchanged (test_creative.CreativeTests.test_worktree_unchanged) ... ok
+test_bad_config (test_creative.MCPTests.test_bad_config) ... ok
+test_discovery (test_creative.MCPTests.test_discovery) ... ok
+test_error_redaction (test_creative.MCPTests.test_error_redaction) ... ok
+test_missing_consent (test_creative.MCPTests.test_missing_consent) ... ERROR: Confirma que confías en el ejecutable con --trust-launcher.
+ok
+test_pagination (test_creative.MCPTests.test_pagination) ... ok
+test_partial (test_creative.MCPTests.test_partial) ... ok
+test_timeout (test_creative.MCPTests.test_timeout) ... ok
+test_asset_cross_project (test_creative_canvas.CanvasTests.test_asset_cross_project) ... ok
+test_asset_reference (test_creative_canvas.CanvasTests.test_asset_reference) ... ok
+test_conflict (test_creative_canvas.CanvasTests.test_conflict) ... ok
+test_delete_keeps_asset (test_creative_canvas.CanvasTests.test_delete_keeps_asset) ... ok
+test_duplicate_node (test_creative_canvas.CanvasTests.test_duplicate_node) ... ok
+test_edit_position_status (test_creative_canvas.CanvasTests.test_edit_position_status) ... ok
+test_export (test_creative_canvas.CanvasTests.test_export) ... ok
+test_invalid_file_preserved (test_creative_canvas.CanvasTests.test_invalid_file_preserved) ... ok
+test_invalid_kind_status (test_creative_canvas.CanvasTests.test_invalid_kind_status) ... ok
+test_invalid_links (test_creative_canvas.CanvasTests.test_invalid_links) ... ok
+test_invalid_position (test_creative_canvas.CanvasTests.test_invalid_position) ... ok
+test_limits (test_creative_canvas.CanvasTests.test_limits) ... ok
+test_links (test_creative_canvas.CanvasTests.test_links) ... ok
+test_lock (test_creative_canvas.CanvasTests.test_lock) ... ok
+test_plan_reference (test_creative_canvas.CanvasTests.test_plan_reference) ... ok
+test_project_isolation (test_creative_canvas.CanvasTests.test_project_isolation) ... ok
+test_roundtrip (test_creative_canvas.CanvasTests.test_roundtrip) ... ok
+test_symlink (test_creative_canvas.CanvasTests.test_symlink) ... ok
+test_boolean_number (test_designer.DesignerTests.test_boolean_number) ... ok
+test_brief (test_designer.DesignerTests.test_brief) ... ok
+test_corruption (test_designer.DesignerTests.test_corruption) ... ok
+test_difficulty_warning (test_designer.DesignerTests.test_difficulty_warning) ... ok
+test_duplicate (test_designer.DesignerTests.test_duplicate) ... ok
+test_export (test_designer.DesignerTests.test_export) ... ok
+test_factory_handoff (test_designer.DesignerTests.test_factory_handoff) ... ok
+test_invalid_ref (test_designer.DesignerTests.test_invalid_ref) ... ok
+test_no_finish (test_designer.DesignerTests.test_no_finish) ... ok
+test_revisions (test_designer.DesignerTests.test_revisions) ... ok
+test_template (test_designer.DesignerTests.test_template) ... ok
+test_threshold (test_designer.DesignerTests.test_threshold) ... ok
+test_traversal (test_designer.DesignerTests.test_traversal) ... ok
+test_unreachable (test_designer.DesignerTests.test_unreachable) ... ok
+test_unused_enemy (test_designer.DesignerTests.test_unused_enemy) ... ok
+test_wrong_chapter (test_designer.DesignerTests.test_wrong_chapter) ... ok
+test_backup_allowlist (test_desktop.DesktopTests.test_backup_allowlist) ... ok
+test_corrupt_config (test_desktop.DesktopTests.test_corrupt_config) ... ok
+test_dashboard (test_desktop.DesktopTests.test_dashboard) ... ok
+test_default (test_desktop.DesktopTests.test_default) ... ok
+test_diagnostics (test_desktop.DesktopTests.test_diagnostics) ... ok
+test_install_browser (test_desktop.DesktopTests.test_install_browser) ... ok
+test_install_existing (test_desktop.DesktopTests.test_install_existing) ... ok
+test_install_incomplete (test_desktop.DesktopTests.test_install_incomplete) ... ok
+test_missing_config (test_desktop.DesktopTests.test_missing_config) ... ok
+test_roundtrip (test_desktop.DesktopTests.test_roundtrip) ... ok
+test_all_report_types (test_desktop_shell.DesktopShellTests.test_all_report_types) ... ok
+test_corrupt_json_is_not_pass (test_desktop_shell.DesktopShellTests.test_corrupt_json_is_not_pass) ... ok
+test_filter_casefold_whitespace (test_desktop_shell.DesktopShellTests.test_filter_casefold_whitespace) ... ok
+test_filter_intersection_and_empty (test_desktop_shell.DesktopShellTests.test_filter_intersection_and_empty) ... ok
+test_filter_state (test_desktop_shell.DesktopShellTests.test_filter_state) ... ok
+test_invalid_identity_is_not_pass (test_desktop_shell.DesktopShellTests.test_invalid_identity_is_not_pass) ... ok
+test_module_groups_unique_complete (test_desktop_shell.DesktopShellTests.test_module_groups_unique_complete) ... ok
+test_no_reports_no_write (test_desktop_shell.DesktopShellTests.test_no_reports_no_write) ... ok
+test_other_project_hidden (test_desktop_shell.DesktopShellTests.test_other_project_hidden) ... ok
+test_plan_not_authorization (test_desktop_shell.DesktopShellTests.test_plan_not_authorization) ... ok
+test_reject_traversal_and_unknown_kind (test_desktop_shell.DesktopShellTests.test_reject_traversal_and_unknown_kind) ... ok
+test_reject_unknown_project (test_desktop_shell.DesktopShellTests.test_reject_unknown_project) ... ok
+test_report_count_limit (test_desktop_shell.DesktopShellTests.test_report_count_limit) ... ok
+test_report_size_limit (test_desktop_shell.DesktopShellTests.test_report_size_limit) ... ok
+test_reports_never_modify_source (test_desktop_shell.DesktopShellTests.test_reports_never_modify_source) ... ok
+test_sort_by_recorded_date (test_desktop_shell.DesktopShellTests.test_sort_by_recorded_date) ... ok
+test_symlink_directory_rejected (test_desktop_shell.DesktopShellTests.test_symlink_directory_rejected) ... ok
+test_symlink_report_rejected (test_desktop_shell.DesktopShellTests.test_symlink_report_rejected) ... ok
+test_ambiguity_and_explicit (test_director.DirectorTests.test_ambiguity_and_explicit) ... ok
+test_export_provenance (test_director.DirectorTests.test_export_provenance) ... ok
+test_frozen_plan (test_director.DirectorTests.test_frozen_plan) ... ok
+test_handoff (test_director.DirectorTests.test_handoff) ... ok
+test_missing (test_director.DirectorTests.test_missing) ... ok
+test_missing_audio (test_director.DirectorTests.test_missing_audio) ... ok
+test_partial_runtime (test_director.DirectorTests.test_partial_runtime) ... ok
+test_ready (test_director.DirectorTests.test_ready) ... ok
+test_rights (test_director.DirectorTests.test_rights) ... ok
+test_tampered_plan (test_director.DirectorTests.test_tampered_plan) ... ok
+test_tampered_source (test_director.DirectorTests.test_tampered_source) ... ok
+test_wrong_choices (test_director.DirectorTests.test_wrong_choices) ... ok
+test_wrong_gdd (test_director.DirectorTests.test_wrong_gdd) ... ok
+test_approval_creates_linked_task (test_factory.FactoryTests.test_approval_creates_linked_task) ... ok
+test_base_changed (test_factory.FactoryTests.test_base_changed) ... ok
+test_brief_linked_no_repo_mutation (test_factory.FactoryTests.test_brief_linked_no_repo_mutation) ... ok
+test_candidate_requires_new_commit (test_factory.FactoryTests.test_candidate_requires_new_commit) ... ok
+test_cannot_skip_stages (test_factory.FactoryTests.test_cannot_skip_stages) ... ok
+test_create_and_list (test_factory.FactoryTests.test_create_and_list) ... ok
+test_dirty_and_new_commit_invalidate_candidate (test_factory.FactoryTests.test_dirty_and_new_commit_invalidate_candidate) ... ok
+test_end_to_end_plan_and_publish_simulated (test_factory.FactoryTests.test_end_to_end_plan_and_publish_simulated) ... ok
+test_failed_playtest_stops (test_factory.FactoryTests.test_failed_playtest_stops) ... ok
+test_interrupted_quality_invalidates_old_report (test_factory.FactoryTests.test_interrupted_quality_invalidates_old_report) ... ok
+test_lock (test_factory.FactoryTests.test_lock) ... ok
+test_missing_required_scripts_blocks (test_factory.FactoryTests.test_missing_required_scripts_blocks) ... ok
+test_quality_real_and_rework (test_factory.FactoryTests.test_quality_real_and_rework) ... ok
+test_run_requires_authorization (test_factory.FactoryTests.test_run_requires_authorization) ... ok
+test_run_review_even_failed (test_factory.FactoryTests.test_run_review_even_failed) ... ok
+test_uncertain_push_no_retry (test_factory.FactoryTests.test_uncertain_push_no_retry) ... ok
+test_atomic_json_failure_cleanup (test_final_acceptance.FinalTests.test_atomic_json_failure_cleanup) ... ok
+test_changed_export (test_final_acceptance.FinalTests.test_changed_export) ... ok
+test_cr_name (test_final_acceptance.FinalTests.test_cr_name) ... ok
+test_extra_file (test_final_acceptance.FinalTests.test_extra_file) ... ok
+test_invalid_manifest_path (test_final_acceptance.FinalTests.test_invalid_manifest_path) ... ok
+test_invalid_text_fails_closed (test_final_acceptance.FinalTests.test_invalid_text_fails_closed) ... ok
+test_manifest_required_core (test_final_acceptance.FinalTests.test_manifest_required_core) ... ok
+test_missing_file (test_final_acceptance.FinalTests.test_missing_file) ... ok
+test_unicode_name (test_final_acceptance.FinalTests.test_unicode_name) ... ok
+test_utf16_secret (test_final_acceptance.FinalTests.test_utf16_secret) ... ok
+test_utf32_secret (test_final_acceptance.FinalTests.test_utf32_secret) ... ok
+test_verify_export (test_final_acceptance.FinalTests.test_verify_export) ... ok
+test_bad_image (test_game_use.GameUseTests.test_bad_image) ... ok
+test_blank (test_game_use.GameUseTests.test_blank) ... ok
+test_close_unknown (test_game_use.GameUseTests.test_close_unknown) ... ok
+test_consent (test_game_use.GameUseTests.test_consent) ... ok
+test_drop_no_retry (test_game_use.GameUseTests.test_drop_no_retry) ... ok
+test_errors (test_game_use.GameUseTests.test_errors) ... ok
+test_git_workspace (test_game_use.GameUseTests.test_git_workspace) ... ok
+test_identity (test_game_use.GameUseTests.test_identity) ... ok
+test_invalid_plans (test_game_use.GameUseTests.test_invalid_plans) ... ok
+test_missing (test_game_use.GameUseTests.test_missing) ... ok
+test_no_checks (test_game_use.GameUseTests.test_no_checks) ... ok
+test_roundtrip (test_game_use.GameUseTests.test_roundtrip) ... ok
+test_stale_capture (test_game_use.GameUseTests.test_stale_capture) ... ok
+test_wrong_session (test_game_use.GameUseTests.test_wrong_session) ... ok
+test_bounds (test_multi_agent.MultiAgentTests.test_bounds) ... ok
+test_clean_baseline (test_multi_agent.MultiAgentTests.test_clean_baseline) ... ok
+test_context_and_review (test_multi_agent.MultiAgentTests.test_context_and_review) ... ok
+test_create (test_multi_agent.MultiAgentTests.test_create) ... ok
+test_dependencies (test_multi_agent.MultiAgentTests.test_dependencies) ... ok
+test_dispatch_links_real_queue (test_multi_agent.MultiAgentTests.test_dispatch_links_real_queue) ... ok
+test_dispatch_resume_no_duplicates (test_multi_agent.MultiAgentTests.test_dispatch_resume_no_duplicates) ... ok
+test_doctor_truthful (test_multi_agent.MultiAgentTests.test_doctor_truthful) ... ok
+test_entire_cycle (test_multi_agent.MultiAgentTests.test_entire_cycle) ... ok
+test_failed_report (test_multi_agent.MultiAgentTests.test_failed_report) ... ok
+test_head_changes (test_multi_agent.MultiAgentTests.test_head_changes) ... ok
+test_interrupted_approval_recovers (test_multi_agent.MultiAgentTests.test_interrupted_approval_recovers) ... ok
+test_lock (test_multi_agent.MultiAgentTests.test_lock) ... ok
+test_path_escape (test_multi_agent.MultiAgentTests.test_path_escape) ... ok
+test_rejection_retry (test_multi_agent.MultiAgentTests.test_rejection_retry) ... ok
+test_report_identity (test_multi_agent.MultiAgentTests.test_report_identity) ... ok
+test_review_head_changes (test_multi_agent.MultiAgentTests.test_review_head_changes) ... ok
+test_review_requires_evidence (test_multi_agent.MultiAgentTests.test_review_requires_evidence) ... ok
+test_tampered_dependencies (test_multi_agent.MultiAgentTests.test_tampered_dependencies) ... ok
+test_unapproved (test_multi_agent.MultiAgentTests.test_unapproved) ... ok
+test_wrong_reviewer (test_multi_agent.MultiAgentTests.test_wrong_reviewer) ... ok
+test_ambiguous_never_retries (test_multimedia.MultimediaTests.test_ambiguous_never_retries) ... ok
+test_cover_wrong_size (test_multimedia.MultimediaTests.test_cover_wrong_size) ... ok
+test_glb_external (test_multimedia.MultimediaTests.test_glb_external) ... ok
+test_glb_manual (test_multimedia.MultimediaTests.test_glb_manual) ... ok
+test_invalid_profile (test_multimedia.MultimediaTests.test_invalid_profile) ... ok
+test_no_consent (test_multimedia.MultimediaTests.test_no_consent) ... ok
+test_profiles (test_multimedia.MultimediaTests.test_profiles) ... ok
+test_prompt_override (test_multimedia.MultimediaTests.test_prompt_override) ... ok
+test_sheet_empty (test_multimedia.MultimediaTests.test_sheet_empty) ... ok
+test_silence (test_multimedia.MultimediaTests.test_silence) ... ok
+test_sound (test_multimedia.MultimediaTests.test_sound) ... ok
+test_sprite_pass_manual (test_multimedia.MultimediaTests.test_sprite_pass_manual) ... ok
+test_submit_once (test_multimedia.MultimediaTests.test_submit_once) ... ok
+test_tamper (test_multimedia.MultimediaTests.test_tamper) ... ok
+test_video_manual (test_multimedia.MultimediaTests.test_video_manual) ... ok
+test_discovery (test_ohmygame_bridge.BridgeTests.test_discovery) ... ok
+test_import (test_ohmygame_bridge.BridgeTests.test_import) ... ok
+test_inspect (test_ohmygame_bridge.BridgeTests.test_inspect) ... ok
+test_job_exact (test_ohmygame_bridge.BridgeTests.test_job_exact) ... ok
+test_no_consent (test_ohmygame_bridge.BridgeTests.test_no_consent) ... ok
+test_pending_no_import (test_ohmygame_bridge.BridgeTests.test_pending_no_import) ... ok
+test_pending_recover (test_ohmygame_bridge.BridgeTests.test_pending_recover) ... ok
+test_pin (test_ohmygame_bridge.BridgeTests.test_pin) ... ok
+test_reject_git (test_ohmygame_bridge.BridgeTests.test_reject_git) ... ok
+test_reject_studio (test_ohmygame_bridge.BridgeTests.test_reject_studio) ... ok
+test_unknown_no_retry (test_ohmygame_bridge.BridgeTests.test_unknown_no_retry) ... ok
+test_wrong_identity (test_ohmygame_bridge.BridgeTests.test_wrong_identity) ... ok
+test_clean_browser (test_playtest.PlaytestTests.test_clean_browser) ... FAIL
+test_escape (test_playtest.PlaytestTests.test_escape) ... ok
+test_external_block (test_playtest.PlaytestTests.test_external_block) ... FAIL
+test_missing (test_playtest.PlaytestTests.test_missing) ... ok
+test_missing_asset (test_playtest.PlaytestTests.test_missing_asset) ... FAIL
+test_requires_consent (test_playtest.PlaytestTests.test_requires_consent) ... ok
+test_script_error (test_playtest.PlaytestTests.test_script_error) ... FAIL
+test_changed_report (test_publisher.PublisherTests.test_changed_report) ... ok
+test_dirty (test_publisher.PublisherTests.test_dirty) ... ok
+test_failed_playtest (test_publisher.PublisherTests.test_failed_playtest) ... ok
+test_ignored_build_changed_after_plan (test_publisher.PublisherTests.test_ignored_build_changed_after_plan) ... ok
+test_legacy_playtest_rejected (test_publisher.PublisherTests.test_legacy_playtest_rejected) ... ok
+test_manual_required (test_publisher.PublisherTests.test_manual_required) ... ok
+test_missing_required_test (test_publisher.PublisherTests.test_missing_required_test) ... ok
+test_other_branch (test_publisher.PublisherTests.test_other_branch) ... ok
+test_prepare_no_mutation (test_publisher.PublisherTests.test_prepare_no_mutation) ... ok
+test_publish_real_local_bare (test_publisher.PublisherTests.test_publish_real_local_bare) ... ok
+test_remote_moved (test_publisher.PublisherTests.test_remote_moved) ... ok
+test_stale_evidence (test_publisher.PublisherTests.test_stale_evidence) ... ok
+test_status_filters_commit (test_publisher.PublisherTests.test_status_filters_commit) ... ok
+test_status_unknown (test_publisher.PublisherTests.test_status_unknown) ... ok
+test_wrong_confirmation (test_publisher.PublisherTests.test_wrong_confirmation) ... ok
+test_wrong_remote (test_publisher.PublisherTests.test_wrong_remote) ... ok
+test_clean_no_authorization (test_quality_gate.GateTests.test_clean_no_authorization) ... ok
+test_compare (test_quality_gate.GateTests.test_compare) ... ok
+test_empty_and_duplicate_asset (test_quality_gate.GateTests.test_empty_and_duplicate_asset) ... ok
+test_env_example_not_flagged (test_quality_gate.GateTests.test_env_example_not_flagged) ... ok
+test_invalid_package (test_quality_gate.GateTests.test_invalid_package) ... ok
+test_lockfile_review (test_quality_gate.GateTests.test_lockfile_review) ... ok
+test_npm_audit_high (test_quality_gate.GateTests.test_npm_audit_high) ... ok
+test_npm_audit_invalid (test_quality_gate.GateTests.test_npm_audit_invalid) ... ok
+test_npm_opt_in_and_fail (test_quality_gate.GateTests.test_npm_opt_in_and_fail) ... ok
+test_real_npm_scripts (test_quality_gate.GateTests.test_real_npm_scripts) ... ok
+test_scan_limits (test_quality_gate.GateTests.test_scan_limits) ... ok
+test_script_changes_stop_next_check (test_quality_gate.GateTests.test_script_changes_stop_next_check) ... ok
+test_secret_redaction (test_quality_gate.GateTests.test_secret_redaction) ... ok
+test_untracked_secret (test_quality_gate.GateTests.test_untracked_secret) ... ok
+test_duplicate_payload (test_rc19_hardening.RC19Hardening.test_duplicate_payload) ... ok
+test_explicit_payload_excludes_unlisted_local_data (test_rc19_hardening.RC19Hardening.test_explicit_payload_excludes_unlisted_local_data) ... ok
+test_invalid_uninstall_digest_no_deletion (test_rc19_hardening.RC19Hardening.test_invalid_uninstall_digest_no_deletion) ... ok
+test_missing_payload (test_rc19_hardening.RC19Hardening.test_missing_payload) ... ok
+test_payload_link (test_rc19_hardening.RC19Hardening.test_payload_link) ... ok
+test_payload_traversal (test_rc19_hardening.RC19Hardening.test_payload_traversal) ... ok
+test_project_base_link (test_rc19_hardening.RC19Hardening.test_project_base_link) ... ok
+test_venv_link_no_deletion (test_rc19_hardening.RC19Hardening.test_venv_link_no_deletion) ... ok
+test_mcp_error_no_secret (test_rc20_acceptance.RC20.test_mcp_error_no_secret) ... ok
+test_mcp_no_consent (test_rc20_acceptance.RC20.test_mcp_no_consent) ... ok
+test_mcp_partial (test_rc20_acceptance.RC20.test_mcp_partial) ... ok
+test_missing_tool (test_rc20_acceptance.RC20.test_missing_tool) ... ok
+test_report_not_gold (test_rc20_acceptance.RC20.test_report_not_gold) ... ok
+test_shim_not_executed (test_rc20_acceptance.RC20.test_shim_not_executed) ... ok
+test_skip_not_pass (test_rc20_acceptance.RC20.test_skip_not_pass) ... ok
+test_source_identity (test_rc20_acceptance.RC20.test_source_identity) ... ok
+test_digest_changes (test_release.BuildIdentityTests.test_digest_changes) ... ok
+test_escape (test_release.BuildIdentityTests.test_escape) ... ok
+test_explicit_generated_build (test_release.BuildIdentityTests.test_explicit_generated_build) ... ok
+test_file_bound (test_release.BuildIdentityTests.test_file_bound) ... ok
+test_only_tracked_at_root (test_release.BuildIdentityTests.test_only_tracked_at_root) ... ok
+test_real_http_access (test_release.BuildIdentityTests.test_real_http_access) ... ok
+test_size_bound (test_release.BuildIdentityTests.test_size_bound) ... ok
+test_symlink (test_release.BuildIdentityTests.test_symlink) ... ok
+test_atlas_animation (test_render.RenderTests.test_atlas_animation) ... ok
+test_atlas_geometry (test_render.RenderTests.test_atlas_geometry) ... ok
+test_atlas_palettes (test_render.RenderTests.test_atlas_palettes) ... ok
+test_atlas_reproducibility (test_render.RenderTests.test_atlas_reproducibility) ... ok
+test_export_renderer (test_render.RenderTests.test_export_renderer) ... ok
+test_renderer_contract (test_render.RenderTests.test_renderer_contract) ... ok
+test_audio (test_runtime.RuntimeTests.test_audio) ... ok
+test_blocked (test_runtime.RuntimeTests.test_blocked) ... ok
+test_demo (test_runtime.RuntimeTests.test_demo) ... ok
+test_duplicate (test_runtime.RuntimeTests.test_duplicate) ... ok
+test_export (test_runtime.RuntimeTests.test_export) ... ok
+test_js_campaign (test_runtime.RuntimeTests.test_js_campaign) ... ok
+test_manifest (test_runtime.RuntimeTests.test_manifest) ... ok
+test_missing_map (test_runtime.RuntimeTests.test_missing_map) ... ok
+test_missing_profile (test_runtime.RuntimeTests.test_missing_profile) ... ok
+test_no_final (test_runtime.RuntimeTests.test_no_final) ... ok
+test_profile (test_runtime.RuntimeTests.test_profile) ... ok
+test_rights (test_runtime.RuntimeTests.test_rights) ... ok
+test_sprite (test_runtime.RuntimeTests.test_sprite) ... ok
+test_unreachable (test_runtime.RuntimeTests.test_unreachable) ... ok
+test_wrong_audio_map (test_runtime.RuntimeTests.test_wrong_audio_map) ... ok
+test_audit_missing (test_studio.StudioTests.test_audit_missing) ... ok
+test_audit_real_git (test_studio.StudioTests.test_audit_real_git) ... ok
+test_bad_names (test_studio.StudioTests.test_bad_names) ... ok
+test_bad_urls (test_studio.StudioTests.test_bad_urls) ... ok
+test_catalog (test_studio.StudioTests.test_catalog) ... ok
+test_catalog_invalid (test_studio.StudioTests.test_catalog_invalid) ... ok
+test_clone_command (test_studio.StudioTests.test_clone_command) ... ok
+test_clone_no_overwrite (test_studio.StudioTests.test_clone_no_overwrite) ... ok
+test_good_url (test_studio.StudioTests.test_good_url) ... ok
+test_json (test_studio.StudioTests.test_json) ... ok
+test_launch_without_install (test_studio.StudioTests.test_launch_without_install) ... ok
+test_manifest (test_studio.StudioTests.test_manifest) ... ok
+test_setup_preflight (test_studio.StudioTests.test_setup_preflight) ... ok
+test_versions (test_studio.StudioTests.test_versions) ... ok
+test_data_preserved (test_windows_setup.InstallerTests.test_data_preserved) ... ok
+test_failed_install_keeps_previous (test_windows_setup.InstallerTests.test_failed_install_keeps_previous) ... {
+  "schema": 1,
+  "version": "1.0.0-rc.20",
+  "timestamp": "2026-12-05T14:42:58.189418+00:00",
+  "platform": "linux",
+  "source_identity": {
+    "sha256": "2210a9b8ab29a8cdff4bc7dfd127638caa44e25ccb476f3a8772ee3ebf0b9183",
+    "files": 129,
+    "scope": "Inventario del instalador, excepto informes QA"
+  },
+  "probes": {
+    "git": {
+      "status": "PASS"
+    },
+    "node": {
+      "status": "PASS"
+    },
+    "bun": {
+      "status": "PASS"
+    },
+    "codex": {
+      "status": "PASS"
+    },
+    "rea": {
+      "status": "PASS"
+    },
+    "gh": {
+      "status": "PASS"
+    },
+    "dependencies": {
+      "status": "PASS"
+    },
+    "browser": {
+      "status": "PASS"
+    },
+    "ohmygame_discovery": {
+      "status": "NOT_RUN",
+      "reason": "Requiere configuración y consentimiento explícito"
+    }
+  },
+  "manual_pending": [
+    "windows_11_install_upgrade_uninstall",
+    "physical_gui_gamepad_audio_art_performance",
+    "codex_real_task",
+    "rea_optional_contract",
+    "ohmygame_real_playtest_and_paid_generation",
+    "github_test_repo_actions_pages",
+    "dependency_vulnerability_and_license_review",
+    "authenticode"
+  ],
+  "stable_certified": false,
+  "status": "ACCEPTANCE_INCOMPLETE"
+}
+Informe: /tmp/tmp6hgs8ao1/005dbf4288864fbbb09675061b94e178
+{
+  "schema": 1,
+  "version": "1.0.0-rc.20",
+  "timestamp": "2026-12-05T14:42:58.203020+00:00",
+  "platform": "linux",
+  "source_identity": {
+    "sha256": "2210a9b8ab29a8cdff4bc7dfd127638caa44e25ccb476f3a8772ee3ebf0b9183",
+    "files": 129,
+    "scope": "Inventario del instalador, excepto informes QA"
+  },
+  "probes": {
+    "git": {
+      "status": "PASS"
+    },
+    "node": {
+      "status": "PASS"
+    },
+    "bun": {
+      "status": "PASS"
+    },
+    "codex": {
+      "status": "PASS"
+    },
+    "rea": {
+      "status": "PASS"
+    },
+    "gh": {
+      "status": "PASS"
+    },
+    "dependencies": {
+      "status": "PASS"
+    },
+    "browser": {
+      "status": "NOT_RUN"
+    },
+    "ohmygame_discovery": {
+      "status": "NOT_RUN",
+      "reason": "Requiere configuración y consentimiento explícito"
+    }
+  },
+  "manual_pending": [
+    "windows_11_install_upgrade_uninstall",
+    "physical_gui_gamepad_audio_art_performance",
+    "codex_real_task",
+    "rea_optional_contract",
+    "ohmygame_real_playtest_and_paid_generation",
+    "github_test_repo_actions_pages",
+    "dependency_vulnerability_and_license_review",
+    "authenticode"
+  ],
+  "stable_certified": false,
+  "status": "ACCEPTANCE_INCOMPLETE"
+}
+Informe: /tmp/tmpyne4ovdn/79fd0d5a44324a9f8c00932637f5f963
+Instalando en: /tmp/tmprcxp3wwp/program/releases/1.0.0-rc.20-h2nhij13
+Registro: /tmp/tmprcxp3wwp/program/install-67a79bc1f0994baa9437cdabb31d2271.log
+fixture failure
+ok
+test_linked_path_rejected (test_windows_setup.InstallerTests.test_linked_path_rejected) ... ok
+test_modified_preserved (test_windows_setup.InstallerTests.test_modified_preserved) ... ok
+test_overlap_data_child (test_windows_setup.InstallerTests.test_overlap_data_child) ... ok
+test_overlap_data_parent (test_windows_setup.InstallerTests.test_overlap_data_parent) ... ok
+test_remove_shortcut_flag (test_windows_setup.InstallerTests.test_remove_shortcut_flag) ... ok
+test_separate_data (test_windows_setup.InstallerTests.test_separate_data) ... ok
+test_shortcut_paths_not_interpolated (test_windows_setup.InstallerTests.test_shortcut_paths_not_interpolated) ... ok
+test_source_cache_excluded (test_windows_setup.InstallerTests.test_source_cache_excluded) ... ok
+test_stage_manifest (test_windows_setup.InstallerTests.test_stage_manifest) ... ok
+test_success_installs_links_after_dependencies (test_windows_setup.InstallerTests.test_success_installs_links_after_dependencies) ... Instalando en: /tmp/tmposwlgdi4/program/releases/1.0.0-rc.20-gwbi9vr0
+Registro: /tmp/tmposwlgdi4/program/install-96ab94d0f9a24ca6a1b0039c672bbb8e.log
+ok
+test_traversal_rejected (test_windows_setup.InstallerTests.test_traversal_rejected) ... ok
+test_unknown_preserved (test_windows_setup.InstallerTests.test_unknown_preserved) ... ok
+test_unmanaged_preserved (test_windows_setup.InstallerTests.test_unmanaged_preserved) ... ok
+test_venv_removed (test_windows_setup.InstallerTests.test_venv_removed) ... ok
+test_versions_side_by_side (test_windows_setup.InstallerTests.test_versions_side_by_side) ... ok
+test_wrong_owner (test_windows_setup.InstallerTests.test_wrong_owner) ... ok
+test_block_export (test_world_builder.WorldTests.test_block_export) ... ok
+test_bounds (test_world_builder.WorldTests.test_bounds) ... ok
+test_collision (test_world_builder.WorldTests.test_collision) ... ok
+test_door (test_world_builder.WorldTests.test_door) ... ok
+test_export (test_world_builder.WorldTests.test_export) ... ok
+test_gdd_entry (test_world_builder.WorldTests.test_gdd_entry) ... ok
+test_gdd_final (test_world_builder.WorldTests.test_gdd_final) ... ok
+test_gdd_hash (test_world_builder.WorldTests.test_gdd_hash) ... ok
+test_gdd_wrong (test_world_builder.WorldTests.test_gdd_wrong) ... ok
+test_invalid_coordinate (test_world_builder.WorldTests.test_invalid_coordinate) ... ok
+test_invalid_tile (test_world_builder.WorldTests.test_invalid_tile) ... ok
+test_missing_spawn (test_world_builder.WorldTests.test_missing_spawn) ... ok
+test_patrol (test_world_builder.WorldTests.test_patrol) ... ok
+test_patrol_disconnected (test_world_builder.WorldTests.test_patrol_disconnected) ... ok
+test_patrol_on_boss (test_world_builder.WorldTests.test_patrol_on_boss) ... ok
+test_revision (test_world_builder.WorldTests.test_revision) ... ok
+test_tamper (test_world_builder.WorldTests.test_tamper) ... ok
+test_template (test_world_builder.WorldTests.test_template) ... ok
+test_traversal (test_world_builder.WorldTests.test_traversal) ... ok
+test_unreachable (test_world_builder.WorldTests.test_unreachable) ... ok
+test_water (test_world_builder.WorldTests.test_water) ... ok
+
+======================================================================
+FAIL: test_clean_browser (test_playtest.PlaytestTests.test_clean_browser)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 24, in test_clean_browser
+    r=self.browser('<title>Demo</title><canvas></canvas>'); self.assertEqual(r['status'],'PASS_SMOKE'); self.assertEqual(r['canvas_count'],1)
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 21, in browser
+    self.assertTrue((p/'report.json').is_file()); self.assertNotEqual(r['status'],'ERROR',r)
+                                                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ERROR' == 'ERROR' : {'project': 'Demo', 'commit': '3bedc15b963a5399298ef9c51fca9cffe9dbf95c', 'dirty': False, 'entry': 'index.html', 'build_identity': {'folder': '.', 'sha256': '4fd4992b4f90e4d2c2a2b933260153fc559d03ffff05dbeb05f8546970f790c3', 'files': 1, 'bytes': 36}, 'errors': ["BrowserType.launch: Executable doesn't exist at /home/oai/.cache/ms-playwright/chromium_headless_shell-1200/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     playwright install                                     ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"], 'warnings': [], 'blocked_external': [], 'status': 'ERROR', 'manual': ['Menús y objetivos', 'Mando físico', 'Rendimiento sostenido', 'Campaña completa'], 'timestamp': '2026-12-05T14:42:54.215375+00:00', 'end_commit': '3bedc15b963a5399298ef9c51fca9cffe9dbf95c', 'end_dirty': False, 'end_build_identity': {'folder': '.', 'sha256': '4fd4992b4f90e4d2c2a2b933260153fc559d03ffff05dbeb05f8546970f790c3', 'files': 1, 'bytes': 36}}
+
+======================================================================
+FAIL: test_external_block (test_playtest.PlaytestTests.test_external_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 30, in test_external_block
+    r=self.browser('<img src="https://example.invalid/a.png">'); self.assertIn('example.invalid',r['blocked_external']); self.assertNotEqual(r['status'],'PASS_SMOKE')
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 21, in browser
+    self.assertTrue((p/'report.json').is_file()); self.assertNotEqual(r['status'],'ERROR',r)
+                                                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ERROR' == 'ERROR' : {'project': 'Demo', 'commit': '00bb8fc49be0ebd23b94463a5fbb99e62bde45ed', 'dirty': False, 'entry': 'index.html', 'build_identity': {'folder': '.', 'sha256': 'fa995d4d0dab0e0d3de82b78b098add6e1b5a7093d856fcdd4516b3a0c248122', 'files': 1, 'bytes': 41}, 'errors': ["BrowserType.launch: Executable doesn't exist at /home/oai/.cache/ms-playwright/chromium_headless_shell-1200/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     playwright install                                     ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"], 'warnings': [], 'blocked_external': [], 'status': 'ERROR', 'manual': ['Menús y objetivos', 'Mando físico', 'Rendimiento sostenido', 'Campaña completa'], 'timestamp': '2026-12-05T14:42:54.759024+00:00', 'end_commit': '00bb8fc49be0ebd23b94463a5fbb99e62bde45ed', 'end_dirty': False, 'end_build_identity': {'folder': '.', 'sha256': 'fa995d4d0dab0e0d3de82b78b098add6e1b5a7093d856fcdd4516b3a0c248122', 'files': 1, 'bytes': 41}}
+
+======================================================================
+FAIL: test_missing_asset (test_playtest.PlaytestTests.test_missing_asset)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 28, in test_missing_asset
+    r=self.browser('<img src="missing.png">'); self.assertEqual(r['status'],'FAIL')
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 21, in browser
+    self.assertTrue((p/'report.json').is_file()); self.assertNotEqual(r['status'],'ERROR',r)
+                                                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ERROR' == 'ERROR' : {'project': 'Demo', 'commit': '77a7fd35135fb8c3068d23dfcb3dcc138d390ca1', 'dirty': False, 'entry': 'index.html', 'build_identity': {'folder': '.', 'sha256': 'd942ec16427dec9803846e2b15a4d362c87074092ff222959025d18708b6b8ad', 'files': 1, 'bytes': 23}, 'errors': ["BrowserType.launch: Executable doesn't exist at /home/oai/.cache/ms-playwright/chromium_headless_shell-1200/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     playwright install                                     ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"], 'warnings': [], 'blocked_external': [], 'status': 'ERROR', 'manual': ['Menús y objetivos', 'Mando físico', 'Rendimiento sostenido', 'Campaña completa'], 'timestamp': '2026-12-05T14:42:55.306030+00:00', 'end_commit': '77a7fd35135fb8c3068d23dfcb3dcc138d390ca1', 'end_dirty': False, 'end_build_identity': {'folder': '.', 'sha256': 'd942ec16427dec9803846e2b15a4d362c87074092ff222959025d18708b6b8ad', 'files': 1, 'bytes': 23}}
+
+======================================================================
+FAIL: test_script_error (test_playtest.PlaytestTests.test_script_error)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 26, in test_script_error
+    r=self.browser('<script>throw new Error("fixture crash")</script>'); self.assertEqual(r['status'],'FAIL'); self.assertTrue(any('fixture crash' in x for x in r['errors']))
+  File "/mnt/data/rc20work/GAME-STUDIO-404/tests/test_playtest.py", line 21, in browser
+    self.assertTrue((p/'report.json').is_file()); self.assertNotEqual(r['status'],'ERROR',r)
+                                                  ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'ERROR' == 'ERROR' : {'project': 'Demo', 'commit': 'c8cd2e09891c19168d9f7c90b95b01ffcf0c54ec', 'dirty': False, 'entry': 'index.html', 'build_identity': {'folder': '.', 'sha256': 'd462cb487f729269634aa470581ce0894741311ed200de1692514cc1f12a1027', 'files': 1, 'bytes': 49}, 'errors': ["BrowserType.launch: Executable doesn't exist at /home/oai/.cache/ms-playwright/chromium_headless_shell-1200/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browsers: ║\n║                                                            ║\n║     playwright install                                     ║\n║                                                            ║\n║ <3 Playwright Team                                         ║\n╚════════════════════════════════════════════════════════════╝"], 'warnings': [], 'blocked_external': [], 'status': 'ERROR', 'manual': ['Menús y objetivos', 'Mando físico', 'Rendimiento sostenido', 'Campaña completa'], 'timestamp': '2026-12-05T14:42:55.853776+00:00', 'end_commit': 'c8cd2e09891c19168d9f7c90b95b01ffcf0c54ec', 'end_dirty': False, 'end_build_identity': {'folder': '.', 'sha256': 'd462cb487f729269634aa470581ce0894741311ed200de1692514cc1f12a1027', 'files': 1, 'bytes': 49}}
+
+----------------------------------------------------------------------
+Ran 414 tests in 33.468s
+
+FAILED (failures=4)
+Instalación completada. Abre GAME STUDIO 404 PRO desde el escritorio o Inicio.
+Datos existentes: /tmp/tmposwlgdi4/data
+Chromium: omitido; Playtest pendiente
+Comprobación inicial (presencia, no autenticación):
+  git: disponible
+  node: disponible
+  bun: no detectado
+  codex: no detectado
+  rea: no detectado
+  gh: no detectado
+En Configuración selecciona el launcher MCP de OhMyGame y revisa los servicios. No se instalaron automáticamente.
+
+
+DIAGNÓSTICO LOCAL
+{
+  "schema": 1,
+  "version": "1.0.0-rc.20",
+  "timestamp": "2026-12-05T14:42:56.232225+00:00",
+  "platform": "linux",
+  "source_identity": {
+    "sha256": "2210a9b8ab29a8cdff4bc7dfd127638caa44e25ccb476f3a8772ee3ebf0b9183",
+    "files": 129,
+    "scope": "Inventario del instalador, excepto informes QA"
+  },
+  "probes": {
+    "git": {
+      "status": "PASS",
+      "exit_code": 0,
+      "scope": "Solo disponibilidad y código de salida; no prueba funcional"
+    },
+    "node": {
+      "status": "PASS",
+      "exit_code": 0,
+      "scope": "Solo disponibilidad y código de salida; no prueba funcional"
+    },
+    "bun": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "codex": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "rea": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "gh": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "dependencies": {
+      "status": "PARTIAL",
+      "direct": {
+        "Pillow": {
+          "expected": "12.3.0",
+          "installed": "12.3.0"
+        },
+        "playwright": {
+          "expected": "1.57.0",
+          "installed": "1.57.0"
+        }
+      },
+      "pip_check_exit": 1,
+      "scope": "Entorno Python actual; no es auditoría CVE"
+    },
+    "browser": {
+      "status": "FAIL",
+      "smoke": "ERROR",
+      "evidence": "browser.json",
+      "screenshot": false
+    },
+    "ohmygame_discovery": {
+      "status": "NOT_RUN",
+      "reason": "Requiere configuración y consentimiento explícito"
+    }
+  },
+  "manual_pending": [
+    "windows_11_install_upgrade_uninstall",
+    "physical_gui_gamepad_audio_art_performance",
+    "codex_real_task",
+    "rea_optional_contract",
+    "ohmygame_real_playtest_and_paid_generation",
+    "github_test_repo_actions_pages",
+    "dependency_vulnerability_and_license_review",
+    "authenticode"
+  ],
+  "stable_certified": false,
+  "status": "ACCEPTANCE_INCOMPLETE"
+}
+Informe: /mnt/data/rc20-probes-final/239bde73638448598f81ee97cafedebe
+
+
+DIAGNÓSTICO CHROMIUM SISTEMA
+{
+  "schema": 1,
+  "version": "1.0.0-rc.20",
+  "timestamp": "2026-12-05T14:43:00.018278+00:00",
+  "platform": "linux",
+  "source_identity": {
+    "sha256": "2210a9b8ab29a8cdff4bc7dfd127638caa44e25ccb476f3a8772ee3ebf0b9183",
+    "files": 129,
+    "scope": "Inventario del instalador, excepto informes QA"
+  },
+  "probes": {
+    "git": {
+      "status": "PASS",
+      "exit_code": 0,
+      "scope": "Solo disponibilidad y código de salida; no prueba funcional"
+    },
+    "node": {
+      "status": "PASS",
+      "exit_code": 0,
+      "scope": "Solo disponibilidad y código de salida; no prueba funcional"
+    },
+    "bun": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "codex": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "rea": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "gh": {
+      "status": "BLOCKED",
+      "reason": "No disponible en PATH"
+    },
+    "dependencies": {
+      "status": "PARTIAL",
+      "direct": {
+        "Pillow": {
+          "expected": "12.3.0",
+          "installed": "12.3.0"
+        },
+        "playwright": {
+          "expected": "1.57.0",
+          "installed": "1.57.0"
+        }
+      },
+      "pip_check_exit": 1,
+      "scope": "Entorno Python actual; no es auditoría CVE"
+    },
+    "browser": {
+      "status": "FAIL",
+      "smoke": "ERROR",
+      "evidence": "browser.json",
+      "screenshot": false
+    },
+    "ohmygame_discovery": {
+      "status": "NOT_RUN",
+      "reason": "Requiere configuración y consentimiento explícito"
+    }
+  },
+  "manual_pending": [
+    "windows_11_install_upgrade_uninstall",
+    "physical_gui_gamepad_audio_art_performance",
+    "codex_real_task",
+    "rea_optional_contract",
+    "ohmygame_real_playtest_and_paid_generation",
+    "github_test_repo_actions_pages",
+    "dependency_vulnerability_and_license_review",
+    "authenticode"
+  ],
+  "stable_certified": false,
+  "status": "ACCEPTANCE_INCOMPLETE"
+}
+Informe: /mnt/data/rc20-system-browser/1be9ad1925674ef683c4b7ed7287387e

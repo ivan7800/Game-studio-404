@@ -1,0 +1,21 @@
+{
+  "id": "vigia",
+  "kind": "enemy",
+  "health": 40,
+  "vision": 6,
+  "hearing": 4,
+  "leash": 10,
+  "memory": 4,
+  "phases": [
+    {
+      "threshold": 100,
+      "damage": 10,
+      "range": 1,
+      "windup": 2,
+      "cooldown": 3,
+      "move_every": 1,
+      "pattern": "melee"
+    }
+  ],
+  "gdd": null
+}
