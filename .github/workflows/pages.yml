@@ -2,7 +2,7 @@ name: Publish presentation site
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '.github/workflows/pages.yml']
+    paths: ['docs/**', 'tests/pages_smoke.py', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,12 +14,32 @@ concurrency:
 jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser for web acceptance
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Verify actual browser clicks before deploying
+        run: python tests/pages_smoke.py
+      - name: Verify published download assets and checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          cd "$tmp"
+          base="https://github.com/ivan7800/Game-studio-404/releases/download/v1.0.0-rc.20"
+          for file in GAME-STUDIO-404-PRO-RC20-Setup-x64.exe GAME-STUDIO-404-PRO-v1.0.0-rc.20.zip SHA256SUMS.txt; do
+            curl --fail --location --retry 3 --max-time 120 "$base/$file" --output "$file"
+          done
+          sha256sum --check SHA256SUMS.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -27,3 +47,5 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify deployed site in browser
+        run: python tests/pages_smoke.py --url "${{ steps.deployment.outputs.page_url }}?audit=${{ github.sha }}"

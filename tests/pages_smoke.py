@@ -1,0 +1,95 @@
+"""Browser acceptance of the static presentation, no app execution."""
+import argparse
+import contextlib
+import functools
+import http.server
+import pathlib
+import threading
+import time
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+REPO = "https://github.com/ivan7800/Game-studio-404"
+RELEASE = REPO + "/releases/download/v1.0.0-rc.20/"
+ASSETS = {
+    "download-exe": "GAME-STUDIO-404-PRO-RC20-Setup-x64.exe",
+    "download-exe-secondary": "GAME-STUDIO-404-PRO-RC20-Setup-x64.exe",
+    "download-zip": "GAME-STUDIO-404-PRO-v1.0.0-rc.20.zip",
+    "download-sha": "SHA256SUMS.txt",
+}
+
+@contextlib.contextmanager
+def local_site():
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT / "docs"))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{server.server_port}/"
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
+
+def check(url):
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for width, height in [(1440, 900), (390, 844)]:
+            context = browser.new_context(viewport={"width": width, "height": height}, reduced_motion="reduce")
+            page = context.new_page()
+            for attempt in range(10):
+                try:
+                    response = page.goto(url, wait_until="networkidle", timeout=25000)
+                    assert response and response.ok
+                    assert "Web 2026-12-05.2" in page.locator("footer").inner_text()
+                    break
+                except Exception:
+                    if attempt == 9:
+                        raise
+                    time.sleep(5)
+            assert page.locator("h1").is_visible()
+            assert page.locator(".preview img").evaluate("(el) => { el.scrollIntoView(); return true; }")
+            page.wait_for_function("document.querySelector('.preview img').naturalWidth > 0")
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            # Actual clicks on each local anchor, checking URL and matching section.
+            for link in page.locator("a[href^='#']").all():
+                target = link.get_attribute("href")
+                assert page.locator(target).count() == 1, target
+                link.click()
+                assert urlparse(page.url).fragment == target[1:], target
+                assert page.locator(target).is_visible(), target
+            for key, filename in ASSETS.items():
+                assert page.locator("#" + key).get_attribute("href") == RELEASE + filename
+            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v1.0.0-rc.20"
+            assert page.locator(".card-link").count() == 6
+            # Intercept the external navigation to validate the click target without
+            # downloading/executing the EXE or relying on a third-party page layout.
+            for link in page.locator("a[href^='https://']").all():
+                href = link.get_attribute("href")
+                assert href.startswith(REPO), href
+            selectors = ["#" + key for key in ASSETS] + ["#release-notes"] + [
+                "#manual-" + key for key in ("designer", "canvas", "agents", "quality", "mcp", "projects")
+            ]
+            for selector in selectors:
+                page.goto(url, wait_until="domcontentloaded")
+                link = page.locator(selector)
+                expected = link.get_attribute("href")
+                page.route("https://github.com/**", lambda route: route.fulfill(status=200, content_type="text/plain", body="Navigation test"))
+                link.click()
+                page.wait_for_url(expected)
+                assert page.url == expected
+                page.unroute("https://github.com/**")
+            print(f"PASS: {width}x{height}, all internal anchors, 4 download controls, release, 6 manuals, image and layout")
+            context.close()
+        browser.close()
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--url")
+    args = parser.parse_args()
+    if args.url:
+        check(args.url)
+    else:
+        with local_site() as url:
+            check(url)
