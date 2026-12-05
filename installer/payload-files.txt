@@ -130,3 +130,6 @@ tests/test_rc20_acceptance.py
 smart_setup.py
 tests/test_smart_setup.py
 MANUAL-SMART-SETUP-RC21.md
+project_manager.py
+tests/test_project_manager.py
+MANUAL-GITHUB-MANAGER-RC22.md

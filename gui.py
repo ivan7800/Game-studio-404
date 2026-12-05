@@ -7,6 +7,7 @@ import mcp_probe
 import agents
 import desktop
 import smart_setup
+import project_manager
 import desktop_shell as shell_model
 import desktop_views as views
 
@@ -174,7 +175,7 @@ def run(smoke=False):
         if messagebox.askyesno('Ejecutar código externo', 'Se ejecutará código del motor OhMyGame en tu equipo. Solo continúa si confías en el código y sus dependencias. ¿Continuar?'):task(label,fn)
     def button(parent,label,fn):
         groups={
-            'Proyectos':('Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
+            'Proyectos':('Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404'),
@@ -190,6 +191,32 @@ def run(smoke=False):
             'Configuración':('Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(panels[group].winfo_children());b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//2,column=index%2,sticky='ew',padx=3,pady=3);buttons.append(b)
+    def import_repos():
+        raw=simpledialog.askstring('Importar repositorios','Pega URL HTTPS de GitHub separadas por espacios o punto y coma:',parent=root)
+        if not raw:return
+        try: plan=project_manager.plan_import(raw)
+        except (ValueError,OSError) as e:messagebox.showerror('Importación',str(e),parent=root);return
+        summary='\n'.join(plan['additions']) or 'Ningún repositorio nuevo'
+        if messagebox.askyesno('Confirmar catálogo',f"Registrar {len(plan['additions'])} repositorios; omitidos {len(plan['skipped'])}. No se clona ni publica.\n\n{summary[:2500]}",parent=root):
+            task('Importando catálogo…',lambda:json.dumps(project_manager.import_urls(raw,approved=True,expected=plan),ensure_ascii=False,indent=2))
+    def local_git():
+        if messagebox.askyesno('Git local','¿Confías en la configuración Git del proyecto seleccionado? Solo se inspeccionará la copia local.',parent=root):
+            project_task('Inspeccionando Git…',lambda n:json.dumps(project_manager.inspect_local(n,trusted=True),ensure_ascii=False,indent=2))
+    def local_branch():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Git',str(e),parent=root);return
+        branch=simpledialog.askstring('Rama local','Nombre de la nueva rama (no se cambiará de rama):',parent=root)
+        if not branch:return
+        sha=simpledialog.askstring('Commit','Pega el SHA completo de HEAD mostrado en Estado Git local:',parent=root)
+        if sha and messagebox.askyesno('Crear rama','¿Crear esta rama local desde el SHA indicado? No se realizará push ni checkout.',parent=root):
+            task('Creando rama local…',lambda:json.dumps(project_manager.create_branch(n,branch,sha,approved=True),ensure_ascii=False,indent=2))
+    def remote_git():
+        if messagebox.askyesno('GitHub','¿Consultar GitHub con tu sesión local de gh? Solo consultas GET, sin modificar repositorios.',parent=root):
+            project_task('Consultando GitHub…',lambda n:json.dumps(project_manager.remote_status(n,approved=True),ensure_ascii=False,indent=2))
+    button(tool_panel,'Importar repositorios',import_repos)
+    button(tool_panel,'Estado Git local',local_git)
+    button(tool_panel,'Crear rama local',local_branch)
+    button(tool_panel,'Consultar GitHub remoto',remote_git)
     button(tool_panel,'Añadir repositorio',add); button(tool_panel,'Clonar copia local',lambda:project_task('Clonando…',studio.clone)); button(tool_panel,'Auditar / inventario',lambda:project_task('Auditando…',lambda n:json.dumps(studio.audit(n)[0],ensure_ascii=False,indent=2))); button(tool_panel,'Abrir GitHub',lambda:project_task('Abriendo GitHub…',lambda n:studio.webbrowser.open(studio.catalog()[n])))
     def mcp_tools():
         cfg=desktop.preferences()['mcp_config']
@@ -712,6 +739,20 @@ def run(smoke=False):
         while busy and time.monotonic()<deadline:
             root.update();time.sleep(.02)
         assert not busy and 'SMART SETUP 404' in output.get('1.0','end-1c')
+        # Test the actual Project Manager button using a disposable Git repository.
+        from unittest.mock import patch
+        fixture=studio.project_path(first);fixture.mkdir(parents=True,exist_ok=True)
+        studio.git(['init','-b','main'],fixture)
+        (fixture/'rc22-fixture.txt').write_text('test',encoding='utf-8')
+        studio.git(['add','rc22-fixture.txt'],fixture)
+        studio.git(['-c','user.name=Smoke','-c','user.email=smoke@example.invalid','commit','-m','RC22 fixture'],fixture)
+        open_module('Proyectos');root.update_idletasks()
+        git_button=next(b for b in panels['Proyectos'].winfo_children() if b.cget('text')=='Estado Git local')
+        with patch.object(messagebox,'askyesno',return_value=True):git_button.invoke()
+        deadline=time.monotonic()+15
+        while busy and time.monotonic()<deadline:
+            root.update();time.sleep(.02)
+        assert not busy and '"branch": "main"' in output.get('1.0','end-1c')
         def descendants(widget):
             for child in widget.winfo_children():
                 yield child

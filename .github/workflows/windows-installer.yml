@@ -17,7 +17,7 @@ jobs:
         with:
           go-version: '1.23.x'
       - name: Build native installer
-        run: python installer/build.py "${{ runner.temp }}/GAME-STUDIO-404-PRO-RC21-Setup-x64.exe"
+        run: python installer/build.py "${{ runner.temp }}/GAME-STUDIO-404-PRO-RC22-Setup-x64.exe"
       - name: Install and verify upgrade with existing workspace
         shell: pwsh
         run: |
@@ -25,14 +25,14 @@ jobs:
           New-Item -ItemType Directory -Force $env:GAME_STUDIO_HOME | Out-Null
           $fixture = Join-Path $env:GAME_STUDIO_HOME 'keep.txt'
           Set-Content $fixture 'keep'
-          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-RC21-Setup-x64.exe'
+          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-RC22-Setup-x64.exe'
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
           $first = $null
           1..2 | ForEach-Object {
             @('s','s','') | & $setup
             if ($LASTEXITCODE -ne 0) { throw 'Installer failed' }
             $app = Get-ItemProperty $key
-            if ($app.DisplayVersion -ne '1.0.0-rc.21') { throw 'Wrong version' }
+            if ($app.DisplayVersion -ne '1.0.0-rc.22') { throw 'Wrong version' }
             if ($first -and $first -eq $app.InstallLocation) { throw 'Update overwrote previous version' }
             $first = $app.InstallLocation
             $shell = New-Object -ComObject WScript.Shell
@@ -54,7 +54,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-setup-rc21
+          name: windows-setup-rc22
           path: |
-            ${{ runner.temp }}/GAME-STUDIO-404-PRO-RC21-Setup-x64.exe
+            ${{ runner.temp }}/GAME-STUDIO-404-PRO-RC22-Setup-x64.exe
             ${{ runner.temp }}/final-acceptance/

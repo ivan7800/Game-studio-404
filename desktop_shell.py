@@ -9,7 +9,7 @@ import studio
 # Stable internal module identifiers preserve RC16 routes and callback bindings.
 MODULES = {
     'Inicio': ('Inicio', 'Resumen de proyectos y acceso directo a las áreas de producción.'),
-    'Proyectos': ('Proyectos', 'Registra, clona y audita repositorios; selecciona el juego activo.'),
+    'Proyectos': ('Proyectos', 'Importación asistida, estado Git, ramas locales y consultas GitHub; selecciona el juego activo.'),
     'Game Director': ('Dirección de juego', 'Objetivos, decisiones y coherencia de la experiencia.'),
     'Game Factory': ('Producción de juegos', 'Campañas de trabajo con evidencia y revisión en cada etapa.'),
     'Game Designer': ('Diseño de juego', 'Mecánicas, documentación de diseño y estructura de campaña.'),

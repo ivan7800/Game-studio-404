@@ -13,7 +13,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0-rc.21'
+VERSION = '1.0.0-rc.22'
 OWNER = 'GAME-STUDIO-404-PRO-managed-v1'
 KEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
 MARKER = '.studio-install.json'
@@ -168,6 +168,14 @@ def uninstall(base, home):
     print('Se conservan logs, instalador y archivos ajenos/modificados en:',base)
 
 
+def console_line(line):
+    """Preserve UTF-8 logs even when redirected console encoding is limited."""
+    try: print(line,end="",flush=True)
+    except UnicodeEncodeError:
+        encoding=getattr(sys.stdout,"encoding",None) or "ascii"
+        print(line.encode(encoding,errors="backslashreplace").decode(encoding),end="",flush=True)
+
+
 def install(base,home,bootstrap,browser=True):
     safe_root(base,home)
     base.mkdir(parents=True,exist_ok=True)
@@ -179,7 +187,7 @@ def install(base,home,bootstrap,browser=True):
     with log.open('w',encoding='utf-8') as out:
         proc=subprocess.Popen(cmd,cwd=folder,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',env={**os.environ,'PYTHONIOENCODING':'utf-8'})
         for line in proc.stdout:
-            out.write(line);out.flush();print(line,end='',flush=True)
+            out.write(line);out.flush();console_line(line)
         if proc.wait():raise RuntimeError('Dependencias incompletas; se conserva la instalación anterior. Consulta '+str(log))
     pyw=folder/'.venv'/'Scripts'/'pythonw.exe'
     if not pyw.is_file():raise RuntimeError('Python gráfico no disponible')

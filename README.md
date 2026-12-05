@@ -1,6 +1,10 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.21
+# GAME-STUDIO-404 PRO · 1.0.0-rc.22
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
+
+## RC22 — GitHub Project Manager
+
+Importación asistida de URL, estado Git local, ramas locales sin checkout y consultas de solo lectura a GitHub mediante gh. Consulta [MANUAL-GITHUB-MANAGER-RC22.md](MANUAL-GITHUB-MANAGER-RC22.md). Se corrige el fallo de consola CP1252 del instalador durante la descarga de Chromium.
 
 ## RC21 — Smart Setup 404 (empieza aquí)
 

@@ -1,3 +1,9 @@
+## 1.0.0-rc.22 — GitHub Project Manager
+
+- Importación asistida de repositorios, inspección Git, creación de ramas locales y consultas GitHub de solo lectura.
+- Corrección de Unicode en la consola del instalador.
+- Pruebas de regresión; publicación condicionada a CI y aceptación del instalador.
+
 ## 1.0.0-rc.21 — Smart Setup 404
 
 - Diagnóstico pasivo de herramientas, REA MCP y launcher OhMyGame.
