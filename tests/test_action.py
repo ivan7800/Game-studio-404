@@ -19,6 +19,6 @@ class ActionTests(unittest.TestCase):
     def test_determinism(self):self.run_js('determinism')
     def test_campaign(self):self.run_js('campaign')
     def test_export(self):
-        manifest=json.loads((self.build/'manifest.json').read_text());self.assertIn('realtime.js',manifest['files']);html=(self.build/'index.html').read_text();self.assertIn('id="mode"',html);self.assertLess(html.index('realtime.js'),html.index('app.js'))
+        manifest=json.loads((self.build/'manifest.json').read_text(encoding='utf-8'));self.assertIn('realtime.js',manifest['files']);html=(self.build/'index.html').read_text(encoding='utf-8');self.assertIn('id="mode"',html);self.assertLess(html.index('realtime.js'),html.index('app.js'))
     def test_app_boot(self):
         r=subprocess.run(['node',str(Path(__file__).with_name('app_boot.cjs')),str(self.build)],capture_output=True,text=True,timeout=30);self.assertEqual(r.returncode,0,r.stdout+r.stderr);self.assertIn('APP_BOOT_OK',r.stdout)

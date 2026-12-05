@@ -47,13 +47,13 @@ class CanvasTests(unittest.TestCase):
     def test_delete_keeps_asset(self):
         ident=self.asset();r=c.reference(self.project,'asset',ident,self.home);b=c.add(self.board(),'personaje','Test',ref=r);self.save(c.remove(b,b['nodes'][0]['id']));self.assertEqual(c.reference(self.project,'asset',ident,self.home),r)
     def test_export(self):
-        self.save(self.card());p=c.export(self.project,self.home);r=json.loads(p.read_text());self.assertEqual(r['board'],self.board());self.assertFalse(r['audit']['release_approved']);self.assertEqual(len(r['sha256']),64)
+        self.save(self.card());p=c.export(self.project,self.home);r=json.loads(p.read_text(encoding='utf-8'));self.assertEqual(r['board'],self.board());self.assertFalse(r['audit']['release_approved']);self.assertEqual(len(r['sha256']),64)
     def test_invalid_file_preserved(self):
-        p=c.folder(self.project,self.home)/'board.json';p.write_text('broken');self.assertRaises(ValueError,self.board);self.assertEqual(p.read_text(),'broken')
+        p=c.folder(self.project,self.home)/'board.json';p.write_text('broken');self.assertRaises(ValueError,self.board);self.assertEqual(p.read_text(encoding='utf-8'),'broken')
     def test_symlink(self):
         p=c.folder(self.project,self.home)/'board.json';target=self.home/'target';target.write_text('do not touch')
         try:p.symlink_to(target)
         except (OSError,NotImplementedError):self.skipTest("Sin permisos para crear enlaces simbólicos")
-        self.assertRaises(ValueError,self.board);self.assertEqual(target.read_text(),'do not touch')
+        self.assertRaises(ValueError,self.board);self.assertEqual(target.read_text(encoding='utf-8'),'do not touch')
     def test_limits(self):
         b=self.card();b['nodes']*=201;self.assertRaises(ValueError,self.save,b)
