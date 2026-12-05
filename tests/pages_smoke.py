@@ -42,7 +42,7 @@ def check(url):
                 try:
                     response = page.goto(url, wait_until="networkidle", timeout=25000)
                     assert response and response.ok
-                    assert "Web 2026-12-05.3" in page.locator("footer").inner_text()
+                    assert "Web 2026-12-05.4" in page.locator("footer").inner_text()
                     break
                 except Exception:
                     if attempt == 9:
@@ -68,6 +68,10 @@ def check(url):
             for link in page.locator("a[href^='https://']").all():
                 href = link.get_attribute("href")
                 assert href.startswith(REPO), href
+                prefix = REPO + '/blob/main/'
+                if href.startswith(prefix):
+                    local = ROOT / href[len(prefix):]
+                    assert local.is_file(), f'Missing linked manual: {href}'
             selectors = ["#" + key for key in ASSETS] + ["#release-notes"] + [
                 "#manual-" + key for key in ("designer", "canvas", "agents", "quality", "mcp", "projects")
             ]
