@@ -11,11 +11,11 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = "https://github.com/ivan7800/Game-studio-404"
-RELEASE = REPO + "/releases/download/v1.0.0-rc.20/"
+RELEASE = REPO + "/releases/download/v1.0.0-rc.28/"
 ASSETS = {
-    "download-exe": "GAME-STUDIO-404-PRO-RC20-Setup-x64.exe",
-    "download-exe-secondary": "GAME-STUDIO-404-PRO-RC20-Setup-x64.exe",
-    "download-zip": "GAME-STUDIO-404-PRO-v1.0.0-rc.20.zip",
+    "download-exe": "GAME-STUDIO-404-PRO-RC28-Setup-x64.exe",
+    "download-exe-secondary": "GAME-STUDIO-404-PRO-RC28-Setup-x64.exe",
+    "download-zip": "GAME-STUDIO-404-PRO-v1.0.0-rc.28.zip",
     "download-sha": "SHA256SUMS.txt",
 }
 
@@ -42,7 +42,7 @@ def check(url):
                 try:
                     response = page.goto(url, wait_until="networkidle", timeout=25000)
                     assert response and response.ok
-                    assert "Web 2026-12-05.2" in page.locator("footer").inner_text()
+                    assert "Web 2026-12-05.3" in page.locator("footer").inner_text()
                     break
                 except Exception:
                     if attempt == 9:
@@ -61,7 +61,7 @@ def check(url):
                 assert page.locator(target).is_visible(), target
             for key, filename in ASSETS.items():
                 assert page.locator("#" + key).get_attribute("href") == RELEASE + filename
-            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v1.0.0-rc.20"
+            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v1.0.0-rc.28"
             assert page.locator(".card-link").count() == 6
             # Intercept the external navigation to validate the click target without
             # downloading/executing the EXE or relying on a third-party page layout.

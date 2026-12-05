@@ -117,7 +117,7 @@ def create(project,gdd,choices=None,home=studio.HOME):
 def load(project,ident,home=studio.HOME):
     if not isinstance(ident,str) or not designer.REV.fullmatch(ident): raise ValueError('ID Director inválido.')
     p=area(project,home)/ident; f=p/'plan.json'
-    if p.is_symlink() or f.is_symlink() or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*2: raise ValueError('Plan no disponible.')
+    if studio.linked(p) or studio.linked(f) or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*2: raise ValueError('Plan no disponible.')
     r=json.loads(f.read_text(encoding='utf-8')); s=r['snapshot']
     if r['schema']!=1 or r['id']!=ident or s['project']!=project or digest(s)!=r['sha256']: raise ValueError('Plan alterado.')
     return r

@@ -57,7 +57,7 @@ class InstallerTests(unittest.TestCase):
             links.assert_not_called();reg.assert_not_called();self.assertTrue((previous/'studio.py').exists())
     def test_success_installs_links_after_dependencies(self):
         new=self.stage();bootstrap=self.root/'setup.exe';bootstrap.write_bytes(b'fake');pyw=new/'.venv'/'Scripts'/'pythonw.exe';pyw.parent.mkdir(parents=True);pyw.write_bytes(b'fake')
-        with patch.object(setup,'stage_release',return_value=new),patch.object(setup.subprocess,'Popen') as proc,patch.object(setup,'shortcuts') as links,patch.object(setup,'register') as reg:
+        with patch.object(setup,'stage_release',return_value=new),patch.object(setup.subprocess,'Popen') as proc,patch.object(setup,'shortcuts') as links,patch.object(setup,'register') as reg,patch.object(setup,'registry_snapshot',return_value=None):
             proc.return_value.stdout=[];proc.return_value.wait.return_value=0
             setup.install(self.base,self.home,bootstrap,False)
             links.assert_called_once_with(new,self.base);reg.assert_called_once();self.assertIn('--no-browser',proc.call_args.args[0]);self.assertEqual(reg.call_args.args[2].read_bytes(),b'fake')

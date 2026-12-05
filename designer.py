@@ -141,7 +141,7 @@ def save(project,data,parent=None,home=studio.HOME):
 def load(project,rev,home=studio.HOME):
     if not isinstance(rev,str) or not REV.fullmatch(rev): raise ValueError('Revisión inválida.')
     p=area(project,home)/rev; f=p/'design.json'
-    if p.is_symlink() or f.is_symlink() or not f.is_file() or f.stat().st_size>MAX_BYTES*4: raise ValueError('Revisión no disponible o insegura.')
+    if studio.linked(p) or studio.linked(f) or not f.is_file() or f.stat().st_size>MAX_BYTES*4: raise ValueError('Revisión no disponible o insegura.')
     r=json.loads(f.read_text(encoding='utf-8'))
     if not isinstance(r,dict) or r.get('schema')!=1 or r.get('project')!=project or r.get('id')!=rev: raise ValueError('Identidad de revisión incorrecta.')
     if hashlib.sha256(canonical(r['design'])).hexdigest()!=r.get('sha256'): raise ValueError('Huella de diseño alterada.')
@@ -168,7 +168,7 @@ def markdown(r):
 def export(project,rev,home=studio.HOME):
     r=load(project,rev,home); p=area(project,home)/rev/'GDD.md'
     # Never overwrite an existing export; it may contain user edits.
-    if p.is_symlink(): raise ValueError('Exportación enlazada.')
+    if studio.linked(p): raise ValueError('Exportación enlazada.')
     with p.open('x',encoding='utf-8') as f: f.write(markdown(r))
     return p
 

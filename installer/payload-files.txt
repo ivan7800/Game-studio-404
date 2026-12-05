@@ -158,3 +158,5 @@ MANUAL-AUTOUPDATE-RC27.md
 premium_ui.py
 tests/test_premium_ui.py
 MANUAL-PREMIUM-UI-RC28.md
+AUDITORIA-RC29.md
+tests/test_omega_audit.py

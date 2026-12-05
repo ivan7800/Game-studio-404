@@ -121,7 +121,7 @@ def save(project,data,parent=None,home=studio.HOME):
 def load(project,rev,home=studio.HOME):
     if not isinstance(rev,str) or not designer.REV.fullmatch(rev): raise ValueError('Revisión inválida.')
     p=area(project,home)/rev; f=p/'map.json'
-    if p.is_symlink() or f.is_symlink() or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*4: raise ValueError('Revisión no disponible o insegura.')
+    if studio.linked(p) or studio.linked(f) or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*4: raise ValueError('Revisión no disponible o insegura.')
     r=json.loads(f.read_text(encoding='utf-8'))
     if not isinstance(r,dict) or r.get('schema')!=1 or r.get('project')!=project or r.get('id')!=rev or hashlib.sha256(designer.canonical(r['map'])).hexdigest()!=r.get('sha256'): raise ValueError('Identidad o huella de mapa alterada.')
     return {**r,'validation':validate(r['map'],project,home)}
@@ -135,7 +135,7 @@ def export(project,rev,home=studio.HOME):
     r=load(project,rev,home)
     if r['validation']['errors']: raise ValueError('Corrige los errores topológicos antes de exportar.')
     p=area(project,home)/rev/'level-export.json'
-    if p.is_symlink(): raise ValueError('Exportación enlazada.')
+    if studio.linked(p): raise ValueError('Exportación enlazada.')
     with p.open('x',encoding='utf-8') as f: json.dump({'schema':'game-studio-404/map/v1','revision':rev,'sha256':r['sha256'],'map':r['map'],'validation':r['validation']},f,ensure_ascii=False,indent=2)
     return p
 

@@ -23,11 +23,11 @@ def template():
 def asset(project,ident,home=studio.HOME):
     if not isinstance(ident,str) or not designer.REV.fullmatch(ident): raise ValueError('ID de audio inválido.')
     folder=creative.area(home,project,'assets')/ident; meta=folder/'metadata.json'
-    if folder.is_symlink() or meta.is_symlink() or not meta.is_file() or meta.stat().st_size>65536: raise ValueError('Metadatos no disponibles.')
+    if studio.linked(folder) or studio.linked(meta) or not meta.is_file() or meta.stat().st_size>65536: raise ValueError('Metadatos no disponibles.')
     r=json.loads(meta.read_text(encoding='utf-8'))
     if r.get('project')!=project or r.get('id')!=ident or r.get('asset') not in {'asset'+ext for ext in FORMATS}: raise ValueError('Recurso de audio inválido.')
     p=folder/r['asset']
-    if p.is_symlink() or not p.is_file() or p.stat().st_size>creative.MAX_BYTES: raise ValueError('Audio no disponible o demasiado grande.')
+    if studio.linked(p) or not p.is_file() or p.stat().st_size>creative.MAX_BYTES: raise ValueError('Audio no disponible o demasiado grande.')
     with p.open('rb') as f: data=f.read(creative.MAX_BYTES+1)
     if len(data)>creative.MAX_BYTES or len(data)!=r['bytes'] or hashlib.sha256(data).hexdigest()!=r['sha256'] or not creative.signature_ok(p.suffix,data[:32]): raise ValueError('Audio alterado o cabecera inválida.')
     return p,r,data
@@ -157,7 +157,7 @@ def save(project,d,parent=None,home=studio.HOME):
 def load(project,rev,home=studio.HOME):
     if not isinstance(rev,str) or not designer.REV.fullmatch(rev): raise ValueError('Revisión inválida.')
     p=area(project,home)/rev; f=p/'atmosphere.json'
-    if p.is_symlink() or f.is_symlink() or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*4: raise ValueError('Revisión no disponible.')
+    if studio.linked(p) or studio.linked(f) or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*4: raise ValueError('Revisión no disponible.')
     r=json.loads(f.read_text(encoding='utf-8'))
     if r.get('schema')!=1 or r.get('project')!=project or r.get('id')!=rev or hashlib.sha256(designer.canonical(r['profile'])).hexdigest()!=r.get('sha256'): raise ValueError('Revisión alterada.')
     check=validate(r['profile'],project,home)

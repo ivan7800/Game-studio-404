@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import studio
 
 REQUIRED={'index.html','style.css','engine.js','realtime.js','render.js','app.js','data.js','atlas.png'}
 MAX_BYTES=210*1024*1024
@@ -12,12 +13,12 @@ MAX_FILES=20000
 
 
 def linked(path):
-    return path.is_symlink() or getattr(path,'is_junction',lambda:False)()
+    return studio.linked(path)
 
 
 def verify(folder):
     raw=Path(folder).absolute()
-    if linked(raw): raise ValueError('Carpeta exportada enlazada')
+    if any(linked(p) for p in (raw,*raw.parents)): raise ValueError('Carpeta exportada enlazada')
     root=raw.resolve()
     manifest=root/'manifest.json'
     if linked(manifest) or not manifest.is_file() or manifest.stat().st_size>4*1024*1024:

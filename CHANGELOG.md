@@ -1,3 +1,9 @@
+## 1.0.0-rc.29 — OMEGA Full Audit
+
+- Rechazo uniforme de enlaces, junctions y puntos de reanálisis en rutas revisadas; límites de inventario multimedia.
+- Activación con restauración del registro ante fallo y preflight de todas las instalaciones administradas antes de desinstalar.
+- Nuevas pruebas adversariales y criterios de aceptación GOLD explícitos.
+
 ## 1.0.0-rc.28 — Premium UI 404
 
 - Navegación por herramientas con Ctrl+K, sin ejecución implícita.

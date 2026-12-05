@@ -23,9 +23,11 @@ def area(home, project, section):
     studio.valid_name(project)
     if project not in studio.catalog(home):
         raise ValueError('Proyecto no registrado.')
+    if not isinstance(section,str) or not __import__('re').fullmatch(r'[a-z][a-z-]{0,40}',section):
+        raise ValueError('Sección creativa inválida.')
     path = home / 'creative' / project / section
     for p in (home/'creative', home/'creative'/project, path):
-        if p.is_symlink() or p.resolve().parent != p.parent.resolve():
+        if studio.linked(p) or p.resolve().parent != p.parent.resolve():
             raise ValueError('Ruta creativa no segura.')
         p.mkdir(exist_ok=True, parents=True)
     return path
@@ -70,7 +72,7 @@ def stage(project, source, origin, rights, home=studio.HOME):
     origin=required(origin,'Procedencia',1000); rights=required(rights,'Licencia o condiciones',2000)
     src=Path(source).expanduser()
     ext=src.suffix.lower()
-    if ext not in FORMATS or src.is_symlink() or not src.is_file():
+    if ext not in FORMATS or studio.linked(src) or not src.is_file():
         raise ValueError('Solo archivos multimedia permitidos, regulares y sin enlaces simbólicos.')
     parent=area(home,project,'assets')
     ident=uuid.uuid4().hex
@@ -94,16 +96,21 @@ def stage(project, source, origin, rights, home=studio.HOME):
 def inventory(project,home=studio.HOME):
     parent=area(home,project,'assets'); records=[]
     for folder in sorted(parent.iterdir()):
-        if not folder.is_dir() or folder.is_symlink() or len(folder.name)!=32: continue
+        if studio.linked(folder) or not folder.is_dir() or len(folder.name)!=32: continue
         try:
             meta=folder/'metadata.json'
-            if meta.is_symlink(): raise ValueError('metadata symlink')
+            if studio.linked(meta) or not meta.is_file() or meta.stat().st_size>65536: raise ValueError('Metadatos no regulares o demasiado grandes')
             r=json.loads(meta.read_text(encoding='utf-8'))
             if r['id']!=folder.name or r['project']!=project or r['asset'] not in {'asset'+ext for ext in FORMATS}: raise ValueError('metadata inválida')
             file=folder/r['asset']; h=hashlib.sha256()
-            if file.is_symlink() or not file.is_file(): raise ValueError('archivo inválido')
+            if studio.linked(file) or not file.is_file() or file.stat().st_size>MAX_BYTES: raise ValueError('Archivo no regular o demasiado grande')
+            if type(r['bytes']) is not int or not 0<=r['bytes']<=MAX_BYTES: raise ValueError('Tamaño de metadatos inválido')
             with file.open('rb') as f:
-                for block in iter(lambda:f.read(1024*1024),b''): h.update(block)
+                count=0
+                for block in iter(lambda:f.read(1024*1024),b''):
+                    count+=len(block)
+                    if count>MAX_BYTES: raise ValueError('Recurso demasiado grande')
+                    h.update(block)
             r['integrity']='OK' if h.hexdigest()==r['sha256'] and file.stat().st_size==r['bytes'] else 'MISMATCH'
             records.append(r)
         except (ValueError,KeyError,TypeError,OSError) as exc:

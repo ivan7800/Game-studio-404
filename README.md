@@ -1,6 +1,10 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.28
+# GAME-STUDIO-404 PRO · 1.0.0-rc.29
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
+
+## RC29 — OMEGA Full Audit
+
+Refuerzo de rutas y recursos, validación previa a la desinstalación y restauración del registro si falla la activación. Consulta [AUDITORIA-RC29.md](AUDITORIA-RC29.md). La certificación GOLD exige aceptación física, proveedores y firma; no se deduce de CI.
 
 ## RC28 — Premium UI 404
 

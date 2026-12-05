@@ -13,7 +13,7 @@ import tempfile
 import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = '1.0.0-rc.28'
+VERSION = '1.0.0-rc.29'
 OWNER = 'GAME-STUDIO-404-PRO-managed-v1'
 KEY = r'Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
 MARKER = '.studio-install.json'
@@ -83,8 +83,8 @@ def stage_release(base, source=ROOT):
     return folder
 
 
-def remove_release(folder):
-    """Only remove manifest-owned, unchanged files; preserve unexpected user content."""
+def removal_plan(folder):
+    """Read-only validation of managed files before any uninstall mutation."""
     info=marker(folder)
     if not info:
         return False
@@ -100,11 +100,17 @@ def remove_release(folder):
     env=folder/'.venv'
     if linked(env):
         raise ValueError('Entorno virtual enlazado; no se elimina')
-    if env.is_dir():
-        if any(linked(p) for p in env.rglob('*')):
-            raise ValueError('Entorno virtual con enlaces; revisión manual antes de eliminar')
-        # venv is installer-managed. No traversal of junctions by shutil on Windows.
-        shutil.rmtree(env)
+    if env.is_dir() and any(linked(p) for p in env.rglob('*')):
+        raise ValueError('Entorno virtual con enlaces; revisión manual antes de eliminar')
+    return entries
+
+
+def remove_release(folder):
+    """Only remove manifest-owned, unchanged files; preserve unexpected user content."""
+    entries=removal_plan(folder)
+    if entries is False: return False
+    env=folder/'.venv'
+    if env.is_dir(): shutil.rmtree(env)
     for dest,expected in entries:
         if dest.is_file() and digest(dest)==expected:
             dest.unlink()
@@ -153,15 +159,63 @@ def register(base, folder, setup):
         for name in ('NoModify','NoRepair'):winreg.SetValueEx(k,name,0,winreg.REG_DWORD,1)
 
 
+REG_VALUES=('DisplayName','DisplayVersion','Publisher','InstallLocation','UninstallString','DisplayIcon','NoModify','NoRepair')
+
+
+def registry_snapshot():
+    """Only read the values owned by this installer; preserve unrelated values."""
+    import winreg
+    try: key=winreg.OpenKey(winreg.HKEY_CURRENT_USER,KEY,0,winreg.KEY_QUERY_VALUE)
+    except FileNotFoundError: return None
+    with key:
+        values={}
+        for name in REG_VALUES:
+            try: values[name]=winreg.QueryValueEx(key,name)
+            except FileNotFoundError: pass
+        return values
+
+
+def restore_registry(snapshot):
+    import winreg
+    if snapshot is None:
+        try: winreg.DeleteKey(winreg.HKEY_CURRENT_USER,KEY)
+        except FileNotFoundError: pass
+        return
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,KEY,0,winreg.KEY_SET_VALUE) as key:
+        for name in REG_VALUES:
+            if name in snapshot:
+                value,kind=snapshot[name];winreg.SetValueEx(key,name,0,kind,value)
+            else:
+                try: winreg.DeleteValue(key,name)
+                except FileNotFoundError: pass
+
+
+def activate(base,folder,setup):
+    """Registry first; shortcut creation already rolls its own mutations back."""
+    previous=registry_snapshot()
+    try:
+        register(base,folder,setup)
+        shortcuts(folder,base)
+    except Exception:
+        try: restore_registry(previous)
+        except Exception as rollback:
+            raise RuntimeError('No se pudo restaurar el registro. Conserva los logs y revisa la instalación anterior.') from rollback
+        raise
+
+
 def uninstall(base, home):
     import winreg
     safe_root(base,home)
     releases=base/'releases'
     if linked(releases):raise ValueError('Directorio releases enlazado')
-    shortcuts(base,base,remove=True)
+    folders=[]
     if releases.is_dir():
-        for folder in releases.iterdir():
-            if folder.is_dir() and not linked(folder):remove_release(folder)
+        for folder in sorted(releases.iterdir()):
+            if folder.is_dir() and not linked(folder) and removal_plan(folder) is not False:
+                folders.append(folder)
+    # All managed releases validated before removing any shortcut or program file.
+    shortcuts(base,base,remove=True)
+    for folder in folders: remove_release(folder)
     try:winreg.DeleteKey(winreg.HKEY_CURRENT_USER,KEY)
     except FileNotFoundError:pass
     print('Desinstalación finalizada. Datos conservados:',home)
@@ -194,8 +248,7 @@ def install(base,home,bootstrap,browser=True):
     # Keep a version-specific bootstrap, so replacing an installer does not overwrite a running EXE.
     setup=base/f'Setup-{VERSION}-{uuid.uuid4().hex[:8]}.exe'
     shutil.copyfile(bootstrap,setup)
-    shortcuts(folder,base)
-    register(base,folder,setup)
+    activate(base,folder,setup)
     print('Instalación completada. Abre GAME STUDIO 404 PRO desde el escritorio o Inicio.')
     print('Datos existentes:',home)
     print('Chromium:', 'descarga ejecutada; pendiente prueba real' if browser else 'omitido; Playtest pendiente')

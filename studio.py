@@ -12,7 +12,7 @@ import sys
 import tempfile
 import webbrowser
 
-VERSION = '1.0.0-rc.28'
+VERSION = '1.0.0-rc.29'
 ENGINE_COMMIT = '12f7e671c7db48ec2e55f2d1d1e81435d21e82ed'
 UPSTREAM = 'https://github.com/WhiteTowerAI/ohmygame.git'
 HOME = Path(os.environ.get('GAME_STUDIO_HOME', str(Path.home() / 'GAME-STUDIO-404'))).expanduser().resolve()
@@ -51,11 +51,19 @@ def catalog(home=HOME):
         return data
     return {n:f'https://github.com/ivan7800/{n}' for n in REPOS}
 
+def linked(path):
+    """Reject symlinks, junctions and other Windows reparse points (Python 3.11+)."""
+    p=Path(path)
+    if p.is_symlink() or getattr(p,'is_junction',lambda:False)(): return True
+    try: return bool(getattr(p.lstat(),'st_file_attributes',0)&0x400)
+    except FileNotFoundError: return False
+
+
 def project_path(name,home=HOME):
     valid_name(name)
     base=home/'projects'
     p=base/name
-    if any(q.is_symlink() or getattr(q,'is_junction',lambda:False)() or bool(getattr(q.lstat(),'st_file_attributes',0)&0x400) for q in (base,p) if q.exists() or q.is_symlink()) or p.resolve().parent!=base.resolve():
+    if any(linked(q) for q in (base,p)) or p.resolve().parent!=base.resolve():
         raise ValueError('Ruta de proyecto no segura.')
     return p
 

@@ -34,4 +34,4 @@ def build(output):
     print(output)
 
 if __name__=='__main__':
-    build(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT.parent/'GAME-STUDIO-404-PRO-RC28-Setup-x64.exe')
+    build(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT.parent/'GAME-STUDIO-404-PRO-RC29-Setup-x64.exe')

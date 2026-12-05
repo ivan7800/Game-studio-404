@@ -21,7 +21,7 @@ def eligible(root,p):
         if not p.resolve().is_relative_to(root): return False
         for q in (p,*p.parents):
             if q==root: break
-            if q.is_symlink() or getattr(q,'is_junction',lambda:False)(): return False
+            if studio.linked(q): return False
         return p.is_file()
     except (OSError,ValueError,RuntimeError): return False
 
@@ -32,14 +32,14 @@ def snapshot(root,folder='.'):
     if not build.is_relative_to(root) or not build.is_dir() or any(x.startswith('.') or x.lower() in BLOCK for x in build.relative_to(root).parts): raise ValueError('Carpeta web no válida')
     # Reject symlinks/junctions in the configured path itself.
     raw=root/folder
-    if raw.absolute().resolve()!=raw.absolute() and any(q.is_symlink() or getattr(q,'is_junction',lambda:False)() for q in (raw,*raw.parents) if q!=root and q.is_relative_to(root)): raise ValueError('Carpeta web enlazada')
+    if any(studio.linked(q) for q in (raw,*raw.parents) if q!=root and q.is_relative_to(root)): raise ValueError('Carpeta web enlazada')
     if build==root:
         paths=(root/x for x in studio.git_file_names(root))
     else:
         # Explicit build directory may contain ignored generated files.
         def walk():
             for d,dirs,names in os.walk(build,followlinks=False):
-                dirs[:]=sorted(x for x in dirs if not x.startswith('.') and x.lower() not in BLOCK and not (Path(d)/x).is_symlink() and not getattr(Path(d)/x,'is_junction',lambda:False)())
+                dirs[:]=sorted(x for x in dirs if not x.startswith('.') and x.lower() not in BLOCK and not studio.linked(Path(d)/x))
                 for n in names: yield Path(d)/n
         paths=walk()
     entries={}; total=0

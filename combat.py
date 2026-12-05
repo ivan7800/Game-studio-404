@@ -192,7 +192,7 @@ def save(project,d,parent=None,home=studio.HOME):
 def load(project,rev,home=studio.HOME):
     if not isinstance(rev,str) or not designer.REV.fullmatch(rev): raise ValueError('Revisión inválida.')
     p=area(project,home)/rev; f=p/'combat.json'
-    if p.is_symlink() or f.is_symlink() or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*4: raise ValueError('Revisión no disponible o insegura.')
+    if studio.linked(p) or studio.linked(f) or not f.is_file() or f.stat().st_size>designer.MAX_BYTES*4: raise ValueError('Revisión no disponible o insegura.')
     r=json.loads(f.read_text(encoding='utf-8'))
     if not isinstance(r,dict) or r.get('schema')!=1 or r.get('project')!=project or r.get('id')!=rev or hashlib.sha256(designer.canonical(r['profile'])).hexdigest()!=r.get('sha256'): raise ValueError('Identidad o huella alterada.')
     return {**r,'validation':validate(r['profile'],project,home)}
