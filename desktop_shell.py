@@ -13,7 +13,7 @@ MODULES = {
     'Game Director': ('Dirección de juego', 'Objetivos, decisiones y coherencia de la experiencia.'),
     'Game Factory': ('Producción de juegos', 'AI Game Creator: prototipos locales y campañas con evidencia y revisión.'),
     'Game Designer': ('Diseño de juego', 'Mecánicas, documentación de diseño y estructura de campaña.'),
-    'World Builder': ('Diseño de mundos', 'Editor visual de mapas y niveles.'),
+    'World Builder': ('Diseño de mundos', 'Visual Level Editor 404: habitaciones, relleno, entidades, capas, historial y revisiones.'),
     'Combat Intelligence': ('Combate e IA', 'Diseño y simulación de enemigos y jefes.'),
     'Game Runtime': ('Motor de juego', 'Prototipos 2D y exportaciones web verificables.'),
     'Creative Engine': ('Estudio multimedia', 'Planes de recursos, generación OhMyGame y diagnóstico MCP.'),

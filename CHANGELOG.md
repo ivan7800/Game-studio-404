@@ -1,3 +1,10 @@
+## 1.0.0-rc.24 — Visual Level Editor 404
+
+- Herramientas de arquitectura por dos esquinas, relleno contiguo y movimiento de entidades.
+- Capas visuales, alcance ortogonal y colisiones estáticas; historial de 40 operaciones con deshacer/rehacer.
+- Protección de entidades y puntos de patrulla; formato v1, revisiones y exportación conservados.
+- Pruebas unitarias y de interacción gráfica reales; prerelease condicionada a Quality y aceptación del instalador.
+
 ## 1.0.0-rc.23 — AI Game Creator 404
 
 - Borrador por lenguaje natural y cuatro perfiles temáticos, con revisión previa.

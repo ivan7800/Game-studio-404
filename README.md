@@ -1,6 +1,10 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.23
+# GAME-STUDIO-404 PRO · 1.0.0-rc.24
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
+
+## RC24 — Visual Level Editor 404
+
+En **Diseño de mundos → Abrir Visual World Builder** se amplía el editor: rectángulos, habitaciones, relleno contiguo, movimiento de entidades, capas de colisión y alcance, historial reversible y guardado no destructivo. Consulta [MANUAL-LEVEL-EDITOR-RC24.md](MANUAL-LEVEL-EDITOR-RC24.md). Conserva el contrato de mapa v1.
 
 ## RC23 — AI Game Creator 404
 

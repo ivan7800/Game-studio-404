@@ -5,43 +5,73 @@ import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog
 import world_builder as world
 import designer
+import level_editor as edit
 
 COLORS={'.':'#354956','#':'#101820','~':'#174e77','D':'#98703b'}
 MARKS={'spawn':('S','#68d7a2'),'exit':('X','#8ad8ff'),'enemy':('E','#f28b82'),'boss':('B','#d5a5fa'),'checkpoint':('C','#f9dd82'),'item':('I','#fafafa')}
 
 
 def open_editor(root,project):
-    win=tk.Toplevel(root); win.transient(root); win.grab_set(); win.title('Visual World Builder — '+project); win.geometry('1120x750'); win.minsize(800,550)
+    win=tk.Toplevel(root); win.transient(root); win.grab_set(); win.title('Visual Level Editor 404 — '+project); win.geometry('1120x750'); win.minsize(850,600)
     outer=ttk.Frame(win,padding=10); outer.pack(fill='both',expand=True)
-    ttk.Label(outer,text='VISUAL WORLD BUILDER · '+project,style='Section.TLabel').pack(anchor='w')
-    records=world.listing(project); state={'map':world.template(),'parent':None,'saved':None,'index':0,'undo':[],'enemy':None}; status=tk.StringVar(value='Mapa nuevo · ejemplo editable')
+    ttk.Label(outer,text='VISUAL LEVEL EDITOR 404 · '+project,style='Section.TLabel').pack(anchor='w')
+    records=world.listing(project); state={'map':world.template(),'parent':None,'saved':None,'index':0,'history':edit.History(),'enemy':None,'anchor':None,'moving':None}; status=tk.StringVar(value='Mapa nuevo · herramientas de arquitectura y capas')
     chooser=ttk.Combobox(outer,state='readonly'); chooser.pack(fill='x',pady=4)
     def choices(): chooser.configure(values=['Nuevo mapa']+[r['id']+' | '+r['map']['title'] for r in records])
     choices(); chooser.current(0)
     area=ttk.Frame(outer); area.pack(fill='both',expand=True); sidebar=ttk.Frame(area,padding=6); sidebar.pack(side='left',fill='y'); grid=ttk.Frame(area); grid.pack(side='left',fill='both',expand=True)
     canvas=tk.Canvas(grid,background='#0e151d',highlightthickness=0); canvas.grid(row=0,column=0,sticky='nsew'); xs=ttk.Scrollbar(grid,orient='horizontal',command=canvas.xview); xs.grid(row=1,column=0,sticky='ew'); ys=ttk.Scrollbar(grid,command=canvas.yview); ys.grid(row=0,column=1,sticky='ns'); canvas.configure(xscrollcommand=xs.set,yscrollcommand=ys.set); grid.columnconfigure(0,weight=1); grid.rowconfigure(0,weight=1)
     tool=tk.StringVar(value='tile:.'); size=tk.IntVar(value=24); selected=tk.StringVar(value='Sin enemigo seleccionado'); info=tk.StringVar(); ttk.Label(sidebar,text='HERRAMIENTAS').pack(anchor='w')
-    for key,label in [(f'tile:{k}',v) for k,v in world.TILES.items()]+[('entity:spawn','Inicio'),('entity:exit','Salida'),('entity:enemy','Enemigo'),('entity:boss','Jefe'),('entity:checkpoint','Checkpoint'),('entity:item','Objeto'),('select','Seleccionar enemigo'),('patrol','Añadir punto patrulla'),('clearpatrol','Borrar patrulla'),('erase','Eliminar entidad')]:
-        ttk.Radiobutton(sidebar,text=label,value=key,variable=tool).pack(anchor='w')
+    tools=ttk.Frame(sidebar);tools.pack(fill='x')
+    for i,(key,label) in enumerate([(f'tile:{k}',v) for k,v in world.TILES.items()]+[('entity:spawn','Inicio'),('entity:exit','Salida'),('entity:enemy','Enemigo'),('entity:boss','Jefe'),('entity:checkpoint','Checkpoint'),('entity:item','Objeto'),('select','Seleccionar enemigo'),('patrol','Añadir punto patrulla'),('clearpatrol','Borrar patrulla'),('erase','Eliminar entidad'),('rect','Rectángulo'),('room','Habitación'),('fill','Rellenar zona'),('move','Mover entidad')]):
+        ttk.Radiobutton(tools,text=label,value=key,variable=tool).grid(row=i//2,column=i%2,sticky='w',padx=2,pady=1)
+    material=tk.StringVar(value='.')
+    ttk.Label(sidebar,text='Material de rectángulo / relleno').pack(anchor='w',pady=(6,0))
+    ttk.Combobox(sidebar,textvariable=material,values=tuple(world.TILES),state='readonly',width=8).pack(anchor='w')
+    ttk.Label(sidebar,text='CAPAS VISUALES').pack(anchor='w',pady=(6,0))
+    layers={k:tk.BooleanVar(value=v) for k,v in [('grid',True),('entities',True),('patrols',True),('collision',False),('reachable',False)]}
+    layerbar=ttk.Frame(sidebar);layerbar.pack(fill='x')
+    for i,(key,label) in enumerate([('grid','Cuadrícula'),('entities','Entidades'),('patrols','Patrullas'),('collision','Colisiones'),('reachable','Alcance')]):
+        ttk.Checkbutton(layerbar,text=label,variable=layers[key],command=lambda:draw()).grid(row=i//2,column=i%2,sticky='w')
+    ttk.Label(sidebar,text='Rojo: sólido · Verde: accesible\nÁmbar: zona aislada. Puertas transitables.',wraplength=240).pack(anchor='w',pady=2)
     ttk.Label(sidebar,textvariable=selected,wraplength=170).pack(anchor='w',pady=4); ttk.Label(sidebar,text='Zoom').pack(anchor='w'); ttk.Scale(sidebar,from_=12,to=40,variable=size,command=lambda _:draw()).pack(fill='x')
     ttk.Label(outer,textvariable=info,wraplength=1000).pack(fill='x'); ttk.Label(outer,textvariable=status,wraplength=1000).pack(fill='x',pady=4)
     def draw():
         d=state['map']; z=size.get(); canvas.delete('all'); canvas.configure(scrollregion=(0,0,d['width']*z,d['height']*z))
         for y,row in enumerate(d['tiles']):
-            for x,t in enumerate(row): canvas.create_rectangle(x*z,y*z,(x+1)*z,(y+1)*z,fill=COLORS[t],outline='#23303a')
+            for x,t in enumerate(row): canvas.create_rectangle(x*z,y*z,(x+1)*z,(y+1)*z,fill=COLORS[t],outline='#23303a' if layers['grid'].get() else COLORS[t],tags=('terrain',))
+        if layers['collision'].get() or layers['reachable'].get():
+            o=edit.overlay(d)
+            for key,enabled,color in [('blocked',layers['collision'].get(),'#d15c60'),('reachable',layers['reachable'].get(),'#51b48a'),('unreachable',layers['reachable'].get(),'#d9aa55')]:
+                if enabled:
+                    for x,y in o[key]:canvas.create_rectangle(x*z+2,y*z+2,(x+1)*z-2,(y+1)*z-2,outline=color,width=2,tags=('overlay',))
+        if state['anchor'] is not None:
+            x,y=state['anchor'];canvas.create_rectangle(x*z+1,y*z+1,(x+1)*z-1,(y+1)*z-1,outline='#fff',width=3,tags=('anchor',))
         for e in d['entities']:
-            if e['patrol']:
+            if e['patrol'] and layers['patrols'].get():
                 pts=[(e['x'],e['y'])]+[tuple(p) for p in e['patrol']]; coords=[n for x,y in pts for n in ((x+.5)*z,(y+.5)*z)]
                 canvas.create_line(*coords,fill='#e4a95c',dash=(3,3),width=2)
                 for x,y in pts[1:]: canvas.create_oval((x+.38)*z,(y+.38)*z,(x+.62)*z,(y+.62)*z,fill='#e4a95c',outline='')
-        for e in d['entities']:
-            x,y=e['x'],e['y']; mark,col=MARKS[e['kind']]; canvas.create_oval(x*z+2,y*z+2,(x+1)*z-2,(y+1)*z-2,fill=col,outline='white' if e['id']==state['enemy'] else '#101820',width=2); canvas.create_text((x+.5)*z,(y+.5)*z,text=mark,fill='#101820',font=('TkDefaultFont',max(7,z//2),'bold'))
+        for e in d['entities'] if layers['entities'].get() else []:
+            x,y=e['x'],e['y']; mark,col=MARKS[e['kind']]; canvas.create_oval(x*z+2,y*z+2,(x+1)*z-2,(y+1)*z-2,fill=col,outline='white' if e['id'] in (state['enemy'],state['moving']) else '#101820',width=2); canvas.create_text((x+.5)*z,(y+.5)*z,text=mark,fill='#101820',font=('TkDefaultFont',max(7,z//2),'bold'))
         binding=d['gdd']; info.set(f"{d['title']} · {d['width']}×{d['height']} · {len(d['entities'])} entidades · GDD: "+(binding['level']+' / '+binding['revision'][:8] if binding else 'sin vincular'))
     def dirty(): return state['saved'] is None or state['map']!=state['saved']['map']
     def remember():
-        state['undo'].append(copy.deepcopy(state['map'])); state['undo']=state['undo'][-30:]
+        state['history'].record(state['map'])
+    def reset_selection():
+        state.update(enemy=None,anchor=None,moving=None);selected.set('Sin enemigo seleccionado')
+    def cancel_tool(*_):
+        state.update(anchor=None,moving=None);draw()
     def undo():
-        if state['undo']: state['map']=state['undo'].pop(); state['enemy']=None; selected.set('Sin enemigo seleccionado'); draw(); status.set('Cambio deshecho')
+        if state['history'].past:
+            state['map']=state['history'].undo(state['map']);reset_selection();draw();status.set('Cambio deshecho')
+    def redo():
+        if state['history'].future:
+            state['map']=state['history'].redo(state['map']);reset_selection();draw();status.set('Cambio rehecho')
+    def apply(draft):
+        if draft!=state['map']:
+            remember();state['map']=draft
+        state.update(anchor=None,moving=None);draw();status.set('Borrador · valida y guarda una revisión')
     def guard(fn):
         def execute(*args):
             try:return fn(*args)
@@ -52,9 +82,18 @@ def open_editor(root,project):
         if not (0<=x<d['width'] and 0<=y<d['height']):return
         mode=tool.get(); e=next((e for e in d['entities'] if (e['x'],e['y'])==(x,y)),None)
         if mode.startswith('tile:'):
-            t=mode[-1]; row=d['tiles'][y]
-            if row[x]==t:return
-            remember(); d['tiles'][y]=row[:x]+t+row[x+1:]
+            apply(edit.paint(d,{(x,y):mode[-1]}));return
+        elif mode in ('rect','room'):
+            if state['anchor'] is None:
+                state['anchor']=(x,y);draw();status.set('Selecciona la esquina opuesta (Esc cancela)');return
+            apply(edit.rectangle(d,state['anchor'],(x,y),material.get(),room=mode=='room'));return
+        elif mode=='fill':
+            apply(edit.fill(d,(x,y),material.get()));return
+        elif mode=='move':
+            if state['moving'] is None:
+                if not e:raise ValueError('Selecciona la entidad que quieres mover.')
+                state['moving']=e['id'];draw();status.set('Selecciona el destino libre (Esc cancela)');return
+            apply(edit.move(d,state['moving'],(x,y)));return
         elif mode=='erase':
             if not e:return
             remember(); d['entities'].remove(e)
@@ -89,14 +128,14 @@ def open_editor(root,project):
     def choose(event=None):
         i=chooser.current()
         if dirty() and not messagebox.askyesno('Mapa','¿Descartar borrador?',parent=win):chooser.current(state['index']);return
-        r=records[i-1] if i else None; state.update(map=copy.deepcopy(r['map']) if r else world.template(),parent=r['id'] if r else None,saved=r,index=i,undo=[],enemy=None); selected.set('Sin enemigo seleccionado'); draw(); status.set('Revisión cargada' if r else 'Mapa nuevo')
+        r=records[i-1] if i else None; state.update(map=copy.deepcopy(r['map']) if r else world.template(),parent=r['id'] if r else None,saved=r,index=i,history=edit.History(),enemy=None,anchor=None,moving=None); selected.set('Sin enemigo seleccionado'); draw(); status.set('Revisión cargada' if r else 'Mapa nuevo')
     def new():
         if dirty() and not messagebox.askyesno('Mapa','¿Descartar borrador?',parent=win):return
         w=simpledialog.askinteger('Nuevo mapa','Ancho (5–80)',minvalue=5,maxvalue=80,parent=win)
         if w is None:return
         h=simpledialog.askinteger('Nuevo mapa','Alto (5–80)',minvalue=5,maxvalue=80,parent=win)
         if h is None:return
-        state.update(map=world.template(w,h),parent=None,saved=None,index=0,undo=[],enemy=None); chooser.current(0);selected.set('Sin enemigo seleccionado');draw();status.set('Mapa nuevo')
+        state.update(map=world.template(w,h),parent=None,saved=None,index=0,history=edit.History(),enemy=None,anchor=None,moving=None); chooser.current(0);selected.set('Sin enemigo seleccionado');draw();status.set('Mapa nuevo')
     def title():
         t=simpledialog.askstring('Mapa','Título:',initialvalue=state['map']['title'],parent=win)
         if t is not None:designer.text(t,'Título',120);remember();state['map']['title']=t;draw()
@@ -117,7 +156,11 @@ def open_editor(root,project):
         if dirty():raise ValueError('Guarda una revisión antes de exportar.')
         status.set(str(world.export(project,state['saved']['id'])))
     bar=ttk.Frame(outer);bar.pack(fill='x')
-    for label,fn in [('Nuevo',new),('Título',title),('Deshacer',undo),('Vincular GDD',bind),('Desvincular',unbind),('Validar',check),('Guardar revisión',save),('Exportar JSON',export)]:ttk.Button(bar,text=label,command=guard(fn)).pack(side='left',padx=2)
+    for i,(label,fn) in enumerate([('Nuevo',new),('Título',title),('Deshacer',undo),('Rehacer',redo),('Vincular GDD',bind),('Desvincular',unbind),('Validar',check),('Guardar revisión',save),('Exportar JSON',export)]):
+        ttk.Button(bar,text=label,command=guard(fn)).grid(row=i//5,column=i%5,sticky='ew',padx=2,pady=2)
+    for i in range(5):bar.columnconfigure(i,weight=1)
+    tool.trace_add('write',cancel_tool)
+    win.bind('<Escape>',cancel_tool);win.bind('<Control-z>',lambda e:undo());win.bind('<Control-y>',lambda e:redo())
     def close():
         if not dirty() or messagebox.askyesno('Mapa','¿Cerrar y descartar borrador?',parent=win):win.destroy()
     win.protocol('WM_DELETE_WINDOW',close);chooser.bind('<<ComboboxSelected>>',guard(choose));canvas.bind('<Button-1>',guard(click));draw();return win

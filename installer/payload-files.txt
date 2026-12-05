@@ -137,3 +137,7 @@ ai_creator.py
 tests/test_ai_creator.py
 tests/creator_engine.cjs
 MANUAL-AI-CREATOR-RC23.md
+level_editor.py
+tests/test_level_editor.py
+tests/level_editor_smoke.py
+MANUAL-LEVEL-EDITOR-RC24.md
