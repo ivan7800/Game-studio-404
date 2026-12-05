@@ -1,6 +1,10 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.25
+# GAME-STUDIO-404 PRO · 1.0.0-rc.26
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
+
+## RC26 — Multimedia Engine 404
+
+Biblioteca de recursos → Multimedia Engine 404: edición pixel, atlas y fotogramas, APNG, forma de onda y edición WAV PCM. En Diseño de mundos → Probar con multimedia puedes seleccionar sprites y atmósfera para la copia jugable. Consulta [MANUAL-MULTIMEDIA-ENGINE-RC26.md](MANUAL-MULTIMEDIA-ENGINE-RC26.md).
 
 ## RC25 — Live Game Preview 404
 

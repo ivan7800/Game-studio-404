@@ -146,3 +146,9 @@ tests/test_live_preview.py
 tests/live_preview_smoke.py
 tests/live_preview_browser.py
 MANUAL-LIVE-PREVIEW-RC25.md
+media_engine.py
+media_ui.py
+tests/test_media_engine.py
+tests/media_smoke.py
+MANUAL-MULTIMEDIA-ENGINE-RC26.md
+tests/media_browser.py

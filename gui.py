@@ -180,7 +180,7 @@ def run(smoke=False):
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404'),
-            'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet'),
+            'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet','Multimedia Engine 404'),
             'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
             'Game Factory':('Abrir Game Factory','AI Game Creator 404','Abrir prototipo creado','Plan IA del prototipo'),
             'Game Designer':('Abrir Game Designer',),
@@ -498,6 +498,12 @@ def run(smoke=False):
             b=ttk.Button(controls,text=label,command=fn);b.pack(side='left',padx=(0,4));edit_buttons.append(b)
         listing.bind('<<TreeviewSelect>>',inspect);search_asset.trace_add('write',display);reload();return win
     button(tool_panel,'Asset Studio 404',asset_window)
+    def multimedia_window():
+        try:
+            import media_ui
+            return media_ui.open_editor(root,selected())
+        except (ValueError,OSError,RuntimeError,ImportError) as e:messagebox.showerror('Multimedia',str(e),parent=root)
+    button(tool_panel,'Multimedia Engine 404',multimedia_window)
     def playtest_game():
         try: n=selected()
         except ValueError as e: messagebox.showerror('Proyecto',str(e)); return

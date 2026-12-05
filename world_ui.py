@@ -159,14 +159,14 @@ def open_editor(root,project):
         if dirty():raise ValueError('Guarda una revisión antes de exportar.')
         status.set(str(world.export(project,state['saved']['id'])))
     preview_busy=False
-    def preview():
+    def preview(sprites=None,audio_revision=None):
         nonlocal preview_busy
         if preview_busy:return
-        if not messagebox.askyesno('Vista previa aislada','¿Crear y abrir una copia jugable del borrador? Las salidas terminarán este nivel. Se utilizan recursos de referencia, sin publicar ni guardar el mapa.',parent=win):return
+        if not messagebox.askyesno('Vista previa aislada','¿Crear y abrir una copia jugable del borrador? Las salidas terminarán este nivel. Sin publicar ni guardar el mapa. '+('Confirmas también los derechos de todos los recursos elegidos.' if sprites or audio_revision else 'Se utilizan recursos de referencia.'),parent=win):return
         snapshot=copy.deepcopy(state['map']);preview_busy=True;status.set('Preparando vista previa aislada…');preview_button.state(['disabled'])
         results=queue.Queue()
         def worker():
-            try:results.put((True,live_preview.prepare(project,snapshot)))
+            try:results.put((True,live_preview.prepare(project,snapshot, sprites=sprites,audio_revision=audio_revision,rights_reviewed=bool(sprites or audio_revision))))
             except Exception as e:results.put((False,str(e)))
         def poll_preview():
             nonlocal preview_busy
@@ -179,10 +179,37 @@ def open_editor(root,project):
                 if not live_preview.open_preview(value):messagebox.showinfo('Vista previa','Abre manualmente: '+str(value/'build'/'index.html'),parent=win)
             except (ValueError,OSError,RuntimeError) as e:messagebox.showerror('Vista previa',str(e),parent=win)
         threading.Thread(target=worker,daemon=True).start();win.after(80,poll_preview)
+    def preview_media():
+        if preview_busy:return
+        import creative, atmosphere, runtime
+        records=creative.inventory(project);audio_records=atmosphere.listing(project)
+        popup=tk.Toplevel(win);popup.title('Recursos de vista previa');popup.transient(win);popup.geometry('650x550');popup.grab_set()
+        panel=ttk.Frame(popup,padding=10);panel.pack(fill='both',expand=True)
+        ttk.Label(panel,text='Sprites y audio de la biblioteca en revisión',wraplength=600).pack(anchor='w')
+        labels=['(Referencia)']+[r['id']+' | '+r['filename'] for r in records if r.get('integrity')=='OK' and r.get('asset','').endswith(('.png','.jpg','.jpeg','.gif','.webp'))]
+        keys=sorted(runtime.SPRITES|{e['ref'] for e in state['map']['entities'] if e['kind'] in ('enemy','boss')})
+        # Bounded form: add individual role assignments, rather than one row per enemy.
+        role=ttk.Combobox(panel,values=keys,state='readonly');role.pack(fill='x',pady=3);role.current(0)
+        asset=ttk.Combobox(panel,values=labels,state='readonly');asset.pack(fill='x',pady=3);asset.current(0)
+        assignments={};summary=tk.StringVar(value='Sin sprites personalizados');ttk.Label(panel,textvariable=summary,wraplength=600).pack(fill='x',pady=5)
+        def assign():
+            if asset.current()==0:assignments.pop(role.get(),None)
+            else:assignments[role.get()]=asset.get().split(' | ',1)[0]
+            summary.set('\n'.join(k+': '+v for k,v in sorted(assignments.items())) or 'Sin sprites personalizados')
+        ttk.Button(panel,text='Asignar / quitar sprite del rol',command=assign).pack(fill='x')
+        ttk.Label(panel,text='Perfil de atmósfera (todos los audios deben estar asignados)').pack(anchor='w',pady=(12,0))
+        audio=ttk.Combobox(panel,values=['(Sin audio personalizado)']+[r['id']+' | '+r['profile']['title'] for r in audio_records],state='readonly');audio.pack(fill='x');audio.current(0)
+        def start():
+            revision=audio.get().split(' | ',1)[0] if audio.current()>0 else None
+            popup.destroy();win.grab_set();preview(dict(assignments),revision)
+        def close_popup():popup.destroy();win.grab_set()
+        ttk.Button(panel,text='Probar con estos recursos',command=guard(start)).pack(fill='x',pady=8)
+        popup.protocol('WM_DELETE_WINDOW',close_popup)
     bar=ttk.Frame(outer);bar.pack(fill='x')
     for i,(label,fn) in enumerate([('Nuevo',new),('Título',title),('Deshacer',undo),('Rehacer',redo),('Vincular GDD',bind),('Desvincular',unbind),('Validar',check),('Guardar revisión',save),('Exportar JSON',export)]):
         ttk.Button(bar,text=label,command=guard(fn)).grid(row=i//5,column=i%5,sticky='ew',padx=2,pady=2)
     preview_button=ttk.Button(bar,text='Probar borrador',command=guard(preview));preview_button.grid(row=1,column=4,sticky='ew',padx=2,pady=2)
+    ttk.Button(bar,text='Probar con multimedia',command=guard(preview_media)).grid(row=2,column=0,columnspan=5,sticky='ew',padx=2,pady=2)
     for i in range(5):bar.columnconfigure(i,weight=1)
     tool.trace_add('write',cancel_tool)
     win.bind('<Escape>',cancel_tool);win.bind('<Control-z>',lambda e:undo());win.bind('<Control-y>',lambda e:redo())

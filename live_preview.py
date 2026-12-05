@@ -10,6 +10,9 @@ import uuid
 import webbrowser
 
 import combat
+import asset_studio
+import atmosphere
+import creative
 import designer
 import runtime
 import studio
@@ -27,8 +30,11 @@ def safe_path(path):
     return path
 
 
-def prepare(project, draft, *, home=studio.HOME):
+def prepare(project, draft, *, home=studio.HOME, sprites=None, audio_revision=None, rights_reviewed=False):
     """Use the real runtime exporter in a disposable workspace; never save the draft."""
+    sprites = {} if sprites is None else sprites
+    if not isinstance(sprites,dict) or len(sprites)>100:raise ValueError("Asignaciones de sprites inválidas.")
+    if (sprites or audio_revision) and rights_reviewed is not True:raise ValueError("Revisa derechos y confirma los recursos de vista previa.")
     home = Path(home).absolute()
     name = studio.valid_name(project)
     url = studio.repo_url(studio.catalog(home)[name])
@@ -70,10 +76,36 @@ def prepare(project, draft, *, home=studio.HOME):
         work=Path(tmp)/'workspace'; studio.write_json(work/'catalog.json',{name:url})
         mr=world.save(name,m,home=work)
         revisions=[combat.save(name,p,home=work)['id'] for p in profiles]
-        exported=runtime.export(name,{'maps':[mr['id']],'combat':revisions,'atmosphere':{},'sprites':{},'player':{'health':120,'damage':20}},home=work)
+        # Re-stage only verified, explicitly selected media into the isolated workspace.
+        imported={}; audio={}; media_sources={}
+        if set(sprites)-(runtime.SPRITES|set(required)):raise ValueError('Rol de sprite desconocido.')
+        for role,ident in sprites.items():
+            if ident not in imported:
+                image,meta=asset_studio.load(project,ident,home)
+                if max(image.size)>512:raise ValueError('Sprite superior a 512 × 512.')
+                file=Path(tmp)/'sprite.png';image.save(file)
+                imported[ident]=creative.stage(name,file,'Vista previa de '+ident+'; SHA256='+meta['sha256'],meta['rights'],work).name
+            media_sources[role]=ident
+        if audio_revision:
+            record=atmosphere.load(project,audio_revision,home);profile=copy.deepcopy(record['profile'])
+            binding=profile['map']
+            if binding and binding['sha256']!=hashlib.sha256(designer.canonical(source)).hexdigest():raise ValueError('La atmósfera corresponde a otro mapa o a un borrador diferente. Usa un perfil sin vínculo o guarda y vincula la revisión actual.')
+            profile['map']=None
+            for row in profile['layers']+profile['events']:
+                ident=row['asset']
+                if not ident:raise ValueError('Falta audio para '+row['id'])
+                if ident not in imported:
+                    path,meta,content=atmosphere.asset(project,ident,home)
+                    file=Path(tmp)/('audio'+path.suffix);file.write_bytes(content)
+                    imported[ident]=creative.stage(name,file,'Vista previa de '+ident+'; SHA256='+meta['sha256'],meta['rights'],work).name
+                row['asset']=imported[ident]
+            # Bind to the temporary map before validation (positional audio requires it).
+            profile['map']={'revision':mr['id'],'sha256':mr['sha256']}
+            audio[m['id']]=atmosphere.save(name,profile,home=work)['id']
+        exported=runtime.export(name,{'maps':[mr['id']],'combat':revisions,'atmosphere':audio,'sprites':{k:imported[v] for k,v in sprites.items()},'player':{'health':120,'damage':20}},rights_reviewed=rights_reviewed,home=work)
         # Label the build explicitly; the canonical runtime is never modified.
         html=exported/'index.html'; text=html.read_text(encoding='utf-8')
-        text=text.replace('PROTOTIPO · MOTOR DUAL','VISTA PREVIA AISLADA · MOTOR DUAL').replace('Runtime de referencia · Atlas pixel art de referencia · RC9 · Sin servicios externos','Vista previa de borrador · Salidas locales · Atlas de referencia · Sin audio personalizado')
+        text=text.replace('PROTOTIPO · MOTOR DUAL','VISTA PREVIA AISLADA · MOTOR DUAL').replace('Runtime de referencia · Atlas pixel art de referencia · RC9 · Sin servicios externos','Vista previa de borrador · Salidas locales · '+('Sprites seleccionados' if sprites else 'Atlas de referencia')+' · '+('Audio seleccionado' if audio else 'Sin audio personalizado'))
         html.write_text(text,encoding='utf-8')
         manifest=json.loads((exported/'manifest.json').read_text(encoding='utf-8'))
         manifest['files']['index.html']=hashlib.sha256(html.read_bytes()).hexdigest()
@@ -83,8 +115,8 @@ def prepare(project, draft, *, home=studio.HOME):
         ident=uuid.uuid4().hex; target=parent/ident
         report={'schema':1,'id':ident,'project':name,'draft_sha256':hashlib.sha256(designer.canonical(source)).hexdigest(),
                 'status':'PREVIEW_READY_NOT_PLAYTESTED','topology':check,'profiles':selected,'redirected_exits':exits,
-                'integrity':integrity,'limitations':['Un solo nivel; todas las salidas terminan la vista previa.',
-                'Atlas de referencia y sin audio personalizado. Vida 120; daño 20.',
+                'integrity':integrity,'media':{'sprites':media_sources,'audio_revision':audio_revision},'limitations':['Un solo nivel; todas las salidas terminan la vista previa.',
+                'Sprites seleccionados o atlas de referencia; audio solo si se selecciona. Vida 120; daño 20.',
                 'Perfiles guardados compatibles o plantillas de referencia identificadas en el informe.',
                 'No guarda revisiones del proyecto ni certifica jugabilidad o publicación.']}
         studio.write_json(result/'report.json',report)

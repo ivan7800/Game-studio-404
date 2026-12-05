@@ -1,3 +1,10 @@
+## 1.0.0-rc.26 — Multimedia Engine 404
+
+- Editor pixel RGBA con paleta y deshacer; nuevos derivados en revisión.
+- Atlas, extracción de fotogramas y animación APNG; edición WAV PCM y forma de onda.
+- Asignación explícita de sprites y perfil de atmósfera a vista previa aislada, con control de derechos.
+- No se modifican los motores, recursos originales ni repositorios.
+
 ## 1.0.0-rc.25 — Live Game Preview 404
 
 - Vista previa aislada de borradores del editor: topología, perfiles de combate, integridad, apertura en navegador y evidencia local.
