@@ -160,3 +160,7 @@ tests/test_premium_ui.py
 MANUAL-PREMIUM-UI-RC28.md
 AUDITORIA-RC29.md
 tests/test_omega_audit.py
+swarm_bridge.py
+MANUAL-SWARM-BRIDGE.md
+examples/swarm-bridge-handoff.json
+tests/test_swarm_bridge.py
