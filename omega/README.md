@@ -34,3 +34,21 @@ python -m unittest discover -s tests -p test_omega_balance.py -v
 ```
 
 Compara las mismas 192 partidas de la Arena (64 semillas, tres políticas) bajo cuatro presupuestos analíticos de movimientos: 8, 10, 14 y 20. No cambia el motor ni crea dificultades jugables. Una victoria posterior al límite analítico cuenta como no ganada dentro del presupuesto. Se registran victorias, percentiles de pasos entre victorias, margen disponible y ventaja emparejada de la estrategia informada sobre la aleatoria. Las alertas señalan referencia sin victorias, margen nulo, éxito aleatorio alto, victorias pasivas y muestras pequeñas. Los umbrales son heurísticos; no implican dificultad humana ni dominancia global. Se rechazan episodios incompletos, truncados, desordenados o sin repetición determinista. El analizador no autentica datos externos; el CLI genera su propia Arena. Solo cubre el piloto y exige revisión humana.
+
+## Fase 5 / ART-DIRECTOR-404
+
+Audita raster de cualquier proyecto clonado en el catálogo, sin ejecutar el juego. Reutiliza Pillow y el inventario Git existentes; no sustituye Asset Studio ni Animation.
+
+```bash
+python studio.py omega-art INNSMOUTH-404 > art-report.json
+python studio.py omega-art INNSMOUTH-404 --profile perfil.json > art-report.json
+python -m unittest discover -s tests -p test_art_director.py -v
+```
+
+Perfil opcional JSON (rutas exactas relativas al proyecto):
+
+```json
+{"schema":1,"assets":{"assets/player.png":{"width":256,"height":128,"columns":4,"rows":2,"max_colors":64,"allow_empty_cells":false}}}
+```
+
+Las reglas son decisiones explícitas del director artístico, no límites universales. Se inspeccionan PNG/JPEG/WebP/GIF versionados y no ignorados: dimensiones, formato real, decodificación, transparencia, colores RGBA visibles, cuadrículas declaradas, duplicados por bytes y por píxeles estáticos, fotogramas y duraciones. No se modifican recursos ni se siguen enlaces. Los límites de lectura y decodificación pueden dejar cobertura parcial; el JSON distingue los casos. Salida 1 si hay bloqueo/error, 2 si requiere revisión. Ejecuta sobre copias locales de confianza; Pillow es un decodificador, no un sandbox. No se inspeccionan SVG, modelos 3D ni composición en pantalla. El análisis técnico no otorga nota estética ni aprueba publicación; la revisión visual humana y el harness externo Game-Anything siguen siendo independientes. No se ha ejecutado todavía ga art-check sobre un juego propio.
