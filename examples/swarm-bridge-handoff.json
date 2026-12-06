@@ -1,0 +1,30 @@
+{
+  "format": "404-ecosystem-v1",
+  "kind": "audit-handoff",
+  "source": "SWARM-404",
+  "repository": "ivan7800/AFTERLIGHT-404",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "ruleset": "swarm-static-1",
+  "coverage": {
+    "read": 1,
+    "eligible": 1,
+    "visible": 1,
+    "treePartial": false,
+    "stopped": false,
+    "errors": 0,
+    "capped": false,
+    "retained": 1,
+    "omitted": 0
+  },
+  "candidates": [
+    {
+      "rule": "SEC-002",
+      "level": "high",
+      "path": "main.js",
+      "line": 1,
+      "title": "Evaluación dinámica de código",
+      "fix": "Comprueba si llega entrada externa. Sustituye la evaluación por un parser o una lista de operaciones permitidas."
+    }
+  ],
+  "conclusion": "Revisar el contexto."
+}
