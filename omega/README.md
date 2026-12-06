@@ -1,0 +1,17 @@
+# OMEGA / PLAYTEST + AGENT ARENA — fase 2
+
+Piloto original, independiente de los juegos actuales. El tablero tiene una ruta garantizada, obstáculos reproducibles, acciones legales y límite de 20 turnos. El navegador y el ensayo Node usan exactamente el mismo motor. Expone la API de navegador `window.__GA__` v1 como base de adopción; no declara aprendizaje ni entrenamiento headless de Game-Anything. La compatibilidad completa con `ga verify` sigue pendiente.
+
+## Ejecutar
+
+Desde la raíz del código fuente, con Node 20+:
+
+```bash
+node omega/arena.mjs > omega-arena.json
+python -m unittest discover -s tests -p test_omega_arena.py -v
+python -m http.server 8765 --bind 127.0.0.1 --directory omega/pilot
+```
+
+Abre http://127.0.0.1:8765/game/ en tu navegador. Usa las flechas o botones; la URL acepta `?seed=123`. Detén el servidor con Ctrl+C. El informe local compara 64 semillas iguales para tres políticas (aleatoria, informada por BFS y espera). Registra acciones, victorias, derrotas, truncamientos, pasos y comprobación de repetición. No mide calidad artística, dificultad humana ni rendimiento gráfico; no aprueba publicar. La estrategia informada conoce los muros visibles, no usa la semilla. No es un modelo entrenado.
+
+Siguiente aceptación: ejecutar Chromium sobre el piloto, contrastar resultados con el CLI real del proveedor y adaptar un juego 404 existente sin duplicar sus reglas. Los resultados del informe no se deben generalizar al resto del catálogo.
