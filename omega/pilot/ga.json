@@ -1,0 +1,26 @@
+{
+  "id": "omega-grid-pilot",
+  "title": "OMEGA Grid Pilot",
+  "version": "0.1.0",
+  "entry": "game/index.html",
+  "genre": "puzzle",
+  "minutes": 1,
+  "platforms": [
+    "desktop",
+    "phone"
+  ],
+  "orientation": "any",
+  "i18n": {
+    "locales": [
+      "es"
+    ],
+    "default": "es"
+  },
+  "claims": {
+    "knowledge": false,
+    "agents": false
+  },
+  "playtest": {
+    "maxSteps": 20
+  }
+}

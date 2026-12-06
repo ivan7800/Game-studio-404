@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMEGA · Grid Pilot</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101722;color:#edf3f7;font:16px system-ui;display:grid;place-items:center;min-height:100dvh;padding:18px}main{width:min(420px,100%)}h1{font-size:24px;margin:0 0 6px}p{color:#acbaca}#board{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:12px;background:#1a2938;border-radius:12px}.cell{aspect-ratio:1;background:#304456;border-radius:5px;display:grid;place-items:center;font-size:23px}.wall{background:#090f16}.player{background:#177a76}.goal{outline:2px solid #e8bb67;outline-offset:-3px}#controls{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button{min-height:44px;min-width:44px;background:#293f51;color:#fff;border:1px solid #587488;border-radius:7px;padding:9px;font:inherit;cursor:pointer}button:disabled{opacity:.35;cursor:default}#status{min-height:28px;font-weight:600}
+</style>
+<main><h1>OMEGA / Grid Pilot</h1><p>Llega a la salida dorada en 20 movimientos o menos. Las celdas negras son muros.</p><div id="board" data-ga-world data-ga-world-surface data-ga-art-stage aria-label="Tablero"></div><p id="status" role="status" data-ga-hud></p><div id="controls"></div><button id="restart">Reiniciar</button></main>
+<script type="module">
+import {createGame,SIZE,MAX_TURNS} from './engine.mjs';
+const game=createGame(), labels={up:'↑',down:'↓',left:'←',right:'→',wait:'Esperar'};
+const board=document.querySelector('#board'), controls=document.querySelector('#controls'),status=document.querySelector('#status');
+const buttons=new Map();
+for(const [id,label] of Object.entries(labels)){
+  const b=document.createElement('button');b.textContent=label;b.dataset.gaAction=id;
+  b.setAttribute('aria-label',({up:'Arriba',down:'Abajo',left:'Izquierda',right:'Derecha',wait:'Esperar'})[id]);
+  b.onclick=()=>window.__GA__.step(id);controls.append(b);buttons.set(id,b);
+}
+function render(){
+  const s=game.state();board.replaceChildren();
+  for(let y=0;y<SIZE;y++)for(let x=0;x<SIZE;x++){
+    const cell=document.createElement('div');cell.className='cell';
+    if(s.walls.some(([wx,wy])=>wx===x&&wy===y))cell.classList.add('wall');
+    if(x===SIZE-1&&y===SIZE-1){cell.classList.add('goal');cell.textContent='◆';}
+    if(x===s.x&&y===s.y){cell.classList.add('player');cell.textContent='●';}
+    board.append(cell);
+  }
+  const legal=new Set(game.legalActions().map(a=>a.id));
+  for(const [id,b] of buttons)b.disabled=!legal.has(id);
+  status.textContent=s.status==='won'?'¡Salida alcanzada!':s.status==='lost'?'Sin movimientos. Reinicia.':('Movimientos: '+s.turn+' / '+MAX_TURNS);
+}
+window.__GA__={...game,reset(seed){const r=game.reset(seed);render();return r;},step(action){const r=game.step(action);render();return r;},restore(s){const r=game.restore(s);render();return r;}};
+document.querySelector('#restart').onclick=()=>window.__GA__.reset(game.state().seed);
+const keys={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};
+document.addEventListener('keydown',e=>{const id=keys[e.key];if(id&&game.legalActions().some(a=>a.id===id)){e.preventDefault();window.__GA__.step(id);}});
+const seed=Number(new URLSearchParams(location.search).get('seed')||0);
+window.__GA__.reset(Number.isSafeInteger(seed)&&seed>=0&&seed<=0xffffffff?seed:0);
+</script></html>
