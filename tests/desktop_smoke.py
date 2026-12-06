@@ -14,4 +14,4 @@ with tempfile.TemporaryDirectory() as tmp:
     agents.create(project,'arte','Fixture: revisión de sprite')
     studio.write_json(studio.HOME/'quality'/project/('a'*32)/'report.json',{'project':project,'status':'REVIEW_REQUIRED','commit':'b'*40,'timestamp':'2026-01-01T00:00:00Z'})
     gui.run(smoke=True)
-    print('GUI RC28: buscador, columnas adaptativas, 17 módulos, filtro, selección, mínimo de ventana, visor de tareas, informe local, vista previa raster y editores anteriores OK')
+    print('GUI RC28: buscador, columnas adaptativas, 18 módulos y OMEGA Arena, filtro, selección, mínimo de ventana, visor de tareas, informe local, vista previa raster y editores anteriores OK')

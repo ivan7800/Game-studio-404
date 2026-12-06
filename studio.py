@@ -12,7 +12,7 @@ import sys
 import tempfile
 import webbrowser
 
-VERSION = '1.0.0-rc.29'
+VERSION = '2.0.0-rc.1'
 ENGINE_COMMIT = '12f7e671c7db48ec2e55f2d1d1e81435d21e82ed'
 UPSTREAM = 'https://github.com/WhiteTowerAI/ohmygame.git'
 HOME = Path(os.environ.get('GAME_STUDIO_HOME', str(Path.home() / 'GAME-STUDIO-404'))).expanduser().resolve()
@@ -208,9 +208,25 @@ def main(argv=None):
     a=sub.add_parser('publish-main'); a.add_argument('project'); a.add_argument('plan_id'); a.add_argument('--confirm-sha',required=True)
     a=sub.add_parser('agent-run'); a.add_argument('project'); a.add_argument('task_id'); a.add_argument('--trust-codex',action='store_true')
     a=sub.add_parser('animate'); a.add_argument('project'); a.add_argument('asset_id'); a.add_argument('columns',type=int); a.add_argument('rows',type=int); a.add_argument('--fps',type=int,default=12); a.add_argument('--count',type=int)
+    a=sub.add_parser('omega-ga',help='Verificación externa Game-Anything'); a.add_argument('ga_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('omega-art',help='Auditoría raster OMEGA'); a.add_argument('art_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('omega-opengame',help='Catálogo y conexión OpenGame'); a.add_argument('og_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('omega-lean',help='Contexto local y evidencias focalizadas'); a.add_argument('lean_args',nargs=argparse.REMAINDER)
     args=parser.parse_args(argv)
     try:
-        if args.action=='doctor': print(json.dumps(doctor(),indent=2))
+        if args.action=='omega-lean':
+            import lean_context
+            return lean_context.main(args.lean_args)
+        elif args.action=='omega-opengame':
+            import opengame_bridge
+            return opengame_bridge.main(args.og_args)
+        elif args.action=='omega-art':
+            import art_director
+            return art_director.main(args.art_args)
+        elif args.action=='omega-ga':
+            import game_anything_bridge
+            return game_anything_bridge.main(args.ga_args)
+        elif args.action=='doctor': print(json.dumps(doctor(),indent=2))
         elif args.action=='list': print(json.dumps(catalog(),indent=2))
         elif args.action=='add':
             c=catalog(); n=valid_name(args.project); u=repo_url(args.url)

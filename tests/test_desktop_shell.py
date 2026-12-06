@@ -20,7 +20,7 @@ class DesktopShellTests(unittest.TestCase):
         studio.write_json(path,{'project':'Alpha','status':'STATIC_PASS','commit':'b'*40,'timestamp':'2026-01-01T00:00:00Z',**data});return path
     def test_module_groups_unique_complete(self):
         members=[m for _,group in shell.GROUPS for m in group]
-        self.assertEqual(len(members),len(set(members)));self.assertEqual(set(members),set(shell.MODULES));self.assertEqual(len(members),17)
+        self.assertEqual(len(members),len(set(members)));self.assertEqual(set(members),set(shell.MODULES));self.assertEqual(len(members),18)
     def test_filter_casefold_whitespace(self):
         self.assertEqual([p['project'] for p in shell.filtered_projects(desktop.dashboard(self.home),' ALPh ')],['Alpha'])
     def test_filter_state(self):

@@ -1,0 +1,102 @@
+name: OMEGA RC1 installer candidate
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: omega-installer-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  installer:
+    runs-on: windows-2022
+    outputs:
+      candidate: ${{ steps.version.outputs.candidate }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - id: version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $candidate = (Select-String -Path studio.py -SimpleMatch "VERSION = '2.0.0-rc.1'") -ne $null
+          "candidate=$($candidate.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+      - uses: actions/setup-python@v5
+        if: steps.version.outputs.candidate == 'true'
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        if: steps.version.outputs.candidate == 'true'
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        if: steps.version.outputs.candidate == 'true'
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Build native OMEGA RC1
+        if: steps.version.outputs.candidate == 'true'
+        run: python installer/build.py "${{ runner.temp }}/GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe"
+      - name: Verify upgrade from published RC29 and uninstall on Windows runner
+        if: steps.version.outputs.candidate == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GAME_STUDIO_HOME = Join-Path $env:RUNNER_TEMP 'gs404-data'
+          New-Item -ItemType Directory -Force $env:GAME_STUDIO_HOME | Out-Null
+          $fixture = Join-Path $env:GAME_STUDIO_HOME 'keep.txt'
+          Set-Content $fixture 'keep'
+          $base = 'https://github.com/ivan7800/Game-studio-404/releases/download/v1.0.0-rc.29'
+          $old = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-RC29-Setup-x64.exe'
+          $sum = Join-Path $env:RUNNER_TEMP 'RC29-SHA256SUMS.txt'
+          Invoke-WebRequest "$base/GAME-STUDIO-404-PRO-RC29-Setup-x64.exe" -OutFile $old
+          Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile $sum
+          $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-RC29-Setup-x64\.exe$' }
+          if (!$line -or (Get-FileHash $old -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw 'RC29 checksum mismatch' }
+          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
+          @('s','n','') | & $old
+          if ($LASTEXITCODE -ne 0) { throw 'RC29 installer failed' }
+          $first = Get-ItemProperty $key
+          if ($first.DisplayVersion -ne '1.0.0-rc.29') { throw 'RC29 version mismatch' }
+          @('s','s','') | & $setup
+          if ($LASTEXITCODE -ne 0) { throw 'OMEGA installer failed' }
+          $app = Get-ItemProperty $key
+          if ($app.DisplayVersion -ne '2.0.0-rc.1' -or $app.InstallLocation -eq $first.InstallLocation) { throw 'OMEGA upgrade mismatch' }
+          $shell = New-Object -ComObject WScript.Shell
+          foreach($kind in @('Desktop','Programs')) {
+            $link = Join-Path $shell.SpecialFolders.Item($kind) 'GAME STUDIO 404 PRO.lnk'
+            if (!(Test-Path $link)) { throw 'Missing shortcut' }
+            $target = $shell.CreateShortcut($link).TargetPath
+            if (!(Test-Path -LiteralPath $target) -or !$target.StartsWith($app.InstallLocation,[StringComparison]::OrdinalIgnoreCase)) { throw 'Broken or outdated shortcut' }
+          }
+          $python = Join-Path $app.InstallLocation '.venv\Scripts\python.exe'
+          & $python -X utf8 (Join-Path $app.InstallLocation 'smart_setup.py') --export
+          if ($LASTEXITCODE -ne 0) { throw 'Smart Setup failed' }
+          Push-Location $app.InstallLocation
+          try {
+            & $python -X utf8 -m unittest discover -s tests -p test_omega_audit.py
+            if ($LASTEXITCODE -ne 0) { throw 'Installed audit tests failed' }
+            & $python -X utf8 -m unittest discover -s tests -p test_omega_release.py
+            if ($LASTEXITCODE -ne 0) { throw 'Installed OMEGA integration tests failed' }
+            & $python -X utf8 -m unittest discover -s tests -p test_omega_console.py
+            if ($LASTEXITCODE -ne 0) { throw 'Installed OMEGA pilot tests failed' }
+            & $python -X utf8 tests/omega_browser.py
+            if ($LASTEXITCODE -ne 0) { throw 'Installed OMEGA browser test failed' }
+            & $python -X utf8 tests/media_browser.py
+            if ($LASTEXITCODE -ne 0) { throw 'Installed multimedia browser test failed' }
+          } finally { Pop-Location }
+          & $python -X utf8 (Join-Path $app.InstallLocation 'final_acceptance.py') --output (Join-Path $env:RUNNER_TEMP 'final-acceptance')
+          $probeExit = $LASTEXITCODE
+          @('s','') | & $setup --uninstall
+          if ($LASTEXITCODE -ne 0 -or (Test-Path $key)) { throw 'Uninstall failed' }
+          if ((Get-Content $fixture) -ne 'keep') { throw 'Data loss' }
+          if ($probeExit -ne 0) { throw 'Acceptance probes failed' }
+      - uses: actions/upload-artifact@v4
+        if: steps.version.outputs.candidate == 'true'
+        with:
+          name: omega-rc1-candidate-installer
+          path: ${{ runner.temp }}/GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe
