@@ -11,10 +11,12 @@ def location(project,home):
     p=home/'agent_tasks'/project
     if any(x.is_symlink() for x in (home/'agent_tasks',p)): raise ValueError('Ruta insegura')
     return p
-def create(project,role,goal,home=studio.HOME):
+def create(project,role,goal,home=studio.HOME,*,expected_commit=None):
     if role not in ROLES or not isinstance(goal,str) or not goal.strip() or len(goal)>12000: raise ValueError('Rol u objetivo inválido')
     p=location(project,home); repo=studio.project_path(project,home)
     sha=studio.git(['rev-parse','HEAD'],repo) if (repo/'.git').exists() else None
+    if expected_commit is not None and (sha!=expected_commit or studio.git(['status','--porcelain'],repo)): raise ValueError('Commit base o estado local cambió: no se creó la tarea')
+    if expected_commit is not None and any(studio.linked(x) for x in (home/'agent_tasks',p)): raise ValueError('Ruta insegura')
     t={'id':uuid.uuid4().hex,'project':project,'role':role,'goal':goal.strip(),'base_commit':sha,'state':'pending','history':[{'state':'pending','at':now(),'note':'Creada'}]}
     studio.write_json(p/(t['id']+'.json'),t); return t
 def load(project,ident,home=studio.HOME):
