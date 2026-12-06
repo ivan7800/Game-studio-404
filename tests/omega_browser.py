@@ -11,6 +11,8 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 class Handler(SimpleHTTPRequestHandler):
+    # Windows registry MIME mappings for .mjs vary; module scripts require JavaScript MIME.
+    extensions_map={**SimpleHTTPRequestHandler.extensions_map,'.mjs':'text/javascript','.js':'text/javascript','.html':'text/html'}
     def log_message(self,*args):pass
 
 def main():
@@ -39,7 +41,10 @@ def main():
                         page=ctx.new_page()
                         page.on('pageerror',lambda e:errors.append(str(e)))
                         page.goto(origin+'/index.html?seed=42',wait_until='load')
-                        page.wait_for_function('window.__GA__?.version === 1')
+                        module_response=ctx.request.get(origin+'/engine.mjs')
+                        assert module_response.ok and module_response.headers.get('content-type','').split(';')[0]=='text/javascript',module_response.headers
+                        try:page.wait_for_function('window.__GA__?.version === 1')
+                        except Exception as exc:raise AssertionError(f'Pilot initialization failed: page errors={errors}; external={external}') from exc
                         assert page.locator('#board .cell').count()==36
                         assert page.evaluate('window.__GA__.state().seed')==42
                         assert page.locator('[data-ga-action="left"]').is_disabled()

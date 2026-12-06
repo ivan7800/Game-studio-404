@@ -24,3 +24,7 @@ Base auditada: 1c960675445c2e50ffe63261a959af5cdafa61dc. Las ocho fases previas 
 - Lean Context no ha demostrado reducción de tokens; ART-DIRECTOR no certifica calidad estética. La interfaz nativa mantiene temas solo en resultados.
 
 No se ejecutan proveedores, publicaciones ni pagos automáticamente con estas pruebas. La nueva prueba Chromium es código incorporado, no un resultado ya obtenido. Esta revisión no autoriza merge ni publicación por sí sola.
+
+## Resultado posterior de CI de la auditoría
+
+Run 47692629764: Linux éxito, Windows fallo en la inicialización de Chromium del piloto (timeout en `window.__GA__`). Las pruebas unitarias no registraron fallos ni errores en el log Windows. Se ha fijado MIME explícito para `.mjs`/`.js` en el servidor de pruebas, comprobando la respuesta HTTP y ampliando diagnóstico. Hipótesis causal: mapa MIME dependiente de Windows; la confirmación requiere repetir CI. No se omite la prueba ni se modifica la condición de aprobación.
