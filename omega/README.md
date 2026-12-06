@@ -25,3 +25,12 @@ python -m unittest discover -s tests -p test_omega_bug_hunter.py -v
 ```
 
 Exploración acotada de estados alcanzables para ocho semillas: un modelo independiente comprueba acciones legales, límites, colisiones, turnos, resultados, restauración, copias de estado y repetición desde reset. La búsqueda comprueba que existe una victoria desde el inicio; perder por agotar turnos es válido. Un fallo conserva la semilla, fase y secuencia de acciones. El replay muestra estados o el rechazo de una acción; los fallos de snapshot requieren repetir además la fase indicada. Las pruebas adversariales insertan cuatro mutaciones deliberadas. `PASS_BOUNDED` significa solo que la exploración elegida terminó sin hallazgos; `INCONCLUSIVE` no es aprobado. No se exploran todas las historias equivalentes ni se certifican juegos externos. El CLI solo ejecuta el piloto incluido, no código de repositorios arbitrarios.
+
+## Fase 4 / BALANCE-404
+
+```bash
+node omega/balance.mjs > omega-balance.json
+python -m unittest discover -s tests -p test_omega_balance.py -v
+```
+
+Compara las mismas 192 partidas de la Arena (64 semillas, tres políticas) bajo cuatro presupuestos analíticos de movimientos: 8, 10, 14 y 20. No cambia el motor ni crea dificultades jugables. Una victoria posterior al límite analítico cuenta como no ganada dentro del presupuesto. Se registran victorias, percentiles de pasos entre victorias, margen disponible y ventaja emparejada de la estrategia informada sobre la aleatoria. Las alertas señalan referencia sin victorias, margen nulo, éxito aleatorio alto, victorias pasivas y muestras pequeñas. Los umbrales son heurísticos; no implican dificultad humana ni dominancia global. Se rechazan episodios incompletos, truncados, desordenados o sin repetición determinista. El analizador no autentica datos externos; el CLI genera su propia Arena. Solo cubre el piloto y exige revisión humana.
