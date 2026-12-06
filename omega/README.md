@@ -52,3 +52,16 @@ Perfil opcional JSON (rutas exactas relativas al proyecto):
 ```
 
 Las reglas son decisiones explícitas del director artístico, no límites universales. Se inspeccionan PNG/JPEG/WebP/GIF versionados y no ignorados: dimensiones, formato real, decodificación, transparencia, colores RGBA visibles, cuadrículas declaradas, duplicados por bytes y por píxeles estáticos, fotogramas y duraciones. No se modifican recursos ni se siguen enlaces. Los límites de lectura y decodificación pueden dejar cobertura parcial; el JSON distingue los casos. Salida 1 si hay bloqueo/error, 2 si requiere revisión. Ejecuta sobre copias locales de confianza; Pillow es un decodificador, no un sandbox. No se inspeccionan SVG, modelos 3D ni composición en pantalla. El análisis técnico no otorga nota estética ni aprueba publicación; la revisión visual humana y el harness externo Game-Anything siguen siendo independientes. No se ha ejecutado todavía ga art-check sobre un juego propio.
+
+## Fase 6 / OPENGAME-404
+
+Proveedor externo [OpenGame](https://github.com/nexu-io/opengame), Apache-2.0 para el repositorio; no implica licencia comercial de cada plantilla o recurso. Revisión fijada `cf3a6ae1fc18a98c5fb8b9c5a4249e321d156c14`. No se copia ni instala automáticamente. Consulta su guía de instalación en esa revisión, revisa dependencias, licencias y código y utiliza un entorno desechable sin credenciales. Necesita Git, Git LFS, npm y Node 22.18+ (upstream CI: 26.11.1). Checkout detached, sin cambios. Mantén un workspace absoluto independiente de Git y de los datos 404. La configuración de MCP no modifica tus clientes ni instala skills.
+
+```bash
+python studio.py omega-opengame catalogue /ruta/opengame --query horror
+python studio.py omega-opengame config /ruta/opengame /ruta/workspace
+python studio.py omega-opengame discover /ruta/opengame /ruta/workspace --trust-execution
+python -m unittest discover -s tests -p test_opengame_bridge.py -v
+```
+
+El catálogo consulta el manifiesto local de bundles bajo demanda (ID, tamaño y SHA256 declarado); filtra por ID, no por género. No descarga archivos ni verifica sus bytes/licencias. Config genera JSON estilo mcpServers; incorpora rutas absolutas y deshabilita actualización automática y telemetría mediante variables. Adaptar al formato de Codex si se usa. Discovery requiere autorización, ejecuta el MCP local y solo llama opendesign_discover con target workspace. Revisa identidad y contenido devuelto; una respuesta no prueba que exista un juego completo. El kernel v2 es el predeterminado upstream. La creación, remix, generación multimedia, simulación y publicación se dejan al flujo oficial del proveedor y no se ejecutan desde el puente. No se ha validado aún el proveedor real en ejecución ni sus plantillas con Chromium. No se otorga acceso a credenciales ni se instala en el EXE RC29.
