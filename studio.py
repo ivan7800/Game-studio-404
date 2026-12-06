@@ -208,9 +208,13 @@ def main(argv=None):
     a=sub.add_parser('publish-main'); a.add_argument('project'); a.add_argument('plan_id'); a.add_argument('--confirm-sha',required=True)
     a=sub.add_parser('agent-run'); a.add_argument('project'); a.add_argument('task_id'); a.add_argument('--trust-codex',action='store_true')
     a=sub.add_parser('animate'); a.add_argument('project'); a.add_argument('asset_id'); a.add_argument('columns',type=int); a.add_argument('rows',type=int); a.add_argument('--fps',type=int,default=12); a.add_argument('--count',type=int)
+    a=sub.add_parser('omega-ga',help='Verificación externa Game-Anything'); a.add_argument('ga_args',nargs=argparse.REMAINDER)
     args=parser.parse_args(argv)
     try:
-        if args.action=='doctor': print(json.dumps(doctor(),indent=2))
+        if args.action=='omega-ga':
+            import game_anything_bridge
+            return game_anything_bridge.main(args.ga_args)
+        elif args.action=='doctor': print(json.dumps(doctor(),indent=2))
         elif args.action=='list': print(json.dumps(catalog(),indent=2))
         elif args.action=='add':
             c=catalog(); n=valid_name(args.project); u=repo_url(args.url)
