@@ -22,6 +22,7 @@ MODULES = {
     'Audio & Atmosphere': ('Audio y atmósfera', 'Perfiles sonoros y ambientación de la experiencia.'),
     'Agent Engine': ('Centro de agentes', 'Tareas Codex, planes de especialistas y revisión de evidencias.'),
     'Playtest': ('Pruebas de juego', 'Playtest Chromium y escenarios interactivos GAME USE.'),
+    'OMEGA Lab': ('OMEGA Lab', 'Laboratorio de pruebas, auditoría gráfica, proveedores y contexto. Arena, Bug Hunter y Balance ejecutan el piloto, no el juego seleccionado.'),
     'Quality Gate': ('Control de calidad', 'Auditorías y evidencias locales. No certifica publicación.'),
     'GitHub Publisher': ('Versiones y GitHub', 'Inspección de cambios, planes y publicación autorizada.'),
     'Configuración': ('Configuración', 'Smart Setup 404, diagnóstico de herramientas, launcher MCP y copia de configuración.'),
@@ -30,7 +31,7 @@ GROUPS = (
     ('ESPACIO DE TRABAJO', ('Inicio', 'Proyectos')),
     ('DISEÑO Y PRODUCCIÓN', ('Game Director','Game Factory','Game Designer','World Builder','Combat Intelligence','Game Runtime')),
     ('ARTE Y SONIDO', ('Creative Engine','Creative Canvas','Asset Studio','Audio & Atmosphere')),
-    ('INTELIGENCIA Y CALIDAD', ('Agent Engine','Playtest','Quality Gate','GitHub Publisher')),
+    ('INTELIGENCIA Y CALIDAD', ('Agent Engine','Playtest','OMEGA Lab','Quality Gate','GitHub Publisher')),
     ('SISTEMA', ('Configuración',)),
 )
 STATUS_LABELS = {'LOCAL':'Copia local','DIRECTORIO EXISTENTE':'Carpeta sin Git','SIN CLONAR':'Sin clonar','RUTA INSEGURA':'Ruta insegura'}

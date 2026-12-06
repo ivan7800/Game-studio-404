@@ -25,7 +25,7 @@ def run(smoke=False):
     style.map('TCombobox',fieldbackground=[('readonly',palette['surface'])],foreground=[('readonly',palette['text'])],selectbackground=[('readonly',palette['surface'])],selectforeground=[('readonly',palette['text'])]); style.configure('TEntry',insertcolor=palette['text'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('TCombobox',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['text']);style.configure('Vertical.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TProgressbar',background=palette['accent'],troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('Metric.TFrame',background=palette['surface']);style.configure('MetricCaption.TLabel',background=palette['surface'],foreground=palette['muted']);style.configure('Metric.TLabel',background=palette['surface'])
     shell=ttk.Frame(root,padding=14); shell.pack(fill='both',expand=True)
     header=ttk.Frame(shell,padding=(12,8),style='Header.TFrame');header.pack(fill='x',pady=(0,10));brand=ttk.Frame(header,style='Header.TFrame');brand.pack(side='left')
-    ttk.Label(brand,text='UNIVERSO 404  /  ESTUDIO DE DESARROLLO',style='HeaderBrand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404 PRO',style='Header.TLabel').pack(anchor='w')
+    ttk.Label(brand,text='UNIVERSO 404  /  ESTUDIO DE DESARROLLO',style='HeaderBrand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404 | OMEGA LAB',style='Header.TLabel').pack(anchor='w')
     ttk.Label(header,text=studio.VERSION+'  |  Local',style='HeaderMuted.TLabel').pack(side='right',anchor='n',pady=8)
     body=ttk.Panedwindow(shell,orient='horizontal'); body.pack(fill='both',expand=True)
     left=ttk.Frame(body,padding=(4,4,12,4)); right=ttk.Frame(body,padding=(12,4,4,4)); body.add(left,weight=0); body.add(right,weight=1)
@@ -218,6 +218,7 @@ def run(smoke=False):
         if messagebox.askyesno('Ejecutar código externo', 'Se ejecutará código del motor OhMyGame en tu equipo. Solo continúa si confías en el código y sus dependencias. ¿Continuar?'):task(label,fn)
     def button(parent,label,fn):
         groups={
+            'OMEGA Lab':('Arena · piloto','Bug Hunter · piloto','Balance · piloto','Auditar arte del proyecto','Inspeccionar JSON Game-Anything','Ejecutar Game-Anything (Linux/WSL)','Catálogo OpenGame','Configurar OpenGame MCP','Descubrir OpenGame MCP','Lean · plan de contexto','Lean · fragmento de código','Tema de resultados'),
             'Proyectos':('Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
@@ -234,6 +235,92 @@ def run(smoke=False):
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(action_index[group]);b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//layout_cols,column=index%layout_cols,sticky='ew',padx=3,pady=3);buttons.append(b);action_index[group].append(b)
+    # OMEGA: fixed pilot commands and opt-in integrations; reuse the existing worker queue.
+    def omega_pilot(action):
+        import omega_console
+        task('OMEGA · '+action+' (piloto)',lambda:omega_console.summarize(omega_console.pilot(action)))
+    def omega_art():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('OMEGA',str(e),parent=root);return
+        from art_director import run as audit_art
+        from omega_console import render
+        profile=filedialog.askopenfilename(parent=root,title='Perfil artístico opcional (Cancelar = sin perfil)',filetypes=[('JSON','*.json')])
+        task('OMEGA · Auditoría raster',lambda:render(audit_art(n,profile or None)))
+    def omega_ga_inspect():
+        from game_anything_bridge import inspect
+        from omega_console import render
+        p=filedialog.askopenfilename(parent=root,title='Informe Game-Anything completo',filetypes=[('JSON','*.json')])
+        if p:task('OMEGA · Informe externo no autenticado',lambda:render(inspect(p)))
+    def omega_ga_run():
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('OMEGA',str(e),parent=root);return
+        if not __import__('sys').platform.startswith('linux'):
+            messagebox.showinfo('OMEGA','Ejecuta Game-Anything en Linux/WSL. Aquí puedes inspeccionar su JSON.',parent=root);return
+        harness=filedialog.askdirectory(parent=root,title='Checkout Game-Anything fijado')
+        if not harness:return
+        dest=filedialog.askdirectory(parent=root,title='Carpeta PADRE de las nuevas evidencias')
+        if not dest:return
+        if not messagebox.askyesno('Ejecución externa','¿Confías en el juego, harness y dependencias? Se ejecutan con permisos locales; no es un sandbox.',parent=root):return
+        from pathlib import Path
+        import uuid
+        from game_anything_bridge import run
+        from omega_console import render
+        output=Path(dest)/('omega-ga-'+uuid.uuid4().hex)
+        task('OMEGA · Game-Anything',lambda:str(output)+'\n'+render(run(n,harness,output,trusted=True)))
+    def omega_opengame(action):
+        from opengame_bridge import catalogue,connection,discover
+        from omega_console import render
+        engine=filedialog.askdirectory(parent=root,title='Checkout OpenGame fijado')
+        if not engine:return
+        if action=='catalogue':
+            term=simpledialog.askstring('OpenGame','Filtrar ID (vacío = todos):',parent=root)
+            if term is None:return
+            task('OMEGA · Catálogo OpenGame',lambda:render(catalogue(engine,term)));return
+        workspace=filedialog.askdirectory(parent=root,title='Workspace independiente OpenGame')
+        if not workspace:return
+        if action=='config':
+            task('OMEGA · Configuración MCP (no instalada)',lambda:render({'mcpServers':{'opengame':connection(engine,workspace)}}));return
+        if messagebox.askyesno('Proveedor externo','¿Autorizas iniciar el MCP local de OpenGame para descubrir su workspace? No se solicita generación ni publicación.',parent=root):
+            task('OMEGA · Descubrimiento OpenGame',lambda:render(discover(engine,workspace,trust=True)))
+    def omega_lean(action):
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('OMEGA',str(e),parent=root);return
+        from lean_context import plan,excerpt
+        from omega_console import render
+        if action=='plan':
+            ident=simpledialog.askstring('Lean Context','ID de tarea aprobada:',parent=root)
+            if not ident:return
+            terms=simpledialog.askstring('Lean Context','Términos de rutas separados por espacios (opcional):',parent=root)
+            if terms is None:return
+            task('OMEGA · Contexto focalizado',lambda:render(plan(n,ident.strip(),terms.split())));return
+        path=simpledialog.askstring('Lean Context','Ruta Git relativa exacta:',parent=root)
+        if not path:return
+        start=simpledialog.askinteger('Lean Context','Primera línea:',minvalue=1,maxvalue=1000000,parent=root)
+        if start is None:return
+        end=simpledialog.askinteger('Lean Context','Última línea (hasta 100 líneas):',minvalue=start,maxvalue=min(start+99,1000000),parent=root)
+        if end is None:return
+        task('OMEGA · Fragmento local no revisado',lambda:render(excerpt(n,path,start,end)))
+    def omega_theme():
+        name=simpledialog.askstring('Tema de resultados OMEGA','Escribe Océano, Amatista o Grafito:',initialvalue='Océano',parent=root)
+        if name is None:return
+        colors={'océano':('#101b28','#d9f5ff','#317b99'),'amatista':('#21192c','#f0e2ff','#9368c0'),'grafito':('#191b1d','#eeeeee','#696f78')}
+        chosen=colors.get(name.strip().casefold())
+        if not chosen:messagebox.showinfo('OMEGA','Tema no reconocido.',parent=root);return
+        bg,fg,border=chosen;output.configure(bg=bg,fg=fg,insertbackground=fg,highlightbackground=border,highlightcolor=border)
+    for label,fn in (
+        ('Arena · piloto',lambda:omega_pilot('arena')),
+        ('Bug Hunter · piloto',lambda:omega_pilot('bugs')),
+        ('Balance · piloto',lambda:omega_pilot('balance')),
+        ('Auditar arte del proyecto',omega_art),
+        ('Inspeccionar JSON Game-Anything',omega_ga_inspect),
+        ('Ejecutar Game-Anything (Linux/WSL)',omega_ga_run),
+        ('Catálogo OpenGame',lambda:omega_opengame('catalogue')),
+        ('Configurar OpenGame MCP',lambda:omega_opengame('config')),
+        ('Descubrir OpenGame MCP',lambda:omega_opengame('discover')),
+        ('Lean · plan de contexto',lambda:omega_lean('plan')),
+        ('Lean · fragmento de código',lambda:omega_lean('slice')),
+        ('Tema de resultados',omega_theme)):
+        button(tool_panel,label,fn)
     def import_repos():
         raw=simpledialog.askstring('Importar repositorios','Pega URL HTTPS de GitHub separadas por espacios o punto y coma:',parent=root)
         if not raw:return
@@ -894,6 +981,14 @@ def run(smoke=False):
         while busy and time.monotonic()<deadline:
             root.update();time.sleep(.02)
         assert not busy and '"branch": "main"' in output.get('1.0','end-1c')
+        open_module('OMEGA Lab');root.update_idletasks()
+        arena_button=next(b for b in panels['OMEGA Lab'].winfo_children() if b.cget('text')=='Arena · piloto')
+        arena_button.invoke()
+        deadline=time.monotonic()+30
+        while busy and time.monotonic()<deadline:
+            root.update();time.sleep(.02)
+        assert not busy and 'OMEGA 404  /  LABORATORIO LOCAL' in output.get('1.0','end-1c'),output.get('1.0','end-1c')
+        assert 'INFORME JSON COMPLETO' in output.get('1.0','end-1c')
         open_module('Game Factory');root.update_idletasks()
         create_button=next(b for b in panels['Game Factory'].winfo_children() if b.cget('text')=='AI Game Creator 404')
         with patch.object(simpledialog,'askstring',side_effect=['El umbral','Terror cósmico en ruinas']),patch.object(messagebox,'askyesno',return_value=True):create_button.invoke()
