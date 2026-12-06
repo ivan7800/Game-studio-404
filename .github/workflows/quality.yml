@@ -33,6 +33,8 @@ jobs:
       - name: Final acceptance probes
         if: always()
         run: python final_acceptance.py --output acceptance-results/probes
+      - name: OMEGA pilot in real Chromium
+        run: python tests/omega_browser.py --output acceptance-results/omega-browser
       - uses: actions/upload-artifact@v4
         if: always()
         with:

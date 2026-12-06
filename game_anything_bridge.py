@@ -100,20 +100,25 @@ def run(project, harness, output, *, trusted=False, home=studio.HOME):
         raise ValueError('Guarda evidencias fuera de ambos checkouts.')
     dest.mkdir(mode=0o700, parents=False, exist_ok=False)
     # No shell, no auto-install, no policy auto-approval. Trusted local execution is not a sandbox.
-    with (dest / 'report.json').open('xb') as stdout, (dest / 'stderr.log').open('xb') as stderr:
-        result = subprocess.run([node, str(entry), 'verify', str(game), '--json',
-                                 '--evidence-dir', str(dest / 'evidence')],
-                                cwd=root, stdin=subprocess.DEVNULL, stdout=stdout,
-                                stderr=stderr, timeout=900, check=False)
-    summary = inspect(dest / 'report.json')
+    result = None
+    try:
+        with (dest / 'report.json').open('xb') as stdout, (dest / 'stderr.log').open('xb') as stderr:
+            result = subprocess.run([node, str(entry), 'verify', str(game), '--json',
+                                     '--evidence-dir', str(dest / 'evidence')],
+                                    cwd=root, stdin=subprocess.DEVNULL, stdout=stdout,
+                                    stderr=stderr, timeout=900, check=False)
+        summary = inspect(dest / 'report.json')
+    except (ValueError, OSError, subprocess.TimeoutExpired, RecursionError) as exc:
+        # Keep incomplete execution evidence and never reinterpret it as a pass.
+        summary = {'status': 'EXECUTION_REVIEW_REQUIRED', 'reason': type(exc).__name__}
     summary.update(repository=repo, commit=commit, harness_commit=PIN,
-                   exit_code=result.returncode, execution='LOCAL_TRUSTED')
+                   exit_code=None if result is None else result.returncode, execution='LOCAL_TRUSTED')
     try:
         unchanged = swarm_bridge.context(project, home) == (repo, commit)
     except (ValueError, RuntimeError, OSError):
         unchanged = False
     summary['checkout_unchanged'] = unchanged
-    if not unchanged or result.returncode not in (0, 1):
+    if not unchanged or result is None or result.returncode not in (0, 1):
         summary['status'] = 'EXECUTION_REVIEW_REQUIRED'
     with (dest / 'summary.json').open('x', encoding='utf-8') as f:
         json.dump(summary, f, ensure_ascii=False, indent=2)
@@ -130,7 +135,7 @@ def main(argv=None):
         info = inspect(args.report) if args.action == 'inspect' else run(
             args.project, args.harness, args.output, trusted=args.trust_execution)
         print(json.dumps(info, ensure_ascii=False, indent=2))
-        return 1 if info['status'] == 'FAIL_REPORTED' else 2
+        return 1 if info['status'] in {'FAIL_REPORTED','EXECUTION_REVIEW_REQUIRED'} else 2
     except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
         print('ERROR: ' + str(exc), file=sys.stderr)
         return 1

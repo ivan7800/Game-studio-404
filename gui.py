@@ -139,10 +139,10 @@ def run(smoke=False):
     def selected():
         if active is None or active not in box.get(0,'end'):raise ValueError('Selecciona un proyecto visible en el panel lateral.')
         return active
-    def task(label,fn):
+    def task(label,fn,*,scope=None):
         nonlocal busy
         if busy:return
-        busy=True;status.set(label);result_title.set(label+' · '+(active or 'Sin proyecto activo'));show('Operación en curso…');progress.pack(side='right');progress.start(12)
+        busy=True;status.set(label);result_title.set(label+' · '+(scope or active or 'Sin proyecto activo'));show('Operación en curso…');progress.pack(side='right');progress.start(12)
         for b in buttons:b.state(['disabled'])
         search.state(['disabled']);filters.state(['disabled']);box.configure(state='disabled');home_tree.state(['disabled'])
         def worker():
@@ -238,7 +238,7 @@ def run(smoke=False):
     # OMEGA: fixed pilot commands and opt-in integrations; reuse the existing worker queue.
     def omega_pilot(action):
         import omega_console
-        task('OMEGA · '+action+' (piloto)',lambda:omega_console.summarize(omega_console.pilot(action)))
+        task('OMEGA · '+action+' (piloto)',lambda:omega_console.summarize(omega_console.pilot(action)),scope='Grid Pilot')
     def omega_art():
         try:n=selected()
         except ValueError as e:messagebox.showerror('OMEGA',str(e),parent=root);return

@@ -17,7 +17,8 @@ import playtest
 ROOT = Path(__file__).resolve().parent
 MANUAL = ('windows_11_install_upgrade_uninstall', 'physical_gui_gamepad_audio_art_performance',
           'codex_real_task', 'rea_optional_contract', 'ohmygame_real_playtest_and_paid_generation',
-          'github_test_repo_actions_pages', 'dependency_vulnerability_and_license_review', 'authenticode')
+          'github_test_repo_actions_pages', 'dependency_vulnerability_and_license_review', 'authenticode', 'omega_game_anything_live_harness', 'omega_opengame_live_mcp',
+          'omega_real_game_adapters_and_human_balance', 'omega_token_savings_benchmark')
 
 
 def result(status, **details):
