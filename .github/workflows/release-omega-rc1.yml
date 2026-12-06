@@ -56,14 +56,14 @@ jobs:
           $sum = Join-Path $env:RUNNER_TEMP 'RC29-SHA256SUMS.txt'
           Invoke-WebRequest "$base/GAME-STUDIO-404-PRO-RC29-Setup-x64.exe" -OutFile $old
           Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile $sum
-          $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-RC28-Setup-x64\.exe$' }
+          $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-RC29-Setup-x64\.exe$' }
           if (!$line -or (Get-FileHash $old -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw 'RC29 checksum mismatch' }
           $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe'
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
           @('s','n','') | & $old
           if ($LASTEXITCODE -ne 0) { throw 'RC29 installer failed' }
           $first = Get-ItemProperty $key
-          if ($first.DisplayVersion -ne '1.0.0-rc.28') { throw 'RC29 version mismatch' }
+          if ($first.DisplayVersion -ne '1.0.0-rc.29') { throw 'RC29 version mismatch' }
           @('s','s','') | & $setup
           if ($LASTEXITCODE -ne 0) { throw 'OMEGA installer failed' }
           $app = Get-ItemProperty $key
