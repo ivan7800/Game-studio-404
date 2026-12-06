@@ -1,6 +1,10 @@
-# GAME-STUDIO-404 PRO · 1.0.0-rc.29
+# GAME-STUDIO-404 · OMEGA EDITION 2.0 RC1 (candidata)
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
+
+## OMEGA Lab
+
+Nueva área de escritorio con Arena, Bug Hunter y Balance sobre un juego piloto; auditoría raster de proyectos reales; puentes opcionales Game-Anything y OpenGame; Lean Context para evidencia Git. Consulta [manual OMEGA](omega/README.md) y [auditoría](AUDITORIA-OMEGA-2.md). Node.js 22 recomendado para el piloto. La publicación 2.0 RC1 requiere CI e instalador verificados; consulta [Releases](https://github.com/ivan7800/Game-studio-404/releases). No es GOLD ni una certificación artística o de proveedores.
 
 ## Intercambio SWARM-404 (código fuente posterior a RC29)
 

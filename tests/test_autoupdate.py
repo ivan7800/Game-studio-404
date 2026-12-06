@@ -9,7 +9,8 @@ import autoupdate as au
 
 
 def fixture(tag=None, digest=None):
-    tag=tag or 'v1.0.0-rc.'+str(au.version(au.studio.VERSION)[4]+1)
+    v=au.version(au.studio.VERSION)
+    tag=tag or ('v%d.%d.%d-rc.%d' % (v[0],v[1],v[2],v[4]+1))
     def asset(name,size):return {'name':name,'state':'uploaded','size':size,'browser_download_url':au.asset_url(tag,name)}
     exe=asset(au.installer_name(tag),128);exe['digest']=digest
     return {'tag_name':tag,'draft':False,'prerelease':'-rc.' in tag,'assets':[exe,asset('SHA256SUMS.txt',120)],'body':'release notes'}
@@ -20,9 +21,12 @@ def pe():
 
 
 class UpdateTests(unittest.TestCase):
+    def test_omega_upgrade_from_rc29(self):
+        c=au.select([fixture('v2.0.0-rc.1')],'1.0.0-rc.29')
+        self.assertEqual(c.filename,'GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe')
     def test_numeric(self):
         self.assertEqual(au.select([fixture('v1.0.0-rc.9'),fixture('v1.0.0-rc.100'),fixture('v1.0.0-rc.99')], '1.0.0-rc.8').tag,'v1.0.0-rc.100')
-    def test_stable_priority(self):self.assertEqual(au.select([fixture(),fixture('v1.0.0')]).tag,'v1.0.0')
+    def test_stable_priority(self):self.assertEqual(au.select([fixture(),fixture('v2.0.0')]).tag,'v2.0.0')
     def test_stable_channel(self):self.assertIsNone(au.select([fixture('v1.1.0-rc.1')],'1.0.0'))
     def test_no_downgrade(self):self.assertIsNone(au.select([fixture('v1.0.0-rc.26'),fixture('v1.0.0-rc.27')]))
     def test_draft(self):self.assertIsNone(au.select([{**fixture(),'draft':True}]))

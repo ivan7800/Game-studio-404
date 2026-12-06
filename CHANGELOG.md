@@ -1,3 +1,10 @@
+## 2.0.0-rc.1 — OMEGA EDITION (candidata)
+
+- OMEGA Lab con doce acciones conectadas y tres paletas de resultados.
+- Piloto determinista, arena, detector de errores y análisis de dificultad.
+- Auditoría raster, Game-Anything opcional, catálogo y descubrimiento OpenGame, Lean Context.
+- Inventario de instalador ampliado y flujos CI para prueba de actualización desde RC29 y publicación condicionada. Sin certificación GOLD, sin firma ni proveedores reales validados.
+
 ## Integración SWARM-404 — posterior a RC29 (fuente)
 
 - Solicitud JSON con objetivo, repositorio y commit; importación validada como tarea QA pendiente con vista previa y confirmación.

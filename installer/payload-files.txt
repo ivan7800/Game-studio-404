@@ -188,3 +188,4 @@ tests/test_omega_console.py
 tests/test_omega_release.py
 tests/omega_browser.py
 AUDITORIA-OMEGA-2.md
+MANUAL-OMEGA-RELEASE.md
