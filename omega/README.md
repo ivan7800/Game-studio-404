@@ -15,3 +15,13 @@ python -m http.server 8765 --bind 127.0.0.1 --directory omega/pilot
 Abre http://127.0.0.1:8765/game/ en tu navegador. Usa las flechas o botones; la URL acepta `?seed=123`. Detén el servidor con Ctrl+C. El informe local compara 64 semillas iguales para tres políticas (aleatoria, informada por BFS y espera). Registra acciones, victorias, derrotas, truncamientos, pasos y comprobación de repetición. No mide calidad artística, dificultad humana ni rendimiento gráfico; no aprueba publicar. La estrategia informada conoce los muros visibles, no usa la semilla. No es un modelo entrenado.
 
 Siguiente aceptación: ejecutar Chromium sobre el piloto, contrastar resultados con el CLI real del proveedor y adaptar un juego 404 existente sin duplicar sus reglas. Los resultados del informe no se deben generalizar al resto del catálogo.
+
+## Fase 3 / BUG-HUNTER
+
+```bash
+node omega/bug-hunter.mjs > omega-bugs.json
+node omega/bug-hunter.mjs --replay 42 right right wait
+python -m unittest discover -s tests -p test_omega_bug_hunter.py -v
+```
+
+Exploración acotada de estados alcanzables para ocho semillas: un modelo independiente comprueba acciones legales, límites, colisiones, turnos, resultados, restauración, copias de estado y repetición desde reset. La búsqueda comprueba que existe una victoria desde el inicio; perder por agotar turnos es válido. Un fallo conserva la semilla, fase y secuencia de acciones. El replay muestra estados o el rechazo de una acción; los fallos de snapshot requieren repetir además la fase indicada. Las pruebas adversariales insertan cuatro mutaciones deliberadas. `PASS_BOUNDED` significa solo que la exploración elegida terminó sin hallazgos; `INCONCLUSIVE` no es aprobado. No se exploran todas las historias equivalentes ni se certifican juegos externos. El CLI solo ejecuta el piloto incluido, no código de repositorios arbitrarios.
