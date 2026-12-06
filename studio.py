@@ -211,9 +211,13 @@ def main(argv=None):
     a=sub.add_parser('omega-ga',help='Verificación externa Game-Anything'); a.add_argument('ga_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-art',help='Auditoría raster OMEGA'); a.add_argument('art_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-opengame',help='Catálogo y conexión OpenGame'); a.add_argument('og_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('omega-lean',help='Contexto local y evidencias focalizadas'); a.add_argument('lean_args',nargs=argparse.REMAINDER)
     args=parser.parse_args(argv)
     try:
-        if args.action=='omega-opengame':
+        if args.action=='omega-lean':
+            import lean_context
+            return lean_context.main(args.lean_args)
+        elif args.action=='omega-opengame':
             import opengame_bridge
             return opengame_bridge.main(args.og_args)
         elif args.action=='omega-art':

@@ -65,3 +65,15 @@ python -m unittest discover -s tests -p test_opengame_bridge.py -v
 ```
 
 El catálogo consulta el manifiesto local de bundles bajo demanda (ID, tamaño y SHA256 declarado); filtra por ID, no por género. No descarga archivos ni verifica sus bytes/licencias. Config genera JSON estilo mcpServers; incorpora rutas absolutas y deshabilita actualización automática y telemetría mediante variables. Adaptar al formato de Codex si se usa. Discovery requiere autorización, ejecuta el MCP local y solo llama opendesign_discover con target workspace. Revisa identidad y contenido devuelto; una respuesta no prueba que exista un juego completo. El kernel v2 es el predeterminado upstream. La creación, remix, generación multimedia, simulación y publicación se dejan al flujo oficial del proveedor y no se ejecutan desde el puente. No se ha validado aún el proveedor real en ejecución ni sus plantillas con Chromium. No se otorga acceso a credenciales ni se instala en el EXE RC29.
+
+## Fase 7 / LEANREA-404
+
+Inspirado en [LeanREA](https://github.com/aicodeking/leanrea), revisión `09ba4aa0217f82cd880f855a60b877f59f39b22b`, MIT. El upstream es un skill de ingeniería inversa, no un compresor universal de tokens. Adaptamos sus principios de inventario barato y lectura focalizada a repositorios 404, sin copiar el skill, instalar MCP ni cambiar Codex global.
+
+```bash
+python studio.py omega-lean plan INNSMOUTH-404 ID_TAREA --term combat --term save --limit 30
+python studio.py omega-lean slice INNSMOUTH-404 src/combat.js 20 60
+python -m unittest discover -s tests -p test_lean_context.py -v
+```
+
+Plan requiere una tarea previamente aprobada (o en progreso/revisión) y checkout limpio, con mismo commit. Devuelve rutas candidatas, tamaños, coincidencias y huella del prompt aprobado; no su contenido. Ranking por nombre, no análisis semántico ni búsqueda de código. Slice es explícito, lee un blob Git del commit, hasta 100 líneas y 12 KB de texto, rechaza binarios, rutas sensibles, enlaces Git, archivos grandes y coincidencias con los patrones de secretos existentes. El escaneo no garantiza ausencia de secretos; revisa localmente antes de compartir. Ambos comandos son locales y no ejecutan el juego, no modifican tareas, no llaman a Codex ni envían código a terceros. No se ha medido ahorro de tokens, coste o tiempo; el benchmark del upstream no es transferible directamente a nuestro flujo. La integración con el runner automático y la interfaz es posterior.
