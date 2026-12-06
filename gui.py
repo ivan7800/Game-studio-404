@@ -221,7 +221,7 @@ def run(smoke=False):
             'Proyectos':('Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
-            'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404'),
+            'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
             'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet','Multimedia Engine 404'),
             'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
             'Game Factory':('Abrir Game Factory','AI Game Creator 404','Abrir prototipo creado','Plan IA del prototipo'),
@@ -405,6 +405,35 @@ def run(smoke=False):
     bar=tool_panel
     button(bar,'Comprobar requisitos',lambda:task('Diagnóstico…',lambda:json.dumps(studio.doctor(),indent=2))); button(bar,'Instalar motor OhMyGame',lambda:confirmed('Instalando motor…',studio.setup_engine)); button(bar,'Abrir motor OhMyGame',lambda:confirmed('Iniciando motor…',studio.start_engine))
     button(bar,'Comprobar MCP OhMyGame',discover_mcp)
+    def swarm_exchange():
+        import swarm_bridge as bridge
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Proyecto',str(e),parent=root);return
+        action=views.choose(root,'Intercambio SWARM-404','Operación:',('Exportar solicitud de revisión','Importar auditoría como tarea pendiente'))
+        if action=='Exportar solicitud de revisión':
+            goal=simpledialog.askstring('Revisión SWARM','Objetivo de la revisión (máximo 3500 caracteres):',parent=root)
+            if not goal:return
+            path=filedialog.asksaveasfilename(parent=root,title='Exportar solicitud JSON (archivo nuevo)',defaultextension='.json',filetypes=[('JSON','*.json')],initialfile='game-studio-review-request.json')
+            if path:
+                def export_request():
+                    packet=bridge.make_request(n,goal);bridge.save_request(path,packet)
+                    return 'Solicitud exportada a '+path+'\\nImporta el JSON en SWARM Intelligence Studio. No se ha ejecutado ningún agente.'
+                task('Exportando solicitud…',export_request)
+        elif action=='Importar auditoría como tarea pendiente':
+            path=filedialog.askopenfilename(parent=root,title='Selecciona intercambio JSON de SWARM',filetypes=[('JSON','*.json')])
+            if not path:return
+            try:
+                packet=bridge.load_handoff(path);info=bridge.preview(n,packet)
+            except Exception as e:messagebox.showerror('Importación rechazada',str(e),parent=root);return
+            # Full goal is visible before a separate confirmation; no approval or execution.
+            win=tk.Toplevel(root);win.title('Revisar intercambio SWARM-404');win.geometry('760x580');win.transient(root)
+            ttk.Label(win,text='Proyecto: '+n+' · Commit: '+info['commit'],wraplength=700).pack(padx=12,pady=8,anchor='w')
+            frame=ttk.Frame(win);frame.pack(fill='both',expand=True,padx=12,pady=8)
+            box=tk.Text(frame,wrap='word',height=20);scroll=ttk.Scrollbar(frame,command=box.yview);box.configure(yscrollcommand=scroll.set);scroll.pack(side='right',fill='y');box.pack(side='left',fill='both',expand=True);box.insert('1.0',info['goal']);box.configure(state='disabled')
+            def pending():
+                if not messagebox.askyesno('Crear tarea pendiente','¿Crear una tarea QA pendiente, sin aprobar ni ejecutar?',parent=win):return
+                win.destroy();task('Importando tarea SWARM…',lambda:json.dumps(bridge.import_task(n,packet),ensure_ascii=False,indent=2))
+            ttk.Button(win,text='Crear tarea pendiente',command=pending).pack(side='left',padx=12,pady=12);ttk.Button(win,text='Cancelar',command=win.destroy).pack(side='right',padx=12,pady=12)
     def agent_create():
         try: n=selected()
         except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
@@ -422,6 +451,7 @@ def run(smoke=False):
         if not state:return
         note=simpledialog.askstring('Evidencia','Motivo o evidencia de revisión:',parent=root)
         if note:task('Actualizando tarea…',lambda:agents.transition(n,ident,state,note))
+    button(tool_panel,'Intercambio SWARM-404',swarm_exchange)
     button(tool_panel,'Nueva tarea de agente',agent_create)
     button(tool_panel,'Cola de agentes',lambda:project_task('Consultando…',lambda n:json.dumps(agents.listing(n),ensure_ascii=False,indent=2)))
     button(bar,'Cambiar estado de tarea',agent_action)
