@@ -1,3 +1,9 @@
+## Integración SWARM-404 — posterior a RC29 (fuente)
+
+- Solicitud JSON con objetivo, repositorio y commit; importación validada como tarea QA pendiente con vista previa y confirmación.
+- Se comprueban remoto, catálogo, checkout limpio y HEAD; no se ejecuta ni aprueba ninguna tarea.
+- El instalador y ZIP RC29 publicados no se reemplazan. El módulo está disponible en fuente actualizada.
+
 ## 1.0.0-rc.29 — OMEGA Full Audit
 
 - Rechazo uniforme de enlaces, junctions y puntos de reanálisis en rutas revisadas; límites de inventario multimedia.
