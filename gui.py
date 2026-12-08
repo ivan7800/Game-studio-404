@@ -231,6 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -869,6 +870,53 @@ def run(smoke=False):
             return open_editor(root,selected(),task)
         except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Game Runtime',str(e),parent=root)
     button(tool_panel,'Abrir Game Runtime',runtime_window)
+    # Optional native engine workspace. Local selection is session-only.
+    native_state={'engine':None,'process':None}
+    def native_select():
+        folder=filedialog.askdirectory(parent=root,title='Selecciona RUST-ENGINE-404 extraído')
+        if not folder:return
+        try:
+            from native_engine import Engine
+            engine=Engine(folder)
+            native_state['engine']=engine
+            task('Diagnóstico Rust…',lambda:json.dumps(engine.diagnostics(),ensure_ascii=False,indent=2),scope='Rust Engine')
+        except (OSError,ValueError) as exc:messagebox.showerror('Rust Engine',str(exc),parent=root)
+    def native_action(action):
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Rust Engine','Selecciona primero la carpeta del motor.',parent=root);return
+        if action=='diagnostic':
+            task('Diagnóstico Rust…',lambda:json.dumps(engine.diagnostics(),ensure_ascii=False,indent=2),scope='Rust Engine');return
+        if action=='launch' and native_state['process'] is not None and native_state['process'].poll() is None:
+            messagebox.showwarning('Rust Engine','El editor ya está abierto desde esta sesión.',parent=root);return
+        path=None
+        if action in ('demo','showcase'):
+            path=filedialog.asksaveasfilename(parent=root,title='Nuevo proyecto JSON (sin sobrescribir)',defaultextension='.json',filetypes=[('JSON','*.json')])
+            if not path:return
+        elif action in ('validate','validate-game'):
+            path=filedialog.askopenfilename(parent=root,title='Selecciona JSON para validar',filetypes=[('JSON','*.json')])
+            if not path:return
+        if not messagebox.askyesno('Ejecutar Rust Engine','Se ejecutará código local de confianza en '+str(engine.root)+'. No es un sandbox. El editor utiliza su propio workspace. ¿Autorizar esta operación?',parent=root):return
+        def worker():
+            if action=='connect':result=engine.connect(trusted=True)
+            elif action in ('demo','showcase'):result=engine.create(path,showcase=action=='showcase',trusted=True)
+            elif action=='validate':result=engine.validate(path,trusted=True)
+            elif action=='validate-game':result=engine.validate_game(path,trusted=True)
+            elif action=='launch':
+                native_state['process']=engine.launch(trusted=True)
+                result={'status':'PROCESS_STARTED','pid':native_state['process'].pid,'native_verified':False}
+            else:raise ValueError('Acción no permitida')
+            return json.dumps(result,ensure_ascii=False,indent=2)
+        task('Rust Engine · '+action,worker,scope='Rust Engine')
+    button(tool_panel,'Seleccionar Rust Engine',native_select)
+    button(tool_panel,'Diagnóstico Rust',lambda:native_action('diagnostic'))
+    button(tool_panel,'Conectar bridge Rust',lambda:native_action('connect'))
+    button(tool_panel,'Crear demo Rust',lambda:native_action('demo'))
+    button(tool_panel,'Crear THE LAST SIGNAL',lambda:native_action('showcase'))
+    button(tool_panel,'Validar proyecto Rust',lambda:native_action('validate'))
+    button(tool_panel,'Validar juego exportado',lambda:native_action('validate-game'))
+    button(tool_panel,'Abrir editor Rust',lambda:native_action('launch'))
+
     def director_window():
         try:
             from director_ui import open_editor

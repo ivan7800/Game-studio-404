@@ -16,6 +16,7 @@ MODULES = {
     'World Builder': ('Diseño de mundos', 'Visual Level Editor 404: habitaciones, relleno, entidades, capas, historial y revisiones.'),
     'Combat Intelligence': ('Combate e IA', 'Diseño y simulación de enemigos y jefes.'),
     'Game Runtime': ('Motor de juego', 'Prototipos 2D y exportaciones web verificables.'),
+    'Native Engine': ('Motor nativo Rust', 'Engine Manager 404: conecta un motor local opcional, crea y valida proyectos y abre su editor nativo.'),
     'Creative Engine': ('Estudio multimedia', 'Planes de recursos, generación OhMyGame y diagnóstico MCP.'),
     'Creative Canvas': ('Tablero creativo', 'Organiza y relaciona recursos del proyecto.'),
     'Asset Studio': ('Biblioteca de recursos', 'Importa, verifica y previsualiza imágenes y otros recursos.'),
@@ -29,7 +30,7 @@ MODULES = {
 }
 GROUPS = (
     ('ESPACIO DE TRABAJO', ('Inicio', 'Proyectos')),
-    ('DISEÑO Y PRODUCCIÓN', ('Game Director','Game Factory','Game Designer','World Builder','Combat Intelligence','Game Runtime')),
+    ('DISEÑO Y PRODUCCIÓN', ('Game Director','Game Factory','Game Designer','World Builder','Combat Intelligence','Game Runtime','Native Engine')),
     ('ARTE Y SONIDO', ('Creative Engine','Creative Canvas','Asset Studio','Audio & Atmosphere')),
     ('INTELIGENCIA Y CALIDAD', ('Agent Engine','Playtest','OMEGA Lab','Quality Gate','GitHub Publisher')),
     ('SISTEMA', ('Configuración',)),

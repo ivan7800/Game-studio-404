@@ -2,6 +2,10 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## Engine Manager 404 — OMEGA 3.0 RC1 (candidata)
+
+Nuevo módulo opcional **Motor nativo Rust** en el escritorio. Selecciona una copia local compilada, comprueba el protocolo, crea demos, valida proyectos y abre el editor en una ventana independiente. El motor web sigue intacto. No se distribuye Rust Engine ni se certifica su compilación. [Manual de integración](MANUAL-NATIVE-ENGINE-RC1.md).
+
 ## OMEGA Lab
 
 Nueva área de escritorio con Arena, Bug Hunter y Balance sobre un juego piloto; auditoría raster de proyectos reales; puentes opcionales Game-Anything y OpenGame; Lean Context para evidencia Git. Consulta [manual OMEGA](omega/README.md) y [auditoría](AUDITORIA-OMEGA-2.md). Node.js 22 recomendado para el piloto. La publicación 2.0 RC1 requiere CI e instalador verificados; consulta [Releases](https://github.com/ivan7800/Game-studio-404/releases). No es GOLD ni una certificación artística o de proveedores.

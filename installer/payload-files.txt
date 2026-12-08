@@ -189,3 +189,6 @@ tests/test_omega_release.py
 tests/omega_browser.py
 AUDITORIA-OMEGA-2.md
 MANUAL-OMEGA-RELEASE.md
+native_engine.py
+tests/test_native_engine.py
+MANUAL-NATIVE-ENGINE-RC1.md
