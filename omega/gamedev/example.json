@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "project": "ZOMBIE-404 (plantilla, no auditoría)",
+  "commit": "REEMPLAZAR_POR_SHA_REAL",
+  "target": "vertical_slice",
+  "platforms": [
+    "web"
+  ],
+  "evidence": [],
+  "issues": [],
+  "ratings": {}
+}
