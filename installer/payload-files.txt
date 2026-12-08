@@ -192,3 +192,6 @@ MANUAL-OMEGA-RELEASE.md
 native_engine.py
 tests/test_native_engine.py
 MANUAL-NATIVE-ENGINE-RC1.md
+native_project_exchange.py
+tests/test_native_project_exchange.py
+MANUAL-NATIVE-EXCHANGE-RC2.md

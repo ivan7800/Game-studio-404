@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -916,6 +916,17 @@ def run(smoke=False):
     button(tool_panel,'Validar proyecto Rust',lambda:native_action('validate'))
     button(tool_panel,'Validar juego exportado',lambda:native_action('validate-game'))
     button(tool_panel,'Abrir editor Rust',lambda:native_action('launch'))
+    def native_convert_map():
+        source=filedialog.askopenfilename(parent=root,title='Mapa World Builder o level-export.json',filetypes=[('JSON','*.json')])
+        if not source:return
+        dest=filedialog.asksaveasfilename(parent=root,title='Proyecto Rust nuevo (sin sobrescribir)',defaultextension='.json',filetypes=[('JSON','*.json')])
+        if not dest:return
+        allow=messagebox.askyesno('Adaptaciones de mapa','¿Permitir puertas abiertas, agua sólida, enemigos genéricos y objetos convertidos en reliquias obligatorias? No: solo mapas sin esas adaptaciones. Jefes, checkpoints y campañas no se convierten.',parent=root)
+        def worker():
+            from native_project_exchange import export
+            return json.dumps(export(source,dest,allow_adaptation=allow),ensure_ascii=False,indent=2)
+        task('Convertir mapa a Rust',worker,scope='Rust Engine')
+    button(tool_panel,'Convertir mapa a Rust',native_convert_map)
 
     def director_window():
         try:
