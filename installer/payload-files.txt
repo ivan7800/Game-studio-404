@@ -195,3 +195,7 @@ MANUAL-NATIVE-ENGINE-RC1.md
 native_project_exchange.py
 tests/test_native_project_exchange.py
 MANUAL-NATIVE-EXCHANGE-RC2.md
+native_world.py
+native_world_ui.py
+tests/test_native_world.py
+MANUAL-UNIFIED-WORLD-RC3.md

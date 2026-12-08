@@ -4,6 +4,7 @@ Only standalone maps; no implicit downgrade of campaign semantics.
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 import designer
 import world_builder as world
@@ -28,7 +29,9 @@ def read_map(path):
     # Never trust the supplied validation report.
     return data['map']
 
-def convert(data, *, allow_adaptation=False):
+def convert(data, *, allow_adaptation=False, wall_height=3.0):
+    if type(wall_height) not in (int,float) or not math.isfinite(wall_height) or not 2.5<=wall_height<=6.0:
+        raise ValueError('Altura de muros entre 2.5 y 6 unidades')
     if not isinstance(data,dict):
         raise ValueError('Mapa inválido')
     if data.get('gdd') is not None:
@@ -82,7 +85,7 @@ def convert(data, *, allow_adaptation=False):
             while end<w and row[end]==tile:
                 end+=1
             px,pz=center((x+end-1)/2,y)
-            add('Solid','Wall' if tile=='#' else 'Water barrier',[px,1.5,pz],[(end-x)*CELL,3.0,CELL],
+            add('Solid','Wall' if tile=='#' else 'Water barrier',[px,wall_height/2,pz],[(end-x)*CELL,wall_height,CELL],
                 [0.27,0.33,0.39] if tile=='#' else [0.12,0.32,0.52])
             x=end
     advanced=0
@@ -107,14 +110,16 @@ def convert(data, *, allow_adaptation=False):
                        'damage':12.0,'attack_interval':0.8,'patrol':patrol}
     project={'schema':1,'active':0,'scenes':[{'schema':1,'demo':'Explorer','title':data['title'],'objects':objects}]}
     report={'status':'CONVERTED_UNVERIFIED','source_sha256':hashlib.sha256(designer.canonical(data)).hexdigest(),
-            'objects':len(objects),'mode':'Explorer','warnings':warnings,
+            'objects':len(objects),'mode':'Explorer','wall_height':wall_height,'warnings':warnings,
             'native_verified':False,'note':'No verifica compilación, física, navegación ni partida'}
     return project,report
 
 def export(source,destination, *, allow_adaptation=False):
-    source=_existing_json(source)
+    return export_draft(read_map(source),destination,allow_adaptation=allow_adaptation)
+
+def export_draft(data,destination, *, allow_adaptation=False, wall_height=3.0):
     dest=_new_json(destination)
-    project,report=convert(read_map(source),allow_adaptation=allow_adaptation)
+    project,report=convert(data,allow_adaptation=allow_adaptation,wall_height=wall_height)
     raw=json.dumps(project,ensure_ascii=False,indent=2,allow_nan=False).encode('utf-8')
     # Exclusive creation also guards a competing destination appearing after validation.
     with dest.open('xb') as f:
