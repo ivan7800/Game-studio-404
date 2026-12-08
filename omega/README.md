@@ -81,3 +81,8 @@ Plan requiere una tarea previamente aprobada (o en progreso/revisión) y checkou
 ## Fase 8 / OMEGA Lab de escritorio
 
 Desde el código fuente ejecuta `python studio.py gui`. En Inteligencia y calidad aparece OMEGA Lab con 12 acciones conectadas a operaciones existentes. Arena, Bug Hunter y Balance ejecutan el piloto incluido mediante Node (no el proyecto seleccionado) y muestran resumen e informe JSON real en el panel de resultados, que permite copiarlo. Arte audita el proyecto seleccionado, con perfil opcional; Game-Anything importa un informe o ejecuta el harness autorizado en Linux/WSL; OpenGame consulta catálogo, genera configuración y descubre MCP autorizado; Lean prepara contexto o extrae líneas de una tarea/proyecto. Los cuadros de diálogo no ejecutan generaciones ni publican. Las operaciones largas usan la cola de trabajo existente. Tema de resultados permite Océano, Amatista y Grafito durante la sesión; no cambia el tema global ni guarda preferencias. La interfaz mantiene los 17 módulos anteriores. No se modifica la versión ni el instalador RC29. Falta validar la apariencia físicamente en Windows, empaquetar los módulos Node y realizar la aceptación real de proveedores. Los informes piloto no califican el proyecto activo.
+
+
+## GAMEDEV-OMEGA-404
+
+Nuevo [marco de producción y aceptación](gamedev/README.md) con CLI de declaraciones por fase, commit y evidencia. Complementario a Factory; no certifica ni publica juegos.
