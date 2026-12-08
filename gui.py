@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -927,6 +927,45 @@ def run(smoke=False):
             return json.dumps(export(source,dest,allow_adaptation=allow),ensure_ascii=False,indent=2)
         task('Convertir mapa a Rust',worker,scope='Rust Engine')
     button(tool_panel,'Convertir mapa a Rust',native_convert_map)
+    def native_media_action(action):
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Multimedia Rust',str(e),parent=root);return
+        ident=simpledialog.askstring('Recurso en revisión','ID de recurso (Biblioteca / integridad):',parent=root)
+        if not ident:return
+        engine=native_state['engine']
+        if action=='transfer':
+            if engine is None:
+                messagebox.showinfo('Multimedia Rust','Selecciona primero la carpeta Rust.',parent=root);return
+            if not messagebox.askyesno('Derechos y copia','¿Has revisado la procedencia y los derechos de uso del recurso? Se copiará a assets del motor sin sobrescribir. WAV no se puede asignar todavía.',parent=root):return
+        def worker():
+            import native_media as m
+            r=m.inspect(n,ident.strip()) if action=='inspect' else m.transfer(n,ident.strip(),engine.root,rights_reviewed=True)
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('Multimedia Rust · '+action,worker,scope=n)
+    def native_material():
+        import native_media as m
+        source=filedialog.askopenfilename(parent=root,title='Proyecto Rust original',filetypes=[('JSON','*.json')])
+        if not source:return
+        scene=simpledialog.askinteger('Material','Índice de escena (0–15)',minvalue=0,maxvalue=15,parent=root)
+        if scene is None:return
+        obj=simpledialog.askinteger('Material','ID entidad sólida o decoración primitiva',minvalue=1,maxvalue=512,parent=root)
+        if obj is None:return
+        preset=simpledialog.askstring('Material','Preset: stone, metal, wood, plastic o custom',initialvalue='stone',parent=root)
+        if preset is None:return
+        preset=preset.strip().lower()
+        if preset=='custom':
+            metallic=simpledialog.askfloat('Material','Metalizado (0–1)',minvalue=0,maxvalue=1,parent=root)
+            if metallic is None:return
+            roughness=simpledialog.askfloat('Material','Rugosidad (0–1)',minvalue=0,maxvalue=1,parent=root)
+            if roughness is None:return
+        elif preset in m.PRESETS:metallic,roughness=m.PRESETS[preset]
+        else:messagebox.showerror('Material','Preset desconocido',parent=root);return
+        dest=filedialog.asksaveasfilename(parent=root,title='Variante nueva (no sobrescribe)',defaultextension='.json',filetypes=[('JSON','*.json')])
+        if dest:task('Material Rust',lambda:json.dumps(m.export_material(source,dest,scene,obj,metallic,roughness),ensure_ascii=False,indent=2),scope='Rust Engine')
+    button(tool_panel,'Inspeccionar recurso Rust',lambda:native_media_action('inspect'))
+    button(tool_panel,'Transferir GLB / PNG',lambda:native_media_action('transfer'))
+    button(tool_panel,'Crear variante de material',native_material)
+
 
     def director_window():
         try:

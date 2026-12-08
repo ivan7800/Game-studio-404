@@ -2,6 +2,10 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## Unified Multimedia & Material Studio — OMEGA 3.0 RC4 (candidata)
+
+Inspección de GLB/PNG/WAV de la biblioteca, transferencia explícita GLB/PNG a Rust y variantes de materiales primitivos sin sobrescribir. Audio solo inspección por las pistas fijas del runtime. [Manual RC4](MANUAL-NATIVE-MEDIA-RC4.md).
+
 ## Unified World Builder — OMEGA 3.0 RC3 (candidata)
 
 Desde Diseño de mundos → Visual Level Editor, construye salas modulares con deshacer y previsualiza/exporta el borrador a Rust Explorer, con altura de paredes configurable. La vista isométrica usa las cajas del JSON exportado, no ejecuta Bevy. [Manual RC3](MANUAL-UNIFIED-WORLD-RC3.md).
