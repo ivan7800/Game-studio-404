@@ -158,16 +158,58 @@ def build(engine,parent,profile='release',*,trusted=False):
     except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as e:report['reason']=str(e)
     return write_report(folder,report)
 
+# Exact launchers from Rust Studio 1.0 RC1 src/export.rs. Never execute them here.
+LAUNCHERS={
+    'Windows':b'@echo off\r\ncd /d "%~dp0"\r\ngame-404.exe\r\nexit /b %ERRORLEVEL%\r\n',
+    'Linux':b'#!/usr/bin/env bash\nset -euo pipefail\ncd -- "$(dirname -- "$0")"\nexec ./game-404\n',
+}
+ASSET_LIMITS={'models':16*1024*1024,'textures':8*1024*1024,'audio':16*1024*1024}
+
+def _preflight_bundle(root,system):
+    """Check all paths and launcher before invoking the bridge on package inputs."""
+    exe='game-404.exe' if system=='Windows' else 'game-404'
+    launcher='PLAY.bat' if system=='Windows' else 'PLAY.sh'
+    required={'game.json',exe,launcher,'README-PLAYER.txt'}
+    directories={'assets','assets/models','assets/textures','assets/audio'}
+    files=set()
+    seen=set()
+    total=0
+    def fail(error):raise error
+    for current,dirs,names in os.walk(root,followlinks=False,onerror=fail):
+        for name in dirs:
+            p=Path(current)/name;rel=p.relative_to(root).as_posix()
+            require(rel in directories and not _linked(p),'Carpeta inesperada o enlazada: '+rel)
+        for name in names:
+            p=Path(current)/name;rel=p.relative_to(root).as_posix()
+            asset=rel.startswith('assets/') and RESOURCE.fullmatch(rel[7:])
+            require(rel in required or asset,'Archivo inesperado: '+rel)
+            require(rel.casefold() not in seen,'Colisión de nombres sin distinción de mayúsculas')
+            seen.add(rel.casefold())
+            p=_path(p,file=True)
+            limit=ASSET_LIMITS[rel.split('/')[1]] if asset else MAX_EXE if rel==exe else 16*1024*1024 if rel=='game.json' else 65536
+            size=p.stat().st_size
+            require(0<size<=limit,'Tamaño de archivo inválido: '+rel)
+            total+=size;files.add(rel)
+            require(total<=MAX_BUNDLE and len(files)<=MAX_FILES+len(required),'Paquete fuera de límites')
+    require(required<=files,'Faltan archivos base del juego')
+    _path(root/'assets',directory=True)
+    with _path(root/launcher,file=True).open('rb') as f:
+        require(f.read(65537)==LAUNCHERS[system],'Lanzador diferente del exportador Rust RC1')
+    return files
+
 def _bundle_inventory(engine,directory,*,trusted=False):
     authorized(trusted)
     root=_path(directory,directory=True);system,arch=target()
     exe='game-404.exe' if system=='Windows' else 'game-404'
     launcher='PLAY.bat' if system=='Windows' else 'PLAY.sh'
+    preflight=_preflight_bundle(root,system)
     info=engine.validate_game(root/'game.json',trusted=True)['data']
+    require(isinstance(info,dict) and info.get('scope')=='schema_and_referenced_assets_only' and info.get('playthrough_verified') is False,'Informe de validación incompatible')
     resources=info.get('resources')
     require(isinstance(resources,list) and len(resources)<=MAX_FILES and all(isinstance(s,str) and RESOURCE.fullmatch(s) and '..' not in s for s in resources),'Inventario de recursos inválido')
     require(len(resources)==len(set(resources)),'Recursos duplicados')
     expected={'game.json',exe,launcher,'README-PLAYER.txt'}|{'assets/'+s for s in resources}
+    require(preflight==expected,'Recursos no coinciden con el manifiesto')
     allowed_dirs={'assets'}
     for rel in expected:
         allowed_dirs.update(p.as_posix() for p in Path(rel).parents if p!=Path('.'))
@@ -180,7 +222,7 @@ def _bundle_inventory(engine,directory,*,trusted=False):
         for name in names:
             p=Path(current)/name;rel=p.relative_to(root).as_posix()
             require(rel in expected and not _linked(p),'Archivo inesperado o enlazado: '+rel)
-            limit=MAX_EXE if rel==exe else (16*1024*1024 if rel=='game.json' else 512*1024*1024 if rel.startswith('assets/') else 65536)
+            limit=MAX_EXE if rel==exe else (16*1024*1024 if rel=='game.json' else ASSET_LIMITS[rel.split('/')[1]] if rel.startswith('assets/') else 65536)
             files[rel]=digest(p,limit);total+=files[rel]['bytes'];found.add(rel)
             require(total<=MAX_BUNDLE,'Paquete demasiado grande')
     require(found==expected,'Inventario incompleto')
@@ -206,6 +248,10 @@ def pack(engine,project,destination,parent,config,mode,*,trusted=False):
         require(inv['executable']==exe,'Ejecutable copiado no coincide con el original')
         require(digest(source,16*1024*1024)==report['source'],'Proyecto cambió durante exportación')
         require(inv['bridge_validation'].get('settings')==cfg,'Ajustes del manifiesto distintos de los solicitados')
+        for rel,meta in inv['files'].items():
+            if rel.startswith('assets/'):
+                require(digest(assets/rel[7:],ASSET_LIMITS[rel.split('/')[1]])==meta,'Recurso copiado diferente del original: '+rel)
+        report['source_assets_compared']=True
         report['inventory']=inv;report['status']='PACKAGE_CHECKS_PASSED'
     except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as e:report['reason']=str(e)
     return write_report(folder,report)

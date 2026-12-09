@@ -222,3 +222,4 @@ MANUAL-NATIVE-COMPONENTS-RC9.md
 native_acceptance.py
 tests/test_native_acceptance.py
 ACCEPTANCE-NATIVE-RC10.md
+MANUAL-DISTRIBUTION-RC11.md

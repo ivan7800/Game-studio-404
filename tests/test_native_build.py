@@ -95,9 +95,9 @@ class NativeBuildTests(unittest.TestCase):
         exe='game-404.exe' if windows else 'game-404'
         launcher='PLAY.bat' if windows else 'PLAY.sh'
         root=self.root/'game';(root/'assets'/'audio').mkdir(parents=True)
-        for name,data in [('game.json',b'{}'),(exe,pe() if windows else elf()),(launcher,b'run'),('README-PLAYER.txt',b'readme'),('assets/audio/signal.wav',b'audio')]:
+        for name,data in [('game.json',b'{}'),(exe,pe() if windows else elf()),(launcher,m.LAUNCHERS['Windows' if windows else 'Linux']),('README-PLAYER.txt',b'readme'),('assets/audio/signal.wav',b'audio')]:
             p=root/name;p.write_bytes(data);p.chmod(0o755)
-        self.engine.validate_game.return_value={'data':{'resources':['audio/signal.wav'],'settings':self.cfg}}
+        self.engine.validate_game.return_value={'data':{'resources':['audio/signal.wav'],'settings':self.cfg,'scope':'schema_and_referenced_assets_only','playthrough_verified':False}}
         with patch.object(m,'target',return_value=('Windows' if windows else 'Linux','x86_64')):
             r=m._bundle_inventory(self.engine,root,trusted=True)
             receipt=self.root/'receipt.json';receipt.write_text(json.dumps({'schema':1,'kind':'native-export','status':'PACKAGE_CHECKS_PASSED','inventory':r}))
@@ -111,6 +111,36 @@ class NativeBuildTests(unittest.TestCase):
             self.assertIsNotNone(m.RESOURCE.fullmatch(name))
         for name in ('models/a.b.glb','models/'+('a'*65)+'.glb','textures/../stone.png','audio/custom.wav'):
             self.assertIsNone(m.RESOURCE.fullmatch(name))
+    def test_preflight_bad_launcher_never_calls_bridge(self):
+        root=self.root/'game';(root/'assets').mkdir(parents=True)
+        for name in ('game.json','game-404','README-PLAYER.txt','PLAY.sh'):
+            (root/name).write_bytes(b'bad')
+        with patch.object(m,'target',return_value=('Linux','x86_64')):
+            with self.assertRaisesRegex(ValueError,'Lanzador'):
+                m._bundle_inventory(self.engine,root,trusted=True)
+        self.engine.validate_game.assert_not_called()
+    def test_preflight_extra_file_never_calls_bridge(self):
+        root=self.root/'game';(root/'assets').mkdir(parents=True)
+        for name in ('game.json','game-404','README-PLAYER.txt'):
+            (root/name).write_bytes(b'fixture')
+        (root/'PLAY.sh').write_bytes(m.LAUNCHERS['Linux'])
+        (root/'unknown.exe').write_bytes(b'fixture')
+        with patch.object(m,'target',return_value=('Linux','x86_64')):
+            with self.assertRaisesRegex(ValueError,'Archivo inesperado'):
+                m._bundle_inventory(self.engine,root,trusted=True)
+        self.engine.validate_game.assert_not_called()
+    def test_pack_rejects_changed_resource(self):
+        src=self.root/'p.json';src.write_text('{}')
+        assets=self.engine.root/'assets'/'audio';assets.mkdir(parents=True)
+        (assets/'signal.wav').write_bytes(b'original')
+        binary={'sha256':'f','bytes':64,'platform':'Linux','architecture':'x86_64'}
+        self.engine._invoke.return_value={'status':'candidate_exported'}
+        inv={'executable':binary,'bridge_validation':{'settings':self.cfg},
+             'files':{'assets/audio/signal.wav':{'bytes':8,'sha256':'wrong'}}}
+        with patch.object(m,'binary_info',return_value=binary),patch.object(m,'_bundle_inventory',return_value=inv):
+            r=m.pack(self.engine,src,self.root/'game',self.reports,self.cfg,'campaign',trusted=True)
+            self.assertEqual(r['status'],'BLOCKED')
+            self.assertIn('Recurso copiado diferente',r['reason'])
     def test_profile_paths(self):
         root=self.engine.root;(root/'assets').mkdir();(root/'integration').mkdir()
         from native_engine import COMMANDS,PROTOCOL

@@ -2,6 +2,10 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## Hardening & Distribution — OMEGA 3.0 RC11 (candidata)
+
+Preflight del paquete antes de ejecutar el bridge, verificación exacta del lanzador Rust RC1 y comparación SHA-256 con los recursos originales. [Guía de aceptación y distribución RC11](MANUAL-DISTRIBUTION-RC11.md). RC10 superó 691/691 pruebas en Windows y Ubuntu; RC11 requiere su propio CI.
+
 ## Final Acceptance — OMEGA 3.0 RC10 (candidata)
 
 Corrección del diagnóstico estático Windows y comprobación real del bridge Release: 35 casos de integración (proyectos, generación de mundos/terror, variantes y paquetes). Requiere Rust compilado; no ejecuta partidas. [Matriz de aceptación RC10](ACCEPTANCE-NATIVE-RC10.md).
