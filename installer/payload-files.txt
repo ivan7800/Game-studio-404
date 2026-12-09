@@ -206,3 +206,7 @@ native_narrative.py
 native_narrative_ui.py
 tests/test_native_narrative.py
 MANUAL-NATIVE-NARRATIVE-RC5.md
+native_horror.py
+native_horror_ui.py
+tests/test_native_horror.py
+MANUAL-NATIVE-HORROR-RC6.md

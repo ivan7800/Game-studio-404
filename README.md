@@ -2,6 +2,10 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## Horror Studio 404 — OMEGA 3.0 RC6 (candidata)
+
+Presets de cordura, linterna, amenaza y ambiente; escenarios modulares Horror con reliquias y refugios, mensajes declarativos y variantes no destructivas. Estimaciones estáticas, no partida real. [Manual RC6](MANUAL-NATIVE-HORROR-RC6.md).
+
 ## Unified Intelligence & Narrative Studio — OMEGA 3.0 RC5 (candidata)
 
 Perfiles de IA, NPC neutrales, conversaciones y objetivos con flags, reglas declarativas y plantilla de objetivo desde una revisión GDD. Editor de parches JSON con exportación no destructiva; validación nativa pendiente. [Manual RC5](MANUAL-NATIVE-NARRATIVE-RC5.md).

@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -971,6 +971,10 @@ def run(smoke=False):
         except ValueError:n=None
         return open_editor(root,n)
     button(tool_panel,'Estudio IA y narrativa',native_narrative_window)
+    def native_horror_window():
+        from native_horror_ui import open_editor
+        return open_editor(root)
+    button(tool_panel,'Horror Studio 404',native_horror_window)
 
 
     def director_window():
