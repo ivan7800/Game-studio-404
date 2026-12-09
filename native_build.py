@@ -17,7 +17,7 @@ from native_engine import Engine, _path, _existing_json, _linked
 MAX_EXE=1024*1024*1024
 MAX_BUNDLE=MAX_EXE+544*1024*1024
 MAX_FILES=2048
-RESOURCE=re.compile(r'(models/[A-Za-z0-9_.-]+\.glb|textures/[A-Za-z0-9_.-]+\.png|audio/(signal|abyss|last-light)\.wav)\Z')
+RESOURCE=re.compile(r'(models/[A-Za-z0-9_-]{1,64}\.glb|textures/[A-Za-z0-9_-]{1,64}\.png|audio/(signal|abyss|last-light)\.wav)\Z')
 
 def require(ok,msg):
     if not ok:raise ValueError(msg)

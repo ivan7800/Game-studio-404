@@ -219,3 +219,6 @@ MANUAL-NATIVE-QUALITY-RC8.md
 native_components.py
 tests/test_native_components.py
 MANUAL-NATIVE-COMPONENTS-RC9.md
+native_acceptance.py
+tests/test_native_acceptance.py
+ACCEPTANCE-NATIVE-RC10.md

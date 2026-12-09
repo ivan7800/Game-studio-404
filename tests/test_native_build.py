@@ -106,6 +106,11 @@ class NativeBuildTests(unittest.TestCase):
             with self.assertRaises(ValueError):m.verify(self.engine,root,receipt,trusted=True)
             (root/'extra.txt').write_text('extra')
             with self.assertRaises(ValueError):m._bundle_inventory(self.engine,root,trusted=True)
+    def test_resource_paths_match_rust(self):
+        for name in ('models/a_1.glb','textures/stone.png','audio/last-light.wav'):
+            self.assertIsNotNone(m.RESOURCE.fullmatch(name))
+        for name in ('models/a.b.glb','models/'+('a'*65)+'.glb','textures/../stone.png','audio/custom.wav'):
+            self.assertIsNone(m.RESOURCE.fullmatch(name))
     def test_profile_paths(self):
         root=self.engine.root;(root/'assets').mkdir();(root/'integration').mkdir()
         from native_engine import COMMANDS,PROTOCOL

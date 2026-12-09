@@ -143,9 +143,12 @@ def select_profile(ident,home=studio.HOME):
     return engine
 
 def requirements(engine=None):
-    import platform
+    import sys
     import shutil
-    return {'web_engine':'unchanged','rust_optional':True,'platform':platform.system(),
+    # platform.system() may execute cmd /c ver on Windows Python 3.11.
+    # This static diagnostic must not spawn even operating-system probes.
+    system={'win32':'Windows','linux':'Linux','darwin':'Darwin'}.get(sys.platform,sys.platform)
+    return {'web_engine':'unchanged','rust_optional':True,'platform':system,
             'cargo_present':bool(shutil.which('cargo')),'rustc_present':bool(shutil.which('rustc')),
             'codex_present':bool(shutil.which('codex')),'selected':engine.diagnostics() if engine else None,
             'note':'Presencia, no instalación ni verificación de compiladores, dependencias o GPU.',

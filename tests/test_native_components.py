@@ -64,9 +64,14 @@ class NativeComponentTests(unittest.TestCase):
         self.assertEqual(c.list_profiles(self.home)[0]['status'],'INVALID_RECORD')
         with self.assertRaises(ValueError):c.select_profile(a['id'],self.home)
     def test_no_auto_execution(self):
-        with patch('subprocess.run') as run:
+        with patch('subprocess.run') as run,patch('subprocess.Popen') as popen:
             a=self.install();c.select_profile(a['id'],self.home);c.requirements()
-            run.assert_not_called()
+            run.assert_not_called();popen.assert_not_called()
+    def test_windows_static_requirements(self):
+        with patch('sys.platform','win32'),patch('shutil.which',return_value=None),patch('subprocess.run') as run,patch('subprocess.Popen') as popen:
+            r=c.requirements()
+            self.assertEqual(r['platform'],'Windows');self.assertFalse(r['cargo_present'])
+            run.assert_not_called();popen.assert_not_called()
     def test_invalid_id(self):
         with self.assertRaises(ValueError):c.select_profile('../other',self.home)
     def test_source_registration_preserves_prior(self):

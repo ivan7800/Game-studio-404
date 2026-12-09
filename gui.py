@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo','Auditoría estática Rust','Ejecutar calidad Rust','Preparar tarea Codex Rust','Preparar evidencia Release Guard','Requisitos componentes 404','Instalar Rust desde ZIP local','Registrar Rust seleccionado','Versiones Rust registradas','Recuperar versión Rust','Desconectar Rust'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo','Auditoría estática Rust','Ejecutar calidad Rust','Preparar tarea Codex Rust','Preparar evidencia Release Guard','Requisitos componentes 404','Instalar Rust desde ZIP local','Registrar Rust seleccionado','Versiones Rust registradas','Recuperar versión Rust','Desconectar Rust','Aceptación nativa RC10'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -1116,6 +1116,18 @@ def run(smoke=False):
     button(tool_panel,'Versiones Rust registradas',lambda:native_component_action('list'))
     button(tool_panel,'Recuperar versión Rust',lambda:native_component_action('restore'))
     button(tool_panel,'Desconectar Rust',lambda:native_component_action('detach'))
+    def native_acceptance_run():
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Aceptación nativa','Selecciona Rust y compila Release.',parent=root);return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para aceptación (dos paquetes de prueba)')
+        if not parent:return
+        if not messagebox.askyesno('Aceptación RC10','¿Ejecutar el bridge de confianza sobre 35 comprobaciones y crear dos paquetes locales? Puede ocupar espacio en disco. No inicia juegos ni publica. Debe existir Cargo.lock revisado y binarios Release.',parent=root):return
+        def worker():
+            import native_acceptance as a
+            return json.dumps(a.run(engine,parent,trusted=True),ensure_ascii=False,indent=2)
+        task('Aceptación nativa RC10',worker,scope='Rust Engine')
+    button(tool_panel,'Aceptación nativa RC10',native_acceptance_run)
 
 
 
