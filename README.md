@@ -2,6 +2,50 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## Hardening & Distribution — OMEGA 3.0 RC11 (candidata)
+
+Preflight del paquete antes de ejecutar el bridge, verificación exacta del lanzador Rust RC1 y comparación SHA-256 con los recursos originales. [Guía de aceptación y distribución RC11](MANUAL-DISTRIBUTION-RC11.md). RC10 superó 691/691 pruebas en Windows y Ubuntu; RC11 requiere su propio CI.
+
+## Final Acceptance — OMEGA 3.0 RC10 (candidata)
+
+Corrección del diagnóstico estático Windows y comprobación real del bridge Release: 35 casos de integración (proyectos, generación de mundos/terror, variantes y paquetes). Requiere Rust compilado; no ejecuta partidas. [Matriz de aceptación RC10](ACCEPTANCE-NATIVE-RC10.md).
+
+## Unified Installer & Update Center — RC9 (candidata)
+
+Gestión opcional de Rust: extracción local del ZIP RC1 fijado por SHA-256, registro de versiones y huellas, selección de revisiones anteriores y diagnóstico. No distribuye el ZIP ni ejecuta binarios automáticamente. El actualizador de GAME STUDIO permanece independiente. [Manual RC9](MANUAL-NATIVE-COMPONENTS-RC9.md).
+
+## OMEGA Intelligence & Quality Center — RC8 (candidata)
+
+Auditoría estática, ejecución autorizada del recolector Rust, verificación de evidencias, prompts Codex y paquete local para revisión de release. No conecta un servicio Release Guard ni certifica GOLD. [Manual RC8](MANUAL-NATIVE-QUALITY-RC8.md).
+
+## Build & Export Center 404 — OMEGA 3.0 RC7 (candidata)
+
+Compilación local Rust Debug/Release con Cargo --locked, evidencias por etapa, exportación de escena o campaña Release, configuración de ventana y sonido, verificación de inventario y hashes. Requiere autorización explícita y Rust instalado. No certifica ejecución. [Manual RC7](MANUAL-NATIVE-BUILD-RC7.md).
+
+## Horror Studio 404 — OMEGA 3.0 RC6 (candidata)
+
+Presets de cordura, linterna, amenaza y ambiente; escenarios modulares Horror con reliquias y refugios, mensajes declarativos y variantes no destructivas. Estimaciones estáticas, no partida real. [Manual RC6](MANUAL-NATIVE-HORROR-RC6.md).
+
+## Unified Intelligence & Narrative Studio — OMEGA 3.0 RC5 (candidata)
+
+Perfiles de IA, NPC neutrales, conversaciones y objetivos con flags, reglas declarativas y plantilla de objetivo desde una revisión GDD. Editor de parches JSON con exportación no destructiva; validación nativa pendiente. [Manual RC5](MANUAL-NATIVE-NARRATIVE-RC5.md).
+
+## Unified Multimedia & Material Studio — OMEGA 3.0 RC4 (candidata)
+
+Inspección de GLB/PNG/WAV de la biblioteca, transferencia explícita GLB/PNG a Rust y variantes de materiales primitivos sin sobrescribir. Audio solo inspección por las pistas fijas del runtime. [Manual RC4](MANUAL-NATIVE-MEDIA-RC4.md).
+
+## Unified World Builder — OMEGA 3.0 RC3 (candidata)
+
+Desde Diseño de mundos → Visual Level Editor, construye salas modulares con deshacer y previsualiza/exporta el borrador a Rust Explorer, con altura de paredes configurable. La vista isométrica usa las cajas del JSON exportado, no ejecuta Bevy. [Manual RC3](MANUAL-UNIFIED-WORLD-RC3.md).
+
+## Unified Project Exchange — OMEGA 3.0 RC2 (candidata)
+
+Conversión local explícita de mapas World Builder v1 independientes a escenas Explorer 3D de Rust, sin sobrescribir originales. Las adaptaciones requieren consentimiento y se rechazan las mecánicas no compatibles. [Manual RC2](MANUAL-NATIVE-EXCHANGE-RC2.md).
+
+## Engine Manager 404 — OMEGA 3.0 RC1 (candidata)
+
+Nuevo módulo opcional **Motor nativo Rust** en el escritorio. Selecciona una copia local compilada, comprueba el protocolo, crea demos, valida proyectos y abre el editor en una ventana independiente. El motor web sigue intacto. No se distribuye Rust Engine ni se certifica su compilación. [Manual de integración](MANUAL-NATIVE-ENGINE-RC1.md).
+
 ## OMEGA Lab
 
 Nueva área de escritorio con Arena, Bug Hunter y Balance sobre un juego piloto; auditoría raster de proyectos reales; puentes opcionales Game-Anything y OpenGame; Lean Context para evidencia Git. Consulta [manual OMEGA](omega/README.md) y [auditoría](AUDITORIA-OMEGA-2.md). Node.js 22 recomendado para el piloto. La publicación 2.0 RC1 requiere CI e instalador verificados; consulta [Releases](https://github.com/ivan7800/Game-studio-404/releases). No es GOLD ni una certificación artística o de proveedores.

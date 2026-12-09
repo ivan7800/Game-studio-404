@@ -26,6 +26,10 @@ def main(argv=None):
     report={'version':studio.VERSION,'timestamp':dt.datetime.now(dt.timezone.utc).isoformat(),'python':sys.version.split()[0],'platform':sys.platform,'status':'AUTOMATED_PASS' if complete else 'AUTOMATED_INCOMPLETE','counts':counts,'manual_pending':['Windows 11 y GUI','Codex y REA reales','OhMyGame real: game_use y generación autorizada','GitHub remoto, Actions y Pages','Jugabilidad, mando, audio y arte'],'stable_certified':False}
     studio.write_json(folder/'report.json',report)
     print(json.dumps(report,ensure_ascii=False,indent=2));print('Informe:',folder)
+    # Emit test IDs only; full traces remain in the artifact log.
+    for category,items in [('FAIL',result.failures),('ERROR',result.errors),('SKIP',result.skipped),('EXPECTED_FAILURE',result.expectedFailures)]:
+        for test,_ in items:print(category+': '+test.id())
+    for test in result.unexpectedSuccesses:print('UNEXPECTED_SUCCESS: '+test.id())
     return 0 if complete else 1
 
 if __name__=='__main__': raise SystemExit(main())

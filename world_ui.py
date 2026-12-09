@@ -205,11 +205,27 @@ def open_editor(root,project):
         def close_popup():popup.destroy();win.grab_set()
         ttk.Button(panel,text='Probar con estos recursos',command=guard(start)).pack(fill='x',pady=8)
         popup.protocol('WM_DELETE_WINDOW',close_popup)
+    def native_preview():
+        from native_world_ui import open_preview
+        open_preview(win,state['map'])
+    def modular_rooms():
+        if state['map']['gdd'] is not None:
+            raise ValueError('Desvincula explícitamente el GDD antes de reemplazar el borrador.')
+        count=simpledialog.askinteger('Kit modular','Salas (2–4):',minvalue=2,maxvalue=4,parent=win)
+        if count is None:return
+        theme=simpledialog.askstring('Kit modular','Estilo: archive, bunker o dungeon',initialvalue='archive',parent=win)
+        if theme is None:return
+        from native_world import rooms
+        draft=rooms(count,theme=theme.strip().lower())
+        if not messagebox.askyesno('Kit modular','¿Reemplazar el borrador por estas salas? Se puede deshacer. No modifica revisiones guardadas.',parent=win):return
+        apply(draft);reset_selection();draw()
     bar=ttk.Frame(outer);bar.pack(fill='x')
     for i,(label,fn) in enumerate([('Nuevo',new),('Título',title),('Deshacer',undo),('Rehacer',redo),('Vincular GDD',bind),('Desvincular',unbind),('Validar',check),('Guardar revisión',save),('Exportar JSON',export)]):
         ttk.Button(bar,text=label,command=guard(fn)).grid(row=i//5,column=i%5,sticky='ew',padx=2,pady=2)
     preview_button=ttk.Button(bar,text='Probar borrador',command=guard(preview));preview_button.grid(row=1,column=4,sticky='ew',padx=2,pady=2)
     ttk.Button(bar,text='Probar con multimedia',command=guard(preview_media)).grid(row=2,column=0,columnspan=5,sticky='ew',padx=2,pady=2)
+    ttk.Button(bar,text='Vista 3D / Exportar Rust',command=guard(native_preview)).grid(row=3,column=0,columnspan=3,sticky='ew',padx=2,pady=2)
+    ttk.Button(bar,text='Kit modular de salas',command=guard(modular_rooms)).grid(row=3,column=3,columnspan=2,sticky='ew',padx=2,pady=2)
     for i in range(5):bar.columnconfigure(i,weight=1)
     tool.trace_add('write',cancel_tool)
     win.bind('<Escape>',cancel_tool);win.bind('<Control-z>',lambda e:undo());win.bind('<Control-y>',lambda e:redo())

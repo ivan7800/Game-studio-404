@@ -231,6 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo','Auditoría estática Rust','Ejecutar calidad Rust','Preparar tarea Codex Rust','Preparar evidencia Release Guard','Requisitos componentes 404','Instalar Rust desde ZIP local','Registrar Rust seleccionado','Versiones Rust registradas','Recuperar versión Rust','Desconectar Rust','Aceptación nativa RC10'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -869,6 +870,269 @@ def run(smoke=False):
             return open_editor(root,selected(),task)
         except (ValueError,OSError,RuntimeError,KeyError) as e: messagebox.showerror('Game Runtime',str(e),parent=root)
     button(tool_panel,'Abrir Game Runtime',runtime_window)
+    # Optional native engine workspace. Local selection is session-only.
+    native_state={'engine':None,'process':None}
+    def native_select():
+        folder=filedialog.askdirectory(parent=root,title='Selecciona RUST-ENGINE-404 extraído')
+        if not folder:return
+        try:
+            from native_engine import Engine
+            engine=Engine(folder)
+            native_state['engine']=engine
+            task('Diagnóstico Rust…',lambda:json.dumps(engine.diagnostics(),ensure_ascii=False,indent=2),scope='Rust Engine')
+        except (OSError,ValueError) as exc:messagebox.showerror('Rust Engine',str(exc),parent=root)
+    def native_action(action):
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Rust Engine','Selecciona primero la carpeta del motor.',parent=root);return
+        if action=='diagnostic':
+            task('Diagnóstico Rust…',lambda:json.dumps(engine.diagnostics(),ensure_ascii=False,indent=2),scope='Rust Engine');return
+        if action=='launch' and native_state['process'] is not None and native_state['process'].poll() is None:
+            messagebox.showwarning('Rust Engine','El editor ya está abierto desde esta sesión.',parent=root);return
+        path=None
+        if action in ('demo','showcase'):
+            path=filedialog.asksaveasfilename(parent=root,title='Nuevo proyecto JSON (sin sobrescribir)',defaultextension='.json',filetypes=[('JSON','*.json')])
+            if not path:return
+        elif action in ('validate','validate-game'):
+            path=filedialog.askopenfilename(parent=root,title='Selecciona JSON para validar',filetypes=[('JSON','*.json')])
+            if not path:return
+        if not messagebox.askyesno('Ejecutar Rust Engine','Se ejecutará código local de confianza en '+str(engine.root)+'. No es un sandbox. El editor utiliza su propio workspace. ¿Autorizar esta operación?',parent=root):return
+        def worker():
+            if action=='connect':result=engine.connect(trusted=True)
+            elif action in ('demo','showcase'):result=engine.create(path,showcase=action=='showcase',trusted=True)
+            elif action=='validate':result=engine.validate(path,trusted=True)
+            elif action=='validate-game':result=engine.validate_game(path,trusted=True)
+            elif action=='launch':
+                native_state['process']=engine.launch(trusted=True)
+                result={'status':'PROCESS_STARTED','pid':native_state['process'].pid,'native_verified':False}
+            else:raise ValueError('Acción no permitida')
+            return json.dumps(result,ensure_ascii=False,indent=2)
+        task('Rust Engine · '+action,worker,scope='Rust Engine')
+    button(tool_panel,'Seleccionar Rust Engine',native_select)
+    button(tool_panel,'Diagnóstico Rust',lambda:native_action('diagnostic'))
+    button(tool_panel,'Conectar bridge Rust',lambda:native_action('connect'))
+    button(tool_panel,'Crear demo Rust',lambda:native_action('demo'))
+    button(tool_panel,'Crear THE LAST SIGNAL',lambda:native_action('showcase'))
+    button(tool_panel,'Validar proyecto Rust',lambda:native_action('validate'))
+    button(tool_panel,'Validar juego exportado',lambda:native_action('validate-game'))
+    button(tool_panel,'Abrir editor Rust',lambda:native_action('launch'))
+    def native_convert_map():
+        source=filedialog.askopenfilename(parent=root,title='Mapa World Builder o level-export.json',filetypes=[('JSON','*.json')])
+        if not source:return
+        dest=filedialog.asksaveasfilename(parent=root,title='Proyecto Rust nuevo (sin sobrescribir)',defaultextension='.json',filetypes=[('JSON','*.json')])
+        if not dest:return
+        allow=messagebox.askyesno('Adaptaciones de mapa','¿Permitir puertas abiertas, agua sólida, enemigos genéricos y objetos convertidos en reliquias obligatorias? No: solo mapas sin esas adaptaciones. Jefes, checkpoints y campañas no se convierten.',parent=root)
+        def worker():
+            from native_project_exchange import export
+            return json.dumps(export(source,dest,allow_adaptation=allow),ensure_ascii=False,indent=2)
+        task('Convertir mapa a Rust',worker,scope='Rust Engine')
+    button(tool_panel,'Convertir mapa a Rust',native_convert_map)
+    def native_media_action(action):
+        try:n=selected()
+        except ValueError as e:messagebox.showerror('Multimedia Rust',str(e),parent=root);return
+        ident=simpledialog.askstring('Recurso en revisión','ID de recurso (Biblioteca / integridad):',parent=root)
+        if not ident:return
+        engine=native_state['engine']
+        if action=='transfer':
+            if engine is None:
+                messagebox.showinfo('Multimedia Rust','Selecciona primero la carpeta Rust.',parent=root);return
+            if not messagebox.askyesno('Derechos y copia','¿Has revisado la procedencia y los derechos de uso del recurso? Se copiará a assets del motor sin sobrescribir. WAV no se puede asignar todavía.',parent=root):return
+        def worker():
+            import native_media as m
+            r=m.inspect(n,ident.strip()) if action=='inspect' else m.transfer(n,ident.strip(),engine.root,rights_reviewed=True)
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('Multimedia Rust · '+action,worker,scope=n)
+    def native_material():
+        import native_media as m
+        source=filedialog.askopenfilename(parent=root,title='Proyecto Rust original',filetypes=[('JSON','*.json')])
+        if not source:return
+        scene=simpledialog.askinteger('Material','Índice de escena (0–15)',minvalue=0,maxvalue=15,parent=root)
+        if scene is None:return
+        obj=simpledialog.askinteger('Material','ID entidad sólida o decoración primitiva',minvalue=1,maxvalue=512,parent=root)
+        if obj is None:return
+        preset=simpledialog.askstring('Material','Preset: stone, metal, wood, plastic o custom',initialvalue='stone',parent=root)
+        if preset is None:return
+        preset=preset.strip().lower()
+        if preset=='custom':
+            metallic=simpledialog.askfloat('Material','Metalizado (0–1)',minvalue=0,maxvalue=1,parent=root)
+            if metallic is None:return
+            roughness=simpledialog.askfloat('Material','Rugosidad (0–1)',minvalue=0,maxvalue=1,parent=root)
+            if roughness is None:return
+        elif preset in m.PRESETS:metallic,roughness=m.PRESETS[preset]
+        else:messagebox.showerror('Material','Preset desconocido',parent=root);return
+        dest=filedialog.asksaveasfilename(parent=root,title='Variante nueva (no sobrescribe)',defaultextension='.json',filetypes=[('JSON','*.json')])
+        if dest:task('Material Rust',lambda:json.dumps(m.export_material(source,dest,scene,obj,metallic,roughness),ensure_ascii=False,indent=2),scope='Rust Engine')
+    button(tool_panel,'Inspeccionar recurso Rust',lambda:native_media_action('inspect'))
+    button(tool_panel,'Transferir GLB / PNG',lambda:native_media_action('transfer'))
+    button(tool_panel,'Crear variante de material',native_material)
+    def native_narrative_window():
+        from native_narrative_ui import open_editor
+        try:n=selected()
+        except ValueError:n=None
+        return open_editor(root,n)
+    button(tool_panel,'Estudio IA y narrativa',native_narrative_window)
+    def native_horror_window():
+        from native_horror_ui import open_editor
+        return open_editor(root)
+    button(tool_panel,'Horror Studio 404',native_horror_window)
+    def native_build_action(action):
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Build Center','Selecciona primero la carpeta Rust Engine.',parent=root);return
+        if not messagebox.askyesno('Código local de confianza','Cargo y el bridge ejecutan código y dependencias con tus permisos. Cargo puede acceder a la red. No es un sandbox; revisa código, Cargo.lock y procedencia antes de autorizar. ¿Continuar?',parent=root):return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para evidencias de compilación')
+        if not parent:return
+        def worker():
+            import native_build as m
+            r=m.generate_lock(engine,parent,trusted=True) if action=='lock' else m.build(engine,parent,action,trusted=True)
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('Build Center · '+action,worker,scope='Rust Engine')
+    def native_export():
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Build Center','Selecciona Rust Engine y compila Release.',parent=root);return
+        source=filedialog.askopenfilename(parent=root,title='Proyecto Rust JSON',filetypes=[('JSON','*.json')])
+        if not source:return
+        title=simpledialog.askstring('Exportación','Título',initialvalue='My 404 Game',parent=root)
+        if title is None:return
+        version=simpledialog.askstring('Exportación','Versión',initialvalue='0.1.0',parent=root)
+        if version is None:return
+        width=simpledialog.askinteger('Exportación','Ancho (640–3840)',initialvalue=1280,minvalue=640,maxvalue=3840,parent=root)
+        if width is None:return
+        height=simpledialog.askinteger('Exportación','Alto (360–2160)',initialvalue=720,minvalue=360,maxvalue=2160,parent=root)
+        if height is None:return
+        fullscreen=messagebox.askyesno('Exportación','¿Pantalla completa?',parent=root)
+        sound=messagebox.askyesno('Exportación','¿Incluir sonido?',parent=root)
+        campaign=messagebox.askyesnocancel('Exportación','¿Campaña completa? Sí: todas las escenas en orden. No: solo escena activa.',parent=root)
+        if campaign is None:return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para juego y evidencias')
+        if not parent:return
+        name=simpledialog.askstring('Exportación','Nombre de carpeta nueva (sin barras)',initialvalue='game-404-export',parent=root)
+        if not name:return
+        import re
+        from pathlib import Path
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}',name):
+            messagebox.showerror('Exportación','Nombre de carpeta inválido.',parent=root);return
+        if not messagebox.askyesno('Exportación local','¿Autorizar el bridge local y la copia del ejecutable Release? El resultado es una candidata sin firma; no autoriza distribución ni acredita una partida.',parent=root):return
+        def worker():
+            import native_build as m
+            cfg=m.settings(title,version,width,height,fullscreen,sound)
+            return json.dumps(m.pack(engine,source,Path(parent)/name,parent,cfg,'campaign' if campaign else 'scene',trusted=True),ensure_ascii=False,indent=2)
+        task('Exportar juego nativo',worker,scope='Rust Engine')
+    def native_verify_export():
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Build Center','Selecciona Rust Engine.',parent=root);return
+        folder=filedialog.askdirectory(parent=root,title='Carpeta del juego exportado, sin jugar todavía')
+        if not folder:return
+        receipt=filedialog.askopenfilename(parent=root,title='report.json de exportación',filetypes=[('JSON','*.json')])
+        if not receipt:return
+        if not messagebox.askyesno('Verificación','¿Autorizar el bridge local para validar el manifiesto y comparar hashes? No ejecuta el juego.',parent=root):return
+        def worker():
+            import native_build as m
+            return json.dumps(m.verify(engine,folder,receipt,trusted=True),ensure_ascii=False,indent=2)
+        task('Verificar paquete nativo',worker,scope='Rust Engine')
+    button(tool_panel,'Generar Cargo.lock',lambda:native_build_action('lock'))
+    button(tool_panel,'Compilar Rust Debug',lambda:native_build_action('debug'))
+    button(tool_panel,'Compilar Rust Release',lambda:native_build_action('release'))
+    button(tool_panel,'Exportar juego nativo',native_export)
+    button(tool_panel,'Verificar paquete nativo',native_verify_export)
+    def native_quality_action(action):
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('OMEGA Native','Selecciona primero Rust Engine.',parent=root);return
+        if action=='inspect':
+            def worker():
+                import native_quality as q
+                return json.dumps(q.inspect(engine),ensure_ascii=False,indent=2)
+            task('OMEGA Native · inspección',worker,scope='Rust Engine');return
+        kind=None;receipt=None
+        if action=='collect':
+            if not messagebox.askyesno('Auditoría nativa','Se ejecutará el recolector Python del motor local y Cargo, con tus permisos, posibles descargas y build scripts. Solo código de confianza. ¿Autorizar?',parent=root):return
+        elif action=='codex':
+            kind=simpledialog.askstring('Tarea Codex','regression, security, performance o release',initialvalue='regression',parent=root)
+            if not kind:return
+            kind=kind.strip().lower()
+        elif action=='guard':
+            if messagebox.askyesno('Evidencias','¿Adjuntar un report.json de una auditoría nativa anterior?',parent=root):
+                receipt=filedialog.askopenfilename(parent=root,title='Recibo OMEGA Native',filetypes=[('JSON','*.json')])
+                if not receipt:return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para evidencias')
+        if not parent:return
+        def worker():
+            import native_quality as q
+            if action=='collect':r=q.collect(engine,parent,trusted=True)
+            elif action=='codex':r=q.handoff(engine,parent,kind)
+            elif action=='guard':r=q.guard_packet(engine,parent,receipt)
+            else:raise ValueError('Acción no permitida')
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('OMEGA Native · '+action,worker,scope='Rust Engine')
+    button(tool_panel,'Auditoría estática Rust',lambda:native_quality_action('inspect'))
+    button(tool_panel,'Ejecutar calidad Rust',lambda:native_quality_action('collect'))
+    button(tool_panel,'Preparar tarea Codex Rust',lambda:native_quality_action('codex'))
+    button(tool_panel,'Preparar evidencia Release Guard',lambda:native_quality_action('guard'))
+    def native_component_action(action):
+        engine=native_state['engine']
+        if action=='requirements':
+            def worker():
+                import native_components as c
+                return json.dumps(c.requirements(engine),ensure_ascii=False,indent=2)
+            task('Componentes 404',worker,scope='Rust Engine');return
+        if native_state['process'] is not None and native_state['process'].poll() is None and action in ('install','restore','detach'):
+            messagebox.showwarning('Componentes','Cierra primero el editor Rust abierto desde esta sesión.',parent=root);return
+        if action=='detach':
+            native_state['engine']=None
+            messagebox.showinfo('Componentes','Motor desconectado de esta sesión. No se eliminan archivos, registros ni proyectos.',parent=root);return
+        source=None;parent=None;ident=None
+        if action=='install':
+            source=filedialog.askopenfilename(parent=root,title='ZIP local original RUST ENGINE 404 STUDIO 1.0 RC1',filetypes=[('ZIP','*.zip')])
+            if not source:return
+            parent=filedialog.askdirectory(parent=root,title='Carpeta donde crear una instalación nueva')
+            if not parent:return
+            if not messagebox.askyesno('Instalación opcional','Solo se admite el ZIP RC1 exacto por SHA-256. Se extraerá una copia nueva de fuentes, sin ejecutar ni instalar Rust/Cargo. No es una distribución certificada. ¿Autorizar?',parent=root):return
+        elif action=='register':
+            if engine is None:
+                messagebox.showinfo('Componentes','Selecciona primero Rust Engine.',parent=root);return
+            if not messagebox.askyesno('Registrar revisión','¿Guardar una instantánea de la ruta y huellas actuales? No copia archivos ni acredita seguridad. Revisa cambios antes de registrar.',parent=root):return
+        elif action=='restore':
+            ident=simpledialog.askstring('Recuperar selección','ID de registro (consulta Versiones Rust registradas)',parent=root)
+            if not ident:return
+            if not messagebox.askyesno('Recuperar selección','Se revalidará la ruta y las huellas registradas. No se restauran archivos ni se ejecutan binarios. ¿Continuar?',parent=root):return
+        def worker():
+            import native_components as c
+            if action=='install':
+                r=c.install_local(source,parent,approved=True)
+                native_state['engine']=c.select_profile(r['id'])
+            elif action=='register':r=c.register(engine)
+            elif action=='list':r=c.list_profiles()
+            elif action=='restore':
+                e=c.select_profile(ident.strip());native_state['engine']=e;r=e.diagnostics()
+            else:raise ValueError('Acción no permitida')
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('Componentes Rust · '+action,worker,scope='Rust Engine')
+    button(tool_panel,'Requisitos componentes 404',lambda:native_component_action('requirements'))
+    button(tool_panel,'Instalar Rust desde ZIP local',lambda:native_component_action('install'))
+    button(tool_panel,'Registrar Rust seleccionado',lambda:native_component_action('register'))
+    button(tool_panel,'Versiones Rust registradas',lambda:native_component_action('list'))
+    button(tool_panel,'Recuperar versión Rust',lambda:native_component_action('restore'))
+    button(tool_panel,'Desconectar Rust',lambda:native_component_action('detach'))
+    def native_acceptance_run():
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Aceptación nativa','Selecciona Rust y compila Release.',parent=root);return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para aceptación (dos paquetes de prueba)')
+        if not parent:return
+        if not messagebox.askyesno('Aceptación RC10','¿Ejecutar el bridge de confianza sobre 35 comprobaciones y crear dos paquetes locales? Puede ocupar espacio en disco. No inicia juegos ni publica. Debe existir Cargo.lock revisado y binarios Release.',parent=root):return
+        def worker():
+            import native_acceptance as a
+            return json.dumps(a.run(engine,parent,trusted=True),ensure_ascii=False,indent=2)
+        task('Aceptación nativa RC10',worker,scope='Rust Engine')
+    button(tool_panel,'Aceptación nativa RC10',native_acceptance_run)
+
+
+
+
+
     def director_window():
         try:
             from director_ui import open_editor
