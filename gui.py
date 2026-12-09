@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo','Auditoría estática Rust','Ejecutar calidad Rust','Preparar tarea Codex Rust','Preparar evidencia Release Guard'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo','Auditoría estática Rust','Ejecutar calidad Rust','Preparar tarea Codex Rust','Preparar evidencia Release Guard','Requisitos componentes 404','Instalar Rust desde ZIP local','Registrar Rust seleccionado','Versiones Rust registradas','Recuperar versión Rust','Desconectar Rust'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -1071,6 +1071,52 @@ def run(smoke=False):
     button(tool_panel,'Ejecutar calidad Rust',lambda:native_quality_action('collect'))
     button(tool_panel,'Preparar tarea Codex Rust',lambda:native_quality_action('codex'))
     button(tool_panel,'Preparar evidencia Release Guard',lambda:native_quality_action('guard'))
+    def native_component_action(action):
+        engine=native_state['engine']
+        if action=='requirements':
+            def worker():
+                import native_components as c
+                return json.dumps(c.requirements(engine),ensure_ascii=False,indent=2)
+            task('Componentes 404',worker,scope='Rust Engine');return
+        if native_state['process'] is not None and native_state['process'].poll() is None and action in ('install','restore','detach'):
+            messagebox.showwarning('Componentes','Cierra primero el editor Rust abierto desde esta sesión.',parent=root);return
+        if action=='detach':
+            native_state['engine']=None
+            messagebox.showinfo('Componentes','Motor desconectado de esta sesión. No se eliminan archivos, registros ni proyectos.',parent=root);return
+        source=None;parent=None;ident=None
+        if action=='install':
+            source=filedialog.askopenfilename(parent=root,title='ZIP local original RUST ENGINE 404 STUDIO 1.0 RC1',filetypes=[('ZIP','*.zip')])
+            if not source:return
+            parent=filedialog.askdirectory(parent=root,title='Carpeta donde crear una instalación nueva')
+            if not parent:return
+            if not messagebox.askyesno('Instalación opcional','Solo se admite el ZIP RC1 exacto por SHA-256. Se extraerá una copia nueva de fuentes, sin ejecutar ni instalar Rust/Cargo. No es una distribución certificada. ¿Autorizar?',parent=root):return
+        elif action=='register':
+            if engine is None:
+                messagebox.showinfo('Componentes','Selecciona primero Rust Engine.',parent=root);return
+            if not messagebox.askyesno('Registrar revisión','¿Guardar una instantánea de la ruta y huellas actuales? No copia archivos ni acredita seguridad. Revisa cambios antes de registrar.',parent=root):return
+        elif action=='restore':
+            ident=simpledialog.askstring('Recuperar selección','ID de registro (consulta Versiones Rust registradas)',parent=root)
+            if not ident:return
+            if not messagebox.askyesno('Recuperar selección','Se revalidará la ruta y las huellas registradas. No se restauran archivos ni se ejecutan binarios. ¿Continuar?',parent=root):return
+        def worker():
+            import native_components as c
+            if action=='install':
+                r=c.install_local(source,parent,approved=True)
+                native_state['engine']=c.select_profile(r['id'])
+            elif action=='register':r=c.register(engine)
+            elif action=='list':r=c.list_profiles()
+            elif action=='restore':
+                e=c.select_profile(ident.strip());native_state['engine']=e;r=e.diagnostics()
+            else:raise ValueError('Acción no permitida')
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('Componentes Rust · '+action,worker,scope='Rust Engine')
+    button(tool_panel,'Requisitos componentes 404',lambda:native_component_action('requirements'))
+    button(tool_panel,'Instalar Rust desde ZIP local',lambda:native_component_action('install'))
+    button(tool_panel,'Registrar Rust seleccionado',lambda:native_component_action('register'))
+    button(tool_panel,'Versiones Rust registradas',lambda:native_component_action('list'))
+    button(tool_panel,'Recuperar versión Rust',lambda:native_component_action('restore'))
+    button(tool_panel,'Desconectar Rust',lambda:native_component_action('detach'))
+
 
 
 

@@ -26,7 +26,7 @@ class NativeBuildTests(unittest.TestCase):
         self.engine.root.mkdir();self.reports=self.root/'reports';self.reports.mkdir()
         self.engine.editor=self.engine.root/'editor';self.engine.bridge=self.engine.root/'bridge'
         for p in (self.engine.editor,self.engine.bridge):
-            p.write_bytes(elf());p.chmod(0o755)
+            p.write_bytes(pe() if os.name=='nt' else elf());p.chmod(0o755)
         self.cfg=m.settings('Demo','1.0',1280,720)
     def test_settings(self):
         for field,value in [('width',True),('height',359),('title','\n'),('version','../bad'),('fullscreen',1)]:

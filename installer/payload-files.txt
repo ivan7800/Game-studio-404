@@ -216,3 +216,6 @@ MANUAL-NATIVE-BUILD-RC7.md
 native_quality.py
 tests/test_native_quality.py
 MANUAL-NATIVE-QUALITY-RC8.md
+native_components.py
+tests/test_native_components.py
+MANUAL-NATIVE-COMPONENTS-RC9.md

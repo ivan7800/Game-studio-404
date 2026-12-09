@@ -12,7 +12,9 @@ COMMANDS = frozenset(('capabilities','demo-project','showcase-project','validate
 MAX_JSON = 1024 * 1024
 
 def _linked(p):
-    return p.is_symlink() or getattr(p, 'is_junction', lambda: False)()
+    if p.is_symlink() or getattr(p, 'is_junction', lambda: False)():return True
+    try:return bool(getattr(p.lstat(),'st_file_attributes',0)&0x400)
+    except FileNotFoundError:return False
 
 def _path(raw, *, file=False, directory=False):
     p = Path(raw).expanduser().absolute()

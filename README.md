@@ -2,6 +2,10 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## Unified Installer & Update Center — RC9 (candidata)
+
+Gestión opcional de Rust: extracción local del ZIP RC1 fijado por SHA-256, registro de versiones y huellas, selección de revisiones anteriores y diagnóstico. No distribuye el ZIP ni ejecuta binarios automáticamente. El actualizador de GAME STUDIO permanece independiente. [Manual RC9](MANUAL-NATIVE-COMPONENTS-RC9.md).
+
 ## OMEGA Intelligence & Quality Center — RC8 (candidata)
 
 Auditoría estática, ejecución autorizada del recolector Rust, verificación de evidencias, prompts Codex y paquete local para revisión de release. No conecta un servicio Release Guard ni certifica GOLD. [Manual RC8](MANUAL-NATIVE-QUALITY-RC8.md).
