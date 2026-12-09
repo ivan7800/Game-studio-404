@@ -210,3 +210,6 @@ native_horror.py
 native_horror_ui.py
 tests/test_native_horror.py
 MANUAL-NATIVE-HORROR-RC6.md
+native_build.py
+tests/test_native_build.py
+MANUAL-NATIVE-BUILD-RC7.md

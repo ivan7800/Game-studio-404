@@ -58,18 +58,21 @@ def _existing_json(raw):
     return p
 
 class Engine:
-    def __init__(self, root):
+    def __init__(self, root, profile='release'):
+        if profile not in ('debug','release'):
+            raise ValueError('Perfil desconocido')
+        self.profile=profile
         self.root=_path(root,directory=True)
         self.manifest=_capabilities(_json_file(self.root/'integration'/'capabilities.json'))
         _path(self.root/'assets',directory=True)
 
     @property
     def bridge(self):
-        return self.root/'target'/'release'/'examples'/('studio_bridge.exe' if os.name=='nt' else 'studio_bridge')
+        return self.root/'target'/self.profile/'examples'/('studio_bridge.exe' if os.name=='nt' else 'studio_bridge')
 
     @property
     def editor(self):
-        return self.root/'target'/'release'/('rust-engine-404.exe' if os.name=='nt' else 'rust-engine-404')
+        return self.root/'target'/self.profile/('rust-engine-404.exe' if os.name=='nt' else 'rust-engine-404')
 
     def diagnostics(self):
         def available(path):

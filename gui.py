@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -975,6 +975,69 @@ def run(smoke=False):
         from native_horror_ui import open_editor
         return open_editor(root)
     button(tool_panel,'Horror Studio 404',native_horror_window)
+    def native_build_action(action):
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Build Center','Selecciona primero la carpeta Rust Engine.',parent=root);return
+        if not messagebox.askyesno('Código local de confianza','Cargo y el bridge ejecutan código y dependencias con tus permisos. Cargo puede acceder a la red. No es un sandbox; revisa código, Cargo.lock y procedencia antes de autorizar. ¿Continuar?',parent=root):return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para evidencias de compilación')
+        if not parent:return
+        def worker():
+            import native_build as m
+            r=m.generate_lock(engine,parent,trusted=True) if action=='lock' else m.build(engine,parent,action,trusted=True)
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('Build Center · '+action,worker,scope='Rust Engine')
+    def native_export():
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Build Center','Selecciona Rust Engine y compila Release.',parent=root);return
+        source=filedialog.askopenfilename(parent=root,title='Proyecto Rust JSON',filetypes=[('JSON','*.json')])
+        if not source:return
+        title=simpledialog.askstring('Exportación','Título',initialvalue='My 404 Game',parent=root)
+        if title is None:return
+        version=simpledialog.askstring('Exportación','Versión',initialvalue='0.1.0',parent=root)
+        if version is None:return
+        width=simpledialog.askinteger('Exportación','Ancho (640–3840)',initialvalue=1280,minvalue=640,maxvalue=3840,parent=root)
+        if width is None:return
+        height=simpledialog.askinteger('Exportación','Alto (360–2160)',initialvalue=720,minvalue=360,maxvalue=2160,parent=root)
+        if height is None:return
+        fullscreen=messagebox.askyesno('Exportación','¿Pantalla completa?',parent=root)
+        sound=messagebox.askyesno('Exportación','¿Incluir sonido?',parent=root)
+        campaign=messagebox.askyesnocancel('Exportación','¿Campaña completa? Sí: todas las escenas en orden. No: solo escena activa.',parent=root)
+        if campaign is None:return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para juego y evidencias')
+        if not parent:return
+        name=simpledialog.askstring('Exportación','Nombre de carpeta nueva (sin barras)',initialvalue='game-404-export',parent=root)
+        if not name:return
+        import re
+        from pathlib import Path
+        if not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}',name):
+            messagebox.showerror('Exportación','Nombre de carpeta inválido.',parent=root);return
+        if not messagebox.askyesno('Exportación local','¿Autorizar el bridge local y la copia del ejecutable Release? El resultado es una candidata sin firma; no autoriza distribución ni acredita una partida.',parent=root):return
+        def worker():
+            import native_build as m
+            cfg=m.settings(title,version,width,height,fullscreen,sound)
+            return json.dumps(m.pack(engine,source,Path(parent)/name,parent,cfg,'campaign' if campaign else 'scene',trusted=True),ensure_ascii=False,indent=2)
+        task('Exportar juego nativo',worker,scope='Rust Engine')
+    def native_verify_export():
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('Build Center','Selecciona Rust Engine.',parent=root);return
+        folder=filedialog.askdirectory(parent=root,title='Carpeta del juego exportado, sin jugar todavía')
+        if not folder:return
+        receipt=filedialog.askopenfilename(parent=root,title='report.json de exportación',filetypes=[('JSON','*.json')])
+        if not receipt:return
+        if not messagebox.askyesno('Verificación','¿Autorizar el bridge local para validar el manifiesto y comparar hashes? No ejecuta el juego.',parent=root):return
+        def worker():
+            import native_build as m
+            return json.dumps(m.verify(engine,folder,receipt,trusted=True),ensure_ascii=False,indent=2)
+        task('Verificar paquete nativo',worker,scope='Rust Engine')
+    button(tool_panel,'Generar Cargo.lock',lambda:native_build_action('lock'))
+    button(tool_panel,'Compilar Rust Debug',lambda:native_build_action('debug'))
+    button(tool_panel,'Compilar Rust Release',lambda:native_build_action('release'))
+    button(tool_panel,'Exportar juego nativo',native_export)
+    button(tool_panel,'Verificar paquete nativo',native_verify_export)
+
 
 
     def director_window():
