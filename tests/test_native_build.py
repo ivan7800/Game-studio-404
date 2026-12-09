@@ -13,6 +13,12 @@ def elf():
     struct.pack_into('<HH',h,16,3,62)
     return bytes(h)
 
+def pe():
+    h=bytearray(90);h[:2]=b'MZ';struct.pack_into('<I',h,60,64)
+    h[64:68]=b'PE\0\0';struct.pack_into('<H',h,68,0x8664)
+    struct.pack_into('<H',h,86,2);h[88:90]=b'\x0b\x02'
+    return bytes(h)
+
 class NativeBuildTests(unittest.TestCase):
     def setUp(self):
         t=tempfile.TemporaryDirectory();self.addCleanup(t.cleanup)
@@ -54,11 +60,12 @@ class NativeBuildTests(unittest.TestCase):
             self.assertEqual(run.call_count,4)
             self.assertTrue(all('--locked' in c.args[-1] and '--release' in c.args[-1] for c in run.call_args_list))
     def test_binary_header(self):
-        if os.name=='nt':self.skipTest('ELF permission check on Linux')
-        with patch.object(m,'target',return_value=('Linux','x86_64')):
-            self.assertEqual(m.binary_info(self.engine.editor)['architecture'],'x86_64')
-            self.engine.editor.write_bytes(b'bad')
-            with self.assertRaises(ValueError):m.binary_info(self.engine.editor)
+        for system,raw in [('Windows',pe()),('Linux',elf())]:
+            self.engine.editor.write_bytes(raw);self.engine.editor.chmod(0o755)
+            with self.subTest(system=system),patch.object(m,'target',return_value=(system,'x86_64')),patch.object(m.os,'access',return_value=True):
+                self.assertEqual(m.binary_info(self.engine.editor)['architecture'],'x86_64')
+                self.engine.editor.write_bytes(b'bad')
+                with self.assertRaises(ValueError):m.binary_info(self.engine.editor)
     def test_destination_protected(self):
         with self.assertRaises(ValueError):m.new_dir(self.engine.root/'game',self.engine)
         with self.assertRaises(ValueError):m.new_dir(self.reports,self.engine)
@@ -84,16 +91,18 @@ class NativeBuildTests(unittest.TestCase):
             r=m.pack(self.engine,src,self.root/'game',self.reports,self.cfg,'scene',trusted=True)
             self.assertEqual(r['status'],'BLOCKED')
     def test_inventory_and_tamper(self):
-        if os.name=='nt':self.skipTest('Linux ELF fixture')
+        windows=os.name=='nt'
+        exe='game-404.exe' if windows else 'game-404'
+        launcher='PLAY.bat' if windows else 'PLAY.sh'
         root=self.root/'game';(root/'assets'/'audio').mkdir(parents=True)
-        for name,data in [('game.json',b'{}'),('game-404',elf()),('PLAY.sh',b'run'),('README-PLAYER.txt',b'readme'),('assets/audio/signal.wav',b'audio')]:
+        for name,data in [('game.json',b'{}'),(exe,pe() if windows else elf()),(launcher,b'run'),('README-PLAYER.txt',b'readme'),('assets/audio/signal.wav',b'audio')]:
             p=root/name;p.write_bytes(data);p.chmod(0o755)
         self.engine.validate_game.return_value={'data':{'resources':['audio/signal.wav'],'settings':self.cfg}}
-        with patch.object(m,'target',return_value=('Linux','x86_64')):
+        with patch.object(m,'target',return_value=('Windows' if windows else 'Linux','x86_64')):
             r=m._bundle_inventory(self.engine,root,trusted=True)
             receipt=self.root/'receipt.json';receipt.write_text(json.dumps({'schema':1,'kind':'native-export','status':'PACKAGE_CHECKS_PASSED','inventory':r}))
             self.assertEqual(m.verify(self.engine,root,receipt,trusted=True)['status'],'PACKAGE_HASHES_MATCH')
-            (root/'PLAY.sh').write_text('tampered')
+            (root/launcher).write_text('tampered')
             with self.assertRaises(ValueError):m.verify(self.engine,root,receipt,trusted=True)
             (root/'extra.txt').write_text('extra')
             with self.assertRaises(ValueError):m._bundle_inventory(self.engine,root,trusted=True)

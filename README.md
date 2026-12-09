@@ -2,6 +2,10 @@
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 
+## OMEGA Intelligence & Quality Center — RC8 (candidata)
+
+Auditoría estática, ejecución autorizada del recolector Rust, verificación de evidencias, prompts Codex y paquete local para revisión de release. No conecta un servicio Release Guard ni certifica GOLD. [Manual RC8](MANUAL-NATIVE-QUALITY-RC8.md).
+
 ## Build & Export Center 404 — OMEGA 3.0 RC7 (candidata)
 
 Compilación local Rust Debug/Release con Cargo --locked, evidencias por etapa, exportación de escena o campaña Release, configuración de ventana y sonido, verificación de inventario y hashes. Requiere autorización explícita y Rust instalado. No certifica ejecución. [Manual RC7](MANUAL-NATIVE-BUILD-RC7.md).

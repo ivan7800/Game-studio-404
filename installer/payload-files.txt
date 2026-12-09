@@ -213,3 +213,6 @@ MANUAL-NATIVE-HORROR-RC6.md
 native_build.py
 tests/test_native_build.py
 MANUAL-NATIVE-BUILD-RC7.md
+native_quality.py
+tests/test_native_quality.py
+MANUAL-NATIVE-QUALITY-RC8.md

@@ -231,7 +231,7 @@ def run(smoke=False):
             'Combat Intelligence':('Abrir Combat Intelligence',),
             'Audio & Atmosphere':('Abrir Audio & Atmosphere',),
             'Game Runtime':('Abrir Game Runtime',),
-            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo'),
+            'Native Engine':('Seleccionar Rust Engine','Diagnóstico Rust','Conectar bridge Rust','Crear demo Rust','Crear THE LAST SIGNAL','Validar proyecto Rust','Validar juego exportado','Abrir editor Rust','Convertir mapa a Rust','Inspeccionar recurso Rust','Transferir GLB / PNG','Crear variante de material','Estudio IA y narrativa','Horror Studio 404','Generar Cargo.lock','Compilar Rust Debug','Compilar Rust Release','Exportar juego nativo','Verificar paquete nativo','Auditoría estática Rust','Ejecutar calidad Rust','Preparar tarea Codex Rust','Preparar evidencia Release Guard'),
             'Game Director':('Abrir Game Director',),
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
@@ -1037,6 +1037,41 @@ def run(smoke=False):
     button(tool_panel,'Compilar Rust Release',lambda:native_build_action('release'))
     button(tool_panel,'Exportar juego nativo',native_export)
     button(tool_panel,'Verificar paquete nativo',native_verify_export)
+    def native_quality_action(action):
+        engine=native_state['engine']
+        if engine is None:
+            messagebox.showinfo('OMEGA Native','Selecciona primero Rust Engine.',parent=root);return
+        if action=='inspect':
+            def worker():
+                import native_quality as q
+                return json.dumps(q.inspect(engine),ensure_ascii=False,indent=2)
+            task('OMEGA Native · inspección',worker,scope='Rust Engine');return
+        kind=None;receipt=None
+        if action=='collect':
+            if not messagebox.askyesno('Auditoría nativa','Se ejecutará el recolector Python del motor local y Cargo, con tus permisos, posibles descargas y build scripts. Solo código de confianza. ¿Autorizar?',parent=root):return
+        elif action=='codex':
+            kind=simpledialog.askstring('Tarea Codex','regression, security, performance o release',initialvalue='regression',parent=root)
+            if not kind:return
+            kind=kind.strip().lower()
+        elif action=='guard':
+            if messagebox.askyesno('Evidencias','¿Adjuntar un report.json de una auditoría nativa anterior?',parent=root):
+                receipt=filedialog.askopenfilename(parent=root,title='Recibo OMEGA Native',filetypes=[('JSON','*.json')])
+                if not receipt:return
+        parent=filedialog.askdirectory(parent=root,title='Carpeta externa para evidencias')
+        if not parent:return
+        def worker():
+            import native_quality as q
+            if action=='collect':r=q.collect(engine,parent,trusted=True)
+            elif action=='codex':r=q.handoff(engine,parent,kind)
+            elif action=='guard':r=q.guard_packet(engine,parent,receipt)
+            else:raise ValueError('Acción no permitida')
+            return json.dumps(r,ensure_ascii=False,indent=2)
+        task('OMEGA Native · '+action,worker,scope='Rust Engine')
+    button(tool_panel,'Auditoría estática Rust',lambda:native_quality_action('inspect'))
+    button(tool_panel,'Ejecutar calidad Rust',lambda:native_quality_action('collect'))
+    button(tool_panel,'Preparar tarea Codex Rust',lambda:native_quality_action('codex'))
+    button(tool_panel,'Preparar evidencia Release Guard',lambda:native_quality_action('guard'))
+
 
 
 
