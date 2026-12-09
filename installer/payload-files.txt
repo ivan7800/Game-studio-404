@@ -202,3 +202,7 @@ MANUAL-UNIFIED-WORLD-RC3.md
 native_media.py
 tests/test_native_media.py
 MANUAL-NATIVE-MEDIA-RC4.md
+native_narrative.py
+native_narrative_ui.py
+tests/test_native_narrative.py
+MANUAL-NATIVE-NARRATIVE-RC5.md
