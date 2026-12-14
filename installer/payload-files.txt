@@ -189,3 +189,12 @@ tests/test_omega_release.py
 tests/omega_browser.py
 AUDITORIA-OMEGA-2.md
 MANUAL-OMEGA-RELEASE.md
+omega_qa.py
+tests/test_omega_qa.py
+OMEGA-2.1-QA.md
+qa_scenarios.py
+tests/test_qa_scenarios.py
+QA-404-SCENARIOS.md
+omega_regression.py
+tests/test_omega_regression.py
+REGRESSION-404.md
