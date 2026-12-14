@@ -230,3 +230,7 @@ framework404/atmosphere.gd
 framework404/horror_fx.gd
 framework404/hud.gd
 framework404/audio_mix.gd
+godot_build.py
+tests/test_godot_build.py
+tests/godot_export_real.py
+BUILD-404.md
