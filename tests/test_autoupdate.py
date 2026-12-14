@@ -26,7 +26,7 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(c.filename,'GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe')
     def test_numeric(self):
         self.assertEqual(au.select([fixture('v1.0.0-rc.9'),fixture('v1.0.0-rc.100'),fixture('v1.0.0-rc.99')], '1.0.0-rc.8').tag,'v1.0.0-rc.100')
-    def test_stable_priority(self):self.assertEqual(au.select([fixture(),fixture('v2.0.0')]).tag,'v2.0.0')
+    def test_stable_priority(self):self.assertEqual(au.select([fixture('v3.0.0-rc.2'),fixture('v3.0.0')],'3.0.0-rc.1').tag,'v3.0.0')
     def test_stable_channel(self):self.assertIsNone(au.select([fixture('v1.1.0-rc.1')],'1.0.0'))
     def test_no_downgrade(self):self.assertIsNone(au.select([fixture('v1.0.0-rc.26'),fixture('v1.0.0-rc.27')]))
     def test_draft(self):self.assertIsNone(au.select([{**fixture(),'draft':True}]))

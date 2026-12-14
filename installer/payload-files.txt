@@ -240,3 +240,5 @@ GODOT-COMMAND-CENTER.md
 ecosystem404.py
 tests/test_ecosystem404.py
 ECOSYSTEM-404.md
+tests/test_rc3_candidate.py
+RC3-ACCEPTANCE.md
