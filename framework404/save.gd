@@ -39,14 +39,20 @@ func _read(path: String) -> Dictionary:
     var file := FileAccess.open(path, FileAccess.READ)
     if file == null or file.get_length() > MAX_BYTES:
         return {}
-    var data: Variant = JSON.parse_string(file.get_as_text())
+    var raw: String = file.get_as_text()
     file.close()
+    var parser := JSON.new()
+    if parser.parse(raw) != OK:
+        return {}
+    var data: Variant = parser.data
     if not data is Dictionary or data.get("schema") != 1 or not data.get("payload") is String:
         return {}
     var payload: String = data.payload
     if data.get("sha256") != payload.sha256_text():
         return {}
-    var body: Variant = JSON.parse_string(payload)
+    if parser.parse(payload) != OK:
+        return {}
+    var body: Variant = parser.data
     if not body is Dictionary or not body.get("state") is Dictionary:
         return {}
     var generation: Variant = body.get("generation")
