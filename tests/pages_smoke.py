@@ -11,11 +11,11 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = "https://github.com/ivan7800/Game-studio-404"
-RELEASE = REPO + "/releases/download/v2.0.0-rc.1/"
+RELEASE = REPO + "/releases/download/v3.0.0-rc.7/"
 ASSETS = {
-    "download-exe": "GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe",
-    "download-exe-secondary": "GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe",
-    "download-zip": "GAME-STUDIO-404-PRO-v2.0.0-rc.1.zip",
+    "download-exe": "GAME-STUDIO-404-PRO-3.0.0-rc.7-Setup-x64.exe",
+    "download-exe-secondary": "GAME-STUDIO-404-PRO-3.0.0-rc.7-Setup-x64.exe",
+    "download-zip": "GAME-STUDIO-404-PRO-v3.0.0-rc.7.zip",
     "download-sha": "SHA256SUMS.txt",
 }
 
@@ -42,7 +42,7 @@ def check(url):
                 try:
                     response = page.goto(url, wait_until="networkidle", timeout=25000)
                     assert response and response.ok
-                    assert "Web 2026-12-06.1" in page.locator("footer").inner_text()
+                    assert "Web 2026-12-14.7" in page.locator("footer").inner_text()
                     break
                 except Exception:
                     if attempt == 9:
@@ -61,8 +61,10 @@ def check(url):
                 assert page.locator(target).is_visible(), target
             for key, filename in ASSETS.items():
                 assert page.locator("#" + key).get_attribute("href") == RELEASE + filename
-            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v2.0.0-rc.1"
-            assert page.locator(".card-link").count() == 6
+            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v3.0.0-rc.7"
+            assert page.locator(".card-link").count() == 9
+            assert "3.0 RC7" in page.locator(".chip").inner_text()
+            assert page.locator("#godot").is_visible() and page.locator("#validation").is_visible()
             # Intercept the external navigation to validate the click target without
             # downloading/executing the EXE or relying on a third-party page layout.
             for link in page.locator("a[href^='https://']").all():
@@ -73,8 +75,9 @@ def check(url):
                     local = ROOT / href[len(prefix):]
                     assert local.is_file(), f'Missing linked manual: {href}'
             selectors = ["#" + key for key in ASSETS] + ["#release-notes"] + [
-                "#manual-" + key for key in ("designer", "canvas", "agents", "quality", "mcp", "projects")
+                "#manual-" + key for key in ("designer", "canvas", "agents", "quality", "mcp", "projects", "godot", "lab", "build")
             ]
+            selectors += ["#qa-results", "#security-results", "#export-results"]
             for selector in selectors:
                 page.goto(url, wait_until="domcontentloaded")
                 link = page.locator(selector)
@@ -84,7 +87,7 @@ def check(url):
                 page.wait_for_url(expected)
                 assert page.url == expected
                 page.unroute("https://github.com/**")
-            print(f"PASS: {width}x{height}, all internal anchors, 4 download controls, release, 6 manuals, image and layout")
+            print(f"PASS: {width}x{height}, all internal anchors, 4 download controls, release, 9 manuals, 3 evidence links, image and layout")
             context.close()
         browser.close()
 
