@@ -12,7 +12,7 @@ import sys
 import tempfile
 import webbrowser
 
-VERSION = '3.0.0-rc.4'
+VERSION = '3.0.0-rc.5'
 ENGINE_COMMIT = '12f7e671c7db48ec2e55f2d1d1e81435d21e82ed'
 UPSTREAM = 'https://github.com/WhiteTowerAI/ohmygame.git'
 HOME = Path(os.environ.get('GAME_STUDIO_HOME', str(Path.home() / 'GAME-STUDIO-404'))).expanduser().resolve()
@@ -204,7 +204,7 @@ def main(argv=None):
     a=sub.add_parser("quality-compare"); a.add_argument("project"); a.add_argument("before"); a.add_argument("after")
     for action in ('publish-inspect','publish-status'):
         sub.add_parser(action).add_argument('project')
-    a=sub.add_parser('publish-prepare'); a.add_argument('project'); a.add_argument('quality_id'); a.add_argument('playtest_id'); a.add_argument('--manual-reviewed',action='store_true')
+    a=sub.add_parser('publish-prepare'); a.add_argument('project'); a.add_argument('quality_id'); a.add_argument('playtest_id'); a.add_argument('--manual-reviewed',action='store_true'); a.add_argument('--bundle',required=True); a.add_argument('--manifest-sha',required=True); a.add_argument('--version',required=True)
     a=sub.add_parser('publish-main'); a.add_argument('project'); a.add_argument('plan_id'); a.add_argument('--confirm-sha',required=True)
     a=sub.add_parser('agent-run'); a.add_argument('project'); a.add_argument('task_id'); a.add_argument('--trust-codex',action='store_true')
     a=sub.add_parser('animate'); a.add_argument('project'); a.add_argument('asset_id'); a.add_argument('columns',type=int); a.add_argument('rows',type=int); a.add_argument('--fps',type=int,default=12); a.add_argument('--count',type=int)
@@ -282,7 +282,7 @@ def main(argv=None):
             if args.action=='publish-inspect': result=publisher.inspect(args.project)
             elif args.action=='publish-status': result=publisher.remote_status(args.project)
             elif args.action=='publish-prepare':
-                result,path=publisher.prepare(args.project,args.quality_id,args.playtest_id,manual_review=args.manual_reviewed); print(path)
+                result,path=publisher.prepare(args.project,args.quality_id,args.playtest_id,manual_review=args.manual_reviewed,bundle=args.bundle,manifest_sha=args.manifest_sha,version=args.version); print(path)
             else:
                 result,path=publisher.publish(args.project,args.plan_id,args.confirm_sha); print(path)
             print(json.dumps(result,ensure_ascii=False,indent=2))

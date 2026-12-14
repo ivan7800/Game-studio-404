@@ -731,6 +731,15 @@ def run(smoke=False):
             task('Quality Gate…',report)
         ttk.Button(win,text='Ejecutar auditoría',command=go).pack(pady=16)
     button(tool_panel,'Quality Gate 404',quality_window)
+    def release_acceptance(parent):
+        bundle=filedialog.askdirectory(parent=parent,title='Paquete de aceptación EVIDENCE-404')
+        if not bundle:return None
+        digest=simpledialog.askstring('RELEASE-GUARD','SHA-256 independiente del manifiesto:',parent=parent)
+        if not digest:return None
+        version=simpledialog.askstring('RELEASE-GUARD','Versión candidata (p. ej. 1.0.0-rc.1):',parent=parent)
+        if not version:return None
+        return {'bundle':bundle,'manifest_sha':digest.strip(),'version':version.strip()}
+
     def publisher_window():
         try: n=selected()
         except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
@@ -747,10 +756,12 @@ def run(smoke=False):
             if not qid:return
             pid=simpledialog.askstring('Playtest','ID del informe Playtest (carpeta UUID):',parent=win)
             if not pid:return
+            acceptance=release_acceptance(win)
+            if acceptance is None:return
             if not messagebox.askyesno('Revisión manual','¿Has revisado campaña, mandos, rendimiento, derechos, procedencia del build, historial saliente y controles no aplicables?',parent=win):return
             win.destroy()
             def prepare():
-                plan,path=publisher.prepare(n,qid.strip(),pid.strip(),manual_review=True)
+                plan,path=publisher.prepare(n,qid.strip(),pid.strip(),manual_review=True,**acceptance)
                 return str(path)+'\n'+json.dumps(plan,ensure_ascii=False,indent=2)
             task('Preparando plan (red)…',prepare)
         def push_plan():
@@ -815,6 +826,10 @@ def run(smoke=False):
                 f=simpledialog.askstring('Build','Carpeta web relativa:',initialvalue='.',parent=win)
                 if f is None:return
                 kw['folder_name']=f
+            if action=='prepare':
+                acceptance=release_acceptance(win)
+                if acceptance is None:return
+                kw.update(acceptance)
             if action=='publish':
                 sha=simpledialog.askstring('Publicación','Introduce SHA completo del plan revisado:',parent=win)
                 if not sha or not messagebox.askyesno('Push','¿Autorizas publicar este commit en main?',parent=win):return
