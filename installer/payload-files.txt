@@ -198,3 +198,6 @@ QA-404-SCENARIOS.md
 omega_regression.py
 tests/test_omega_regression.py
 REGRESSION-404.md
+omega_evidence.py
+tests/test_omega_evidence.py
+EVIDENCE-404.md
