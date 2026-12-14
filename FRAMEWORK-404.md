@@ -1,4 +1,4 @@
-# 404 GAME FRAMEWORK — v0.2.0
+# 404 GAME FRAMEWORK — v0.3.0
 
 Primera biblioteca de componentes GDScript para Godot 4. HEALTH (daño, curación, muerte), INVENTORY (pilas y capacidad), HORROR (cordura y niveles de estrés), QUESTS (progresión ordenada). RefCounted y señales donde corresponde. Son modelos de estado, no sistemas completos de combate, inventario gráfico, IA, audio o guardado. Las variables públicas requieren disciplina del consumidor. No se conectan automáticamente a las escenas existentes.
 
@@ -14,3 +14,9 @@ La fase 7 anterior obtuvo 648/648 pruebas en Windows y Linux y PASS_STARTER_SMOK
 ## Gameplay Systems v0.2.0
 
 COMBAT: alcance y visibilidad aportados por el juego, daño, cooldown y resistencia. AI: política PATROL/CHASE/ATTACK/SEARCH; no incluye navegación ni sensores. SAVE: esquema de snapshot limitado a salud, cordura entera, progreso e inventario; dos slots alternos con checksum, lectura del último válido y recuperación ante corrupción del último. El consumidor debe aplicar/restaurar los valores manualmente. Usar un prefijo user:// único por partida, directorio existente, un solo escritor. No es cifrado, firma, garantía ante corte eléctrico o sandbox. Los componentes no se conectan automáticamente al juego. Las comprobaciones de v0.1.0 siguen incluidas y se añaden 23 comprobaciones nativas. CI anterior: 656/656 por SO, 42/42 por dimensión en ambos sistemas. No se heredan al nuevo commit.
+
+## Player, Physics & Camera v0.3.0
+
+PLAYER-404 incluye una escena reusable CharacterBody3D con cápsula, gravedad, aceleración, salto, sprint, move_and_slide y dos cámaras (primera persona y tercera persona con SpringArm3D). Flechas/WASD; espacio o acción ui_accept para salto; Shift para sprint; V cambia cámara; clic izquierdo captura ratón; Escape libera. InputMap por defecto puede incluir otros dispositivos, no se certifica mando físico. La cámara no gira por mando en esta versión. Los parámetros se pueden editar en el Inspector. No hay escaleras, crouch, animación, natación, combate conectado ni navegación. No se altera la escena starter original.
+
+Abrir res://framework/physics_arena.tscn y ejecutar esa escena con F6 en Godot. Alternativamente: godot --path RUTA_PROYECTO res://framework/physics_arena.tscn. La arena contiene suelo, pared y jugador. Es un laboratorio sencillo, no nivel comercial. QA native: 65 comprobaciones de estado previas más 17 comprobaciones físicas (suelo, movimiento, pared, salto, cámara, sprint); control programado y espera de frames reales. Se ejecuta también en proyectos generados 2D porque la biblioteca completa contiene una escena 3D separada. No equivale a prueba gráfica, de input físico o campaña. El renderizado y la interacción humana quedan pendientes. CI de v0.2.0: 65/65 por dimensión y SO, run 49338534158. Resultados no transferibles a este commit.

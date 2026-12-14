@@ -25,8 +25,9 @@ def main():
             results.append(result)
             (a.output/("framework-"+dim+".json")).write_text(json.dumps(result,indent=2),encoding="utf-8")
             print(dim,result["status"],flush=True)
-            if result.get("components"):
-                print(result["components"]["log"],flush=True)
+            for key in ("components","physics"):
+                if result.get(key):
+                    print(result[key]["log"],flush=True)
     return 0 if all(r["status"]=="PASS_FRAMEWORK_SMOKE" for r in results) else 1
 
 if __name__=="__main__":

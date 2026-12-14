@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://framework/player_3d.tscn" id="1"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(20, 1, 20)
+
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(1, 4, 12)
+
+[sub_resource type="BoxMesh" id="WallMesh"]
+size = Vector3(1, 4, 12)
+
+[node name="PhysicsArena" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Wall" type="StaticBody3D" parent="."]
+position = Vector3(3, 2, 0)
+
+[node name="Collider" type="CollisionShape3D" parent="Wall"]
+shape = SubResource("WallShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Wall"]
+mesh = SubResource("WallMesh")
+
+[node name="Player" parent="." instance=ExtResource("1")]
+position = Vector3(0, 2, 0)
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)

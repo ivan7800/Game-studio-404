@@ -220,3 +220,7 @@ FRAMEWORK-404.md
 framework404/combat.gd
 framework404/enemy.gd
 framework404/save.gd
+framework404/player_3d.gd
+framework404/player_3d.tscn
+framework404/physics_arena.tscn
+framework404/physics_test.gd

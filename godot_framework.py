@@ -9,9 +9,11 @@ import godot_adapter as godot
 import omega_evidence as evidence
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.2.0"
-FILES = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "self_test.gd")
+VERSION = "0.3.0"
+FILES = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "player_3d.gd", "player_3d.tscn", "physics_arena.tscn", "physics_test.gd", "self_test.gd")
 CHECK_COUNT = 65
+PHYSICS_CHECK_COUNT = 17
+COMPONENTS = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "player_3d.gd")
 
 def fingerprint(root):
     h = hashlib.sha256()
@@ -32,13 +34,13 @@ def create(destination, name, dimension):
             (target/filename).write_bytes(evidence.file_bytes(source, filename, 1024*1024))
         godot.require(fingerprint(target)==digest, "Componentes no coinciden")
         (project/"framework-version.json").write_text(json.dumps({
-            "version": VERSION, "sha256": digest, "components": list(FILES[:-1])
+            "version": VERSION, "sha256": digest, "components": list(COMPONENTS)
         },indent=2),encoding="utf-8")
     except (OSError,ValueError):
         shutil.rmtree(project)
         raise
     result.update(framework_version=VERSION,framework_sha256=digest,
-                  components=list(FILES[:-1]),note="Starter con biblioteca reutilizable; no conectada al gameplay.")
+                  components=list(COMPONENTS),note="Starter con biblioteca reutilizable; no conectada al gameplay.")
     return result
 
 def smoke(project, executable=None, *, trusted=False):
@@ -62,7 +64,14 @@ def smoke(project, executable=None, *, trusted=False):
     if (run["exit_code"]==0 and not run["truncated"] and not godot.ERROR.search(run["log"])
             and "404_FRAMEWORK_OK" in lines and f"404_FRAMEWORK_CHECKS:{CHECK_COUNT}:0" in lines
             and fingerprint(framework)==digest):
-        result["status"]="PASS_FRAMEWORK_SMOKE"
+        physics = godot.run_command(exe,["--headless","--path",str(root),"--script",
+                                        "res://framework/physics_test.gd"],root,45)
+        result["physics"]=physics
+        lines = physics["log"].splitlines()
+        if (physics["exit_code"]==0 and not physics["truncated"] and not godot.ERROR.search(physics["log"])
+                and "404_PHYSICS_OK" in lines and f"404_PHYSICS_CHECKS:{PHYSICS_CHECK_COUNT}:0" in lines
+                and fingerprint(framework)==digest):
+            result["status"]="PASS_FRAMEWORK_SMOKE"
     return result
 
 def main(argv=None):

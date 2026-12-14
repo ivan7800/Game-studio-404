@@ -16,7 +16,7 @@ class FrameworkTests(unittest.TestCase):
     def test_create(self):
         r=f.create(self.project,"Demo","2d")
         self.assertEqual(r["status"],"CREATED")
-        self.assertEqual(len(r["components"]),7)
+        self.assertEqual(len(r["components"]),8)
         self.assertEqual(f.fingerprint(self.project/"framework"),r["framework_sha256"])
 
     def test_manifest(self):
