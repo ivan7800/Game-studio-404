@@ -23,7 +23,7 @@ class StaticHandler(http.server.SimpleHTTPRequestHandler):
     def list_directory(self,path):
         self.send_error(403); return None
 
-def run(name, folder='.', entry='index.html', *, trusted=False, executable=None, home=studio.HOME, wait_ms=1500, performance_ms=0):
+def run(name, folder='.', entry='index.html', *, trusted=False, executable=None, home=studio.HOME, wait_ms=1500, performance_ms=0, scenario=None):
     if not trusted: raise ValueError('Autoriza explícitamente la ejecución del juego local.')
     root=studio.project_path(name,home).resolve()
     build=(root/folder).resolve(); target=(build/entry).resolve()
@@ -34,6 +34,9 @@ def run(name, folder='.', entry='index.html', *, trusted=False, executable=None,
     if type(performance_ms)!=int or not 0<=performance_ms<=5000: raise ValueError('Muestra de rendimiento fuera de rango')
     identity,allowed=build_identity.snapshot(root,folder)
     if target.relative_to(build).as_posix() not in allowed: raise ValueError('Entrada HTML no incluida en el conjunto web permitido')
+    if scenario is not None:
+        import qa_scenarios
+        scenario=qa_scenarios.validate(scenario)
     from playwright.sync_api import sync_playwright
     from urllib.parse import quote
     commit=studio.git(['rev-parse','HEAD'],root)
@@ -66,6 +69,8 @@ def run(name, folder='.', entry='index.html', *, trusted=False, executable=None,
                 report['load_ms']=round((time.monotonic()-start)*1000)
                 page.wait_for_timeout(wait_ms)
                 report['title']=page.title(); report['canvas_count']=page.locator('canvas').count()
+                if scenario is not None:
+                    report['scenario']=qa_scenarios.execute(page,scenario,out)
                 if performance_ms:
                     report['performance']=page.evaluate("""duration => new Promise(resolve => {
                       const deltas=[]; let first=null, prev=null, done=false;
@@ -74,7 +79,7 @@ def run(name, folder='.', entry='index.html', *, trusted=False, executable=None,
                       function frame(t){if(done)return;if(first===null)first=t;if(prev!==null)deltas.push(t-prev);prev=t;if(t-first>=duration)finish();else requestAnimationFrame(frame);}requestAnimationFrame(frame);
                     })""",performance_ms)
                 page.screenshot(path=str(out/'desktop.png'),timeout=10000)
-                report['status']='FAIL' if report['errors'] else ('INCONCLUSIVE' if report['blocked_external'] else 'PASS_SMOKE')
+                report['status']='FAIL' if report['errors'] or (scenario is not None and report['scenario']['status']=='FAIL') else ('INCONCLUSIVE' if report['blocked_external'] else ('PASS_SCENARIO' if scenario is not None else 'PASS_SMOKE'))
             finally: browser.close()
     except Exception as e:
         append('errors',e); report['status']='ERROR'
@@ -85,7 +90,7 @@ def run(name, folder='.', entry='index.html', *, trusted=False, executable=None,
             report['end_commit']=studio.git(['rev-parse','HEAD'],root)
             report['end_dirty']=bool(studio.git(['status','--porcelain','--untracked-files=all'],root))
             report['end_build_identity'],_=build_identity.snapshot(root,folder)
-            if report['status']=='PASS_SMOKE' and (report['end_commit']!=commit or report['end_dirty'] or dirty or report['end_build_identity']!=identity): report['status']='INCONCLUSIVE'
+            if report['status'] in {'PASS_SMOKE','PASS_SCENARIO'} and (report['end_commit']!=commit or report['end_dirty'] or dirty or report['end_build_identity']!=identity): report['status']='INCONCLUSIVE'
         except (RuntimeError,OSError,ValueError): report['status']='ERROR'
         studio.write_json(out/'report.json',report)
     return report,out
