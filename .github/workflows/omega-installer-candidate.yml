@@ -1,4 +1,4 @@
-name: OMEGA 3.0 RC1 installer candidate
+name: OMEGA 3.0 RC2 installer candidate
 on:
   pull_request:
     branches: [main]
@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          $candidate = (Select-String -Path studio.py -SimpleMatch "VERSION = '3.0.0-rc.1'") -ne $null
+          $candidate = (Select-String -Path studio.py -SimpleMatch "VERSION = '3.0.0-rc.2'") -ne $null
           "candidate=$($candidate.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - uses: actions/setup-python@v5
         if: steps.version.outputs.candidate == 'true'
@@ -37,9 +37,9 @@ jobs:
         with:
           go-version: '1.23.x'
           cache: false
-      - name: Build native OMEGA 3.0 RC1
+      - name: Build native OMEGA 3.0 RC2
         if: steps.version.outputs.candidate == 'true'
-        run: python installer/build.py "${{ runner.temp }}/GAME-STUDIO-404-PRO-3.0.0-rc.1-Setup-x64.exe"
+        run: python installer/build.py "${{ runner.temp }}/GAME-STUDIO-404-PRO-3.0.0-rc.2-Setup-x64.exe"
       - name: Verify upgrade from published 2.0 RC1 and uninstall on Windows runner
         if: steps.version.outputs.candidate == 'true'
         shell: pwsh
@@ -56,7 +56,7 @@ jobs:
           Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile $sum
           $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64\.exe$' }
           if (!$line -or (Get-FileHash $old -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw '2.0 RC1 checksum mismatch' }
-          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-3.0.0-rc.1-Setup-x64.exe'
+          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-3.0.0-rc.2-Setup-x64.exe'
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
           @('s','n','') | & $old
           if ($LASTEXITCODE -ne 0) { throw '2.0 RC1 installer failed' }
@@ -65,7 +65,7 @@ jobs:
           @('s','s','') | & $setup
           if ($LASTEXITCODE -ne 0) { throw 'OMEGA installer failed' }
           $app = Get-ItemProperty $key
-          if ($app.DisplayVersion -ne '3.0.0-rc.1' -or $app.InstallLocation -eq $first.InstallLocation) { throw 'OMEGA upgrade mismatch' }
+          if ($app.DisplayVersion -ne '3.0.0-rc.2' -or $app.InstallLocation -eq $first.InstallLocation) { throw 'OMEGA upgrade mismatch' }
           $shell = New-Object -ComObject WScript.Shell
           foreach($kind in @('Desktop','Programs')) {
             $link = Join-Path $shell.SpecialFolders.Item($kind) 'GAME STUDIO 404 PRO.lnk'
@@ -106,13 +106,13 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $out = Join-Path $env:RUNNER_TEMP 'candidate-distribution'
           New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item (Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-3.0.0-rc.1-Setup-x64.exe') $out
-          git archive --format=zip --prefix=GAME-STUDIO-404/ -o (Join-Path $out 'GAME-STUDIO-404-PRO-v3.0.0-rc.1.zip') HEAD
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-3.0.0-rc.2-Setup-x64.exe') $out
+          git archive --format=zip --prefix=GAME-STUDIO-404/ -o (Join-Path $out 'GAME-STUDIO-404-PRO-v3.0.0-rc.2.zip') HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
           Get-ChildItem $out -File | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.Name } | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
       - uses: actions/upload-artifact@v4
         if: steps.version.outputs.candidate == 'true'
         with:
-          name: omega-3.0-rc1-candidate
+          name: omega-3.0-rc2-candidate
           path: ${{ runner.temp }}/candidate-distribution/
           if-no-files-found: error

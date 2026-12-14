@@ -20,6 +20,13 @@ def main():
     with tempfile.TemporaryDirectory() as temp:
         project=Path(temp).resolve()/"project"
         godot_framework.create(project,"Build QA","3d")
+        # An explicit export fixture: verify real scene movement at browser startup
+        # without requiring command-line arguments in WebAssembly.
+        script=project/"main.gd"
+        text=script.read_text(encoding="utf-8")
+        text=text.replace('    if "--qa-smoke" in OS.get_cmdline_user_args():','    if OS.has_feature("web") or "--qa-smoke" in OS.get_cmdline_user_args():')
+        text=text.replace('        get_tree().quit(0)','        if not OS.has_feature("web"):\n            get_tree().quit(0)')
+        script.write_text(text,encoding="utf-8")
         godot_build.configure(project)
         for target in godot_build.TARGETS:
             try:
