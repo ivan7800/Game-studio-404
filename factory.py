@@ -108,7 +108,7 @@ def invalidate(r):
         r.pop(key,None)
 
 
-def advance(project,ident,action,*,home=studio.HOME,note='',trusted=False,network=False,kind='',folder_name='.',entry='index.html',confirmation='',chromium=None):
+def advance(project,ident,action,*,home=studio.HOME,note='',trusted=False,network=False,kind='',folder_name='.',entry='index.html',confirmation='',chromium=None,bundle=None,manifest_sha=None,version=None):
     p=folder(project,ident,home)
     with locked(p):
         r=load(project,ident,home); state=r['state']; pending=r['pending']
@@ -151,7 +151,9 @@ def advance(project,ident,action,*,home=studio.HOME,note='',trusted=False,networ
             sha=clean(project,home)
             if sha==r['base']: raise ValueError('Integra y confirma primero un nuevo commit revisado.')
             publisher.ancestor(studio.project_path(project,home),r['base'],sha)
-        if action=='prepare': publisher.evidence(project,r['candidate'],r['quality_id'],r['playtest_id'],home)
+        if action=='prepare':
+            publisher.acceptance_ref(bundle,manifest_sha,version)
+            publisher.evidence(project,r['candidate'],r['quality_id'],r['playtest_id'],home)
         r['pending']={'action':action,'previous_state':state,'at':agents.now()}; save(p,r,'started',operation=action)
         # If any effect raises, keep pending on disk. An explicit recovery is required.
         if action=='approve':
@@ -180,7 +182,7 @@ def advance(project,ident,action,*,home=studio.HOME,note='',trusted=False,networ
             if result['status']=='PASS_SMOKE':
                 publisher.evidence(project,r['candidate'],r['quality_id'],r['playtest_id'],home); r['state']='PLAYTEST_OK'
         elif action=='prepare':
-            plan,path=publisher.prepare(project,r['quality_id'],r['playtest_id'],manual_review=True,home=home)
+            plan,path=publisher.prepare(project,r['quality_id'],r['playtest_id'],manual_review=True,bundle=bundle,manifest_sha=manifest_sha,version=version,home=home)
             r.update(plan_id=path.parent.name,manual_review=note,state='RELEASE_READY')
         elif action=='publish':
             receipt,_=publisher.publish(project,r['plan_id'],confirmation,home=home)
@@ -205,6 +207,8 @@ def main(argv=None):
         if action in ('run-agent','playtest','quality'): a.add_argument('--trusted',action='store_true')
         if action=='quality': a.add_argument('--network',action='store_true')
         if action=='playtest': a.add_argument('--folder',dest='folder_name',default='.'); a.add_argument('--entry',default='index.html'); a.add_argument('--chromium')
+        if action=='prepare':
+            a.add_argument('--bundle',required=True); a.add_argument('--manifest-sha',required=True); a.add_argument('--version',required=True)
         if action=='publish': a.add_argument('--confirm-sha',dest='confirmation',required=True)
     a=vars(p.parse_args(argv)); action=a.pop('action'); project=a.pop('project')
     try:

@@ -6,7 +6,7 @@ class PremiumTests(unittest.TestCase):
     def test_accent(self):self.assertEqual(ui.normalize('  DISEÑO  de   Mundos '),'diseno de mundos')
     def test_search_accent(self):self.assertEqual(ui.find_tools('diseno de mundos',shell.MODULES,{})[0][0],'World Builder')
     def test_action_search(self):self.assertEqual(ui.find_tools('multimedia engine 404',shell.MODULES,{'Asset Studio':['Multimedia Engine 404']})[0][:2],('Asset Studio','Multimedia Engine 404'))
-    def test_empty(self):self.assertEqual(len(ui.find_tools('',shell.MODULES,{})),18)
+    def test_empty(self):self.assertEqual(len(ui.find_tools('',shell.MODULES,{})),19)
     def test_missing(self):self.assertEqual(ui.find_tools('zzzzzzzzzzz',shell.MODULES,{}),[])
     def test_multiple_terms(self):self.assertEqual(ui.find_tools('engine animar',shell.MODULES,{'Asset Studio':['Animar spritesheet']}),[])
     def test_columns(self):self.assertEqual([ui.action_columns(x) for x in (350,570,1049,1050)],[1,2,2,3])

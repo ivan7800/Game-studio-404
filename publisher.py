@@ -99,33 +99,69 @@ def inspect(name,home=studio.HOME):
     return {'project':name,'remote':url,'branch':studio.git(['branch','--show-current'],root),'commit':head(root),'status':studio.git(['status','--short'],root),'unstaged':studio.git(['diff','--no-ext-diff','--stat'],root),'staged':studio.git(['diff','--cached','--no-ext-diff','--stat'],root)}
 
 
-def prepare(name,quality_id,playtest_id,*,manual_review=False,home=studio.HOME):
+def acceptance_ref(bundle, manifest_sha, version):
+    """Explicit, versioned reference; old plans cannot bypass this requirement."""
+    import omega_evidence
+    import omega_release_guard
+    if not isinstance(bundle,(str,Path)) or not str(bundle).strip():
+        raise ValueError('Paquete de aceptación RELEASE-GUARD obligatorio.')
+    if not isinstance(manifest_sha,str) or not re.fullmatch(r'[0-9a-f]{64}',manifest_sha):
+        raise ValueError('SHA-256 independiente del manifiesto obligatorio.')
+    omega_release_guard.version_stage(version)
+    return {'bundle':str(omega_evidence.directory(bundle)), 'manifest_sha256':manifest_sha,'version':version}
+
+
+def checked_acceptance(name,sha,proofs,ref,home):
+    import omega_release_guard
+    if not isinstance(ref,dict) or set(ref)!={'bundle','manifest_sha256','version'}:
+        raise ValueError('Plan sin referencia RELEASE-GUARD; prepara otro plan.')
+    ref=acceptance_ref(ref['bundle'],ref['manifest_sha256'],ref['version'])
+    smoke,digest=load_record(home,'playtests',name,proofs['playtest_id'])
+    if digest!=proofs['playtest_sha256']:
+        raise ValueError('Playtest cambiado durante revisión.')
+    result=omega_release_guard.preflight(name,smoke['build_identity']['folder'],ref['version'],
+                ref['bundle'],ref['manifest_sha256'],proofs['quality_id'],proofs['playtest_id'],home=home)
+    if (result.get('status')!='READY_FOR_HUMAN_REVIEW' or result.get('blockers')!=[]
+            or result.get('commit')!=sha or result.get('project')!=name
+            or result.get('build_sha256')!=smoke['build_identity']['sha256']
+            or result.get('version')!=ref['version']
+            or result.get('manifest_sha256')!=ref['manifest_sha256']
+            or result.get('publisher_evidence')!=proofs):
+        raise ValueError('RELEASE-GUARD bloqueado: '+str(result.get('blockers',[])))
+    return ref
+
+
+def prepare(name,quality_id,playtest_id,*,manual_review=False,bundle=None,manifest_sha=None,version=None,home=studio.HOME):
     if not manual_review: raise ValueError('Confirma revisión manual: campaña, mandos, rendimiento, derechos, procedencia del build, historial saliente y controles no aplicables.')
     root,url=context(name,home); sha=clean_main(root)
     proofs=evidence(name,sha,quality_id,playtest_id,home)
+    acceptance=checked_acceptance(name,sha,proofs,acceptance_ref(bundle,manifest_sha,version),home)
     base=remote_head(root,url)
     ancestor(root,base,sha)
     if base==sha: raise ValueError('El commit ya está en main remoto.')
     if clean_main(root)!=sha: raise ValueError('El commit ha cambiado.')
-    plan={'schema':1,'project':name,'commit':sha,'base':base,'remote':url,'timestamp':now().isoformat(),'manual_review':True,**proofs}
+    plan={'schema':2,'acceptance':acceptance,'project':name,'commit':sha,'base':base,'remote':url,'timestamp':now().isoformat(),'manual_review':True,**proofs}
     out=home/'publish'/name/uuid.uuid4().hex/'report.json'; studio.write_json(out,plan)
     return plan,out
 
 
 def publish(name,plan_id,confirmation,*,home=studio.HOME):
     plan,_=load_record(home,'publish',name,plan_id); recent(plan)
-    if plan.get('schema')!=1 or plan.get('manual_review') is not True: raise ValueError('Plan inválido.')
+    if plan.get('schema')!=2 or plan.get('manual_review') is not True: raise ValueError('Plan antiguo o inválido; prepara otro plan con RELEASE-GUARD.')
     root,url=context(name,home); sha=clean_main(root)
     if plan['remote']!=url or plan['commit']!=sha or confirmation!=sha: raise ValueError('Confirma el SHA completo del plan actual.')
     proofs=evidence(name,sha,plan['quality_id'],plan['playtest_id'],home)
     if any(plan.get(k)!=v for k,v in proofs.items()): raise ValueError('Los informes han cambiado; prepara otro plan.')
+    acceptance=checked_acceptance(name,sha,proofs,plan.get('acceptance'),home)
     base=remote_head(root,url)
     if base!=plan['base']: raise ValueError('main remoto ha cambiado; revisa y prepara otro plan.')
     ancestor(root,base,sha)
     if clean_main(root)!=sha: raise ValueError('El commit ha cambiado.')
+    # Revalidate after remote checks immediately before creating a push receipt.
+    checked_acceptance(name,sha,proofs,acceptance,home)
     # Explicit non-force refspec. Never push other refs, tags, or submodules.
     out=home/'publish'/name/plan_id/'receipt.json'
-    receipt={'project':name,'commit':sha,'remote':url,'base':base,'timestamp':now().isoformat(),'status':'ATTEMPTING'}
+    receipt={'project':name,'acceptance':acceptance,'commit':sha,'remote':url,'base':base,'timestamp':now().isoformat(),'status':'ATTEMPTING'}
     # Exclusive creation prevents simultaneous execution of the same plan.
     with out.open('x',encoding='utf-8') as f: json.dump(receipt,f)
     try:

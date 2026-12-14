@@ -12,7 +12,7 @@ import sys
 import tempfile
 import webbrowser
 
-VERSION = '2.0.0-rc.1'
+VERSION = '3.0.0-rc.7'
 ENGINE_COMMIT = '12f7e671c7db48ec2e55f2d1d1e81435d21e82ed'
 UPSTREAM = 'https://github.com/WhiteTowerAI/ohmygame.git'
 HOME = Path(os.environ.get('GAME_STUDIO_HOME', str(Path.home() / 'GAME-STUDIO-404'))).expanduser().resolve()
@@ -204,7 +204,7 @@ def main(argv=None):
     a=sub.add_parser("quality-compare"); a.add_argument("project"); a.add_argument("before"); a.add_argument("after")
     for action in ('publish-inspect','publish-status'):
         sub.add_parser(action).add_argument('project')
-    a=sub.add_parser('publish-prepare'); a.add_argument('project'); a.add_argument('quality_id'); a.add_argument('playtest_id'); a.add_argument('--manual-reviewed',action='store_true')
+    a=sub.add_parser('publish-prepare'); a.add_argument('project'); a.add_argument('quality_id'); a.add_argument('playtest_id'); a.add_argument('--manual-reviewed',action='store_true'); a.add_argument('--bundle',required=True); a.add_argument('--manifest-sha',required=True); a.add_argument('--version',required=True)
     a=sub.add_parser('publish-main'); a.add_argument('project'); a.add_argument('plan_id'); a.add_argument('--confirm-sha',required=True)
     a=sub.add_parser('agent-run'); a.add_argument('project'); a.add_argument('task_id'); a.add_argument('--trust-codex',action='store_true')
     a=sub.add_parser('animate'); a.add_argument('project'); a.add_argument('asset_id'); a.add_argument('columns',type=int); a.add_argument('rows',type=int); a.add_argument('--fps',type=int,default=12); a.add_argument('--count',type=int)
@@ -212,9 +212,25 @@ def main(argv=None):
     a=sub.add_parser('omega-art',help='Auditoría raster OMEGA'); a.add_argument('art_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-opengame',help='Catálogo y conexión OpenGame'); a.add_argument('og_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-lean',help='Contexto local y evidencias focalizadas'); a.add_argument('lean_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('godot',help='Godot 4: detectar, crear y probar proyectos'); a.add_argument('godot_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('framework',help='Framework 404: crear y comprobar componentes Godot'); a.add_argument('framework_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('build404',help='Exportación Godot y manifiestos de compilación'); a.add_argument('build_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('ecosystem',help='Inventario y conexiones 404'); a.add_argument('ecosystem_args',nargs=argparse.REMAINDER)
     args=parser.parse_args(argv)
     try:
-        if args.action=='omega-lean':
+        if args.action=='ecosystem':
+            import ecosystem404
+            return ecosystem404.main(args.ecosystem_args)
+        elif args.action=='build404':
+            import godot_build
+            return godot_build.main(args.build_args)
+        elif args.action=='framework':
+            import godot_framework
+            return godot_framework.main(args.framework_args)
+        elif args.action=='godot':
+            import godot_adapter
+            return godot_adapter.main(args.godot_args)
+        elif args.action=='omega-lean':
             import lean_context
             return lean_context.main(args.lean_args)
         elif args.action=='omega-opengame':
@@ -266,7 +282,7 @@ def main(argv=None):
             if args.action=='publish-inspect': result=publisher.inspect(args.project)
             elif args.action=='publish-status': result=publisher.remote_status(args.project)
             elif args.action=='publish-prepare':
-                result,path=publisher.prepare(args.project,args.quality_id,args.playtest_id,manual_review=args.manual_reviewed); print(path)
+                result,path=publisher.prepare(args.project,args.quality_id,args.playtest_id,manual_review=args.manual_reviewed,bundle=args.bundle,manifest_sha=args.manifest_sha,version=args.version); print(path)
             else:
                 result,path=publisher.publish(args.project,args.plan_id,args.confirm_sha); print(path)
             print(json.dumps(result,ensure_ascii=False,indent=2))

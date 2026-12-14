@@ -13,6 +13,7 @@ import ai_creator
 import desktop_shell as shell_model
 import desktop_views as views
 import premium_ui as premium
+import godot_center
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
@@ -218,8 +219,9 @@ def run(smoke=False):
         if messagebox.askyesno('Ejecutar código externo', 'Se ejecutará código del motor OhMyGame en tu equipo. Solo continúa si confías en el código y sus dependencias. ¿Continuar?'):task(label,fn)
     def button(parent,label,fn):
         groups={
+            'Godot Center':godot_center.ACTIONS,
             'OMEGA Lab':('Arena · piloto','Bug Hunter · piloto','Balance · piloto','Auditar arte del proyecto','Inspeccionar JSON Game-Anything','Ejecutar Game-Anything (Linux/WSL)','Catálogo OpenGame','Configurar OpenGame MCP','Descubrir OpenGame MCP','Lean · plan de contexto','Lean · fragmento de código','Tema de resultados'),
-            'Proyectos':('Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
+            'Proyectos':('Inventario ecosistema 404','Exportar inventario 404','Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
@@ -235,6 +237,19 @@ def run(smoke=False):
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(action_index[group]);b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//layout_cols,column=index%layout_cols,sticky='ew',padx=3,pady=3);buttons.append(b);action_index[group].append(b)
+    center=godot_center.Center(root,task)
+    for action in godot_center.ACTIONS:
+        button(tool_panel,action,lambda action=action:center.invoke(action))
+    def ecosystem_inventory():
+        import ecosystem404
+        task('Ecosistema 404 · Inventario local',lambda:json.dumps(ecosystem404.inventory(),ensure_ascii=False,indent=2),scope='Cartera local')
+    def ecosystem_snapshot():
+        import ecosystem404
+        path=filedialog.asksaveasfilename(parent=root,title='Exportar inventario local (JSON nuevo)',defaultextension='.json',filetypes=[('JSON','*.json')],initialfile='ecosystem-404.json')
+        if path:
+            task('Ecosistema 404 · Exportar inventario',lambda:json.dumps(ecosystem404.export_snapshot(path),ensure_ascii=False,indent=2),scope='Cartera local')
+    button(tool_panel,'Inventario ecosistema 404',ecosystem_inventory)
+    button(tool_panel,'Exportar inventario 404',ecosystem_snapshot)
     # OMEGA: fixed pilot commands and opt-in integrations; reuse the existing worker queue.
     def omega_pilot(action):
         import omega_console
@@ -716,6 +731,15 @@ def run(smoke=False):
             task('Quality Gate…',report)
         ttk.Button(win,text='Ejecutar auditoría',command=go).pack(pady=16)
     button(tool_panel,'Quality Gate 404',quality_window)
+    def release_acceptance(parent):
+        bundle=filedialog.askdirectory(parent=parent,title='Paquete de aceptación EVIDENCE-404')
+        if not bundle:return None
+        digest=simpledialog.askstring('RELEASE-GUARD','SHA-256 independiente del manifiesto:',parent=parent)
+        if not digest:return None
+        version=simpledialog.askstring('RELEASE-GUARD','Versión candidata (p. ej. 1.0.0-rc.1):',parent=parent)
+        if not version:return None
+        return {'bundle':bundle,'manifest_sha':digest.strip(),'version':version.strip()}
+
     def publisher_window():
         try: n=selected()
         except ValueError as e: messagebox.showerror('Proyecto',str(e)); return
@@ -732,10 +756,12 @@ def run(smoke=False):
             if not qid:return
             pid=simpledialog.askstring('Playtest','ID del informe Playtest (carpeta UUID):',parent=win)
             if not pid:return
+            acceptance=release_acceptance(win)
+            if acceptance is None:return
             if not messagebox.askyesno('Revisión manual','¿Has revisado campaña, mandos, rendimiento, derechos, procedencia del build, historial saliente y controles no aplicables?',parent=win):return
             win.destroy()
             def prepare():
-                plan,path=publisher.prepare(n,qid.strip(),pid.strip(),manual_review=True)
+                plan,path=publisher.prepare(n,qid.strip(),pid.strip(),manual_review=True,**acceptance)
                 return str(path)+'\n'+json.dumps(plan,ensure_ascii=False,indent=2)
             task('Preparando plan (red)…',prepare)
         def push_plan():
@@ -800,6 +826,10 @@ def run(smoke=False):
                 f=simpledialog.askstring('Build','Carpeta web relativa:',initialvalue='.',parent=win)
                 if f is None:return
                 kw['folder_name']=f
+            if action=='prepare':
+                acceptance=release_acceptance(win)
+                if acceptance is None:return
+                kw.update(acceptance)
             if action=='publish':
                 sha=simpledialog.askstring('Publicación','Introduce SHA completo del plan revisado:',parent=win)
                 if not sha or not messagebox.askyesno('Push','¿Autorizas publicar este commit en main?',parent=win):return
@@ -951,6 +981,21 @@ def run(smoke=False):
         for m in modules:
             open_module(m);root.update_idletasks()
             for b in panels[m].winfo_children():assert b.winfo_ismapped(),(m,b.cget('text'))
+        # Exercise real command-center navigation and create callback without launching Godot.
+        from unittest.mock import patch
+        import tempfile
+        from pathlib import Path
+        import time
+        open_module('Godot Center');root.update_idletasks()
+        create_button=next(b for b in panels['Godot Center'].winfo_children() if b.cget('text')=='Crear proyecto con framework')
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(views,'choose',return_value='3d'),patch.object(filedialog,'askdirectory',return_value=tmp),patch.object(simpledialog,'askstring',return_value='Smoke Godot'):
+                create_button.invoke()
+            deadline=time.monotonic()+15
+            while busy and time.monotonic()<deadline:
+                root.update();time.sleep(.02)
+            assert not busy and (Path(tmp)/'Smoke Godot'/'project.godot').is_file()
+            assert 'CREATED' in output.get('1.0','end-1c')
         open_module('Configuración');root.update_idletasks()
         setup_button=next(b for b in panels['Configuración'].winfo_children() if b.cget('text')=='Smart Setup 404')
         setup_button.invoke()

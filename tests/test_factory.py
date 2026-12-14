@@ -29,7 +29,10 @@ class FactoryTests(unittest.TestCase):
     def ready(self):
         self.quality()
         with patch.object(factory.playtest,'run',side_effect=self.smoke): self.action('playtest',trusted=True)
-        with patch.object(publisher,'remote_head',return_value=self.base): return self.action('prepare',note='Revisión completa manual')
+        # Factory delegates the gate; Publisher tests exercise real local bundles.
+        ref={'bundle':str(self.home),'manifest_sha256':'a'*64,'version':'1.0.0-rc.1'}
+        with patch.object(publisher,'remote_head',return_value=self.base),patch.object(publisher,'checked_acceptance',return_value=ref):
+            return self.action('prepare',note='Revisión completa manual',bundle=self.home,manifest_sha='a'*64,version='1.0.0-rc.1')
     def test_create_and_list(self):
         self.assertEqual(self.r['state'],'DRAFT'); self.assertEqual(factory.listing('Demo',self.home)[0]['base'],self.base)
         self.assertFalse(studio.git(['status','--porcelain'],self.root))
@@ -66,6 +69,14 @@ class FactoryTests(unittest.TestCase):
         self.approved(); (self.root/'package.json').write_text('{"scripts":{"test":"node test.js"}}'); self.sha=self.commit('candidate')
         studio.git(['add','package.json'],self.root); studio.git(['-c','user.name=Test','-c','user.email=test@example.invalid','commit','-m','package'],self.root)
         self.action('candidate',note='review'); r=self.action('quality'); self.assertEqual(r['state'],'CANDIDATE')
+    def test_missing_acceptance_blocks_before_pending(self):
+        self.quality()
+        with patch.object(factory.playtest,'run',side_effect=self.smoke):self.action('playtest',trusted=True)
+        with self.assertRaisesRegex(ValueError,'RELEASE-GUARD'):
+            self.action('prepare',note='review')
+        r=factory.load('Demo',self.id,self.home)
+        self.assertEqual(r['state'],'PLAYTEST_OK')
+        self.assertIsNone(r['pending'])
     def test_failed_playtest_stops(self):
         self.quality()
         with patch.object(factory.playtest,'run',return_value=({'status':'FAIL'},self.home/'failed')): r=self.action('playtest',trusted=True)
