@@ -224,3 +224,9 @@ framework404/player_3d.gd
 framework404/player_3d.tscn
 framework404/physics_arena.tscn
 framework404/physics_test.gd
+framework404/dialogue.gd
+framework404/interaction.gd
+framework404/atmosphere.gd
+framework404/horror_fx.gd
+framework404/hud.gd
+framework404/audio_mix.gd

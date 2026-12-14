@@ -9,11 +9,11 @@ import godot_adapter as godot
 import omega_evidence as evidence
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.3.0"
-FILES = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "player_3d.gd", "player_3d.tscn", "physics_arena.tscn", "physics_test.gd", "self_test.gd")
-CHECK_COUNT = 65
+VERSION = "0.4.0"
+FILES = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "player_3d.gd", "player_3d.tscn", "physics_arena.tscn", "physics_test.gd", "dialogue.gd", "interaction.gd", "atmosphere.gd", "horror_fx.gd", "hud.gd", "audio_mix.gd", "self_test.gd")
+CHECK_COUNT = 99
 PHYSICS_CHECK_COUNT = 17
-COMPONENTS = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "player_3d.gd")
+COMPONENTS = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "player_3d.gd", "dialogue.gd", "interaction.gd", "atmosphere.gd", "horror_fx.gd", "hud.gd", "audio_mix.gd")
 
 def fingerprint(root):
     h = hashlib.sha256()

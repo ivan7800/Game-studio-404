@@ -6,6 +6,12 @@ const Quests = preload("res://framework/quests.gd")
 const Combat = preload("res://framework/combat.gd")
 const Enemy = preload("res://framework/enemy.gd")
 const Save = preload("res://framework/save.gd")
+const Dialogue = preload("res://framework/dialogue.gd")
+const Interaction = preload("res://framework/interaction.gd")
+const Atmosphere = preload("res://framework/atmosphere.gd")
+const HorrorFX = preload("res://framework/horror_fx.gd")
+const Hud = preload("res://framework/hud.gd")
+const AudioMix = preload("res://framework/audio_mix.gd")
 var failures: int = 0
 var checks: int = 0
 var deaths: int = 0
@@ -108,6 +114,62 @@ func _initialize() -> void:
     verify(saves.load_latest(prefix).get("generation") == 1, "invalid save preserves slot")
     DirAccess.remove_absolute(ProjectSettings.globalize_path(prefix + ".a.json"))
     DirAccess.remove_absolute(ProjectSettings.globalize_path(prefix + ".b.json"))
+    var dialogue = Dialogue.new()
+    var graph: Dictionary = {
+        "start": {"text": "A door whispers.", "choices": [{"text": "Listen", "next": "end"}]},
+        "end": {"text": "It knows your name.", "choices": []}
+    }
+    verify(dialogue.configure(graph, "start"), "dialogue configure")
+    verify(dialogue.line().text == "A door whispers.", "dialogue first line")
+    verify(not dialogue.choose(9), "invalid choice")
+    verify(not dialogue.close(), "nonterminal close rejected")
+    verify(dialogue.choose(0) and dialogue.current == "end", "dialogue branch")
+    verify(dialogue.close() and dialogue.line().is_empty(), "dialogue finish")
+    verify(not dialogue.configure({"bad": {"text":"bad","choices":[{"text":"x","next":"missing"}]}}, "bad"), "dangling edge")
+
+    var door = Interaction.new()
+    var keys = Inventory.new()
+    verify(door.use(3.0, true, keys) == "OUT_OF_REACH", "door reach")
+    verify(door.use(1.0, false, keys) == "OUT_OF_REACH", "door occlusion")
+    verify(door.use(1.0, true, keys) == "LOCKED", "door locked")
+    keys.add("key")
+    verify(door.use(1.0, true, keys) == "OPENED" and not door.locked, "key unlock")
+    verify(keys.count("key") == 1, "key retained")
+    verify(door.use(1.0, true, keys) == "CLOSED" and not door.opened, "door close")
+    verify(door.use(1.0, true) == "OPENED", "unlocked reopen")
+
+    var atmosphere = Atmosphere.new()
+    verify(not atmosphere.select("unknown"), "unknown weather")
+    verify(atmosphere.select("storm"), "storm selected")
+    atmosphere.tick(0.2)
+    verify(atmosphere.current.x > 0.0 and atmosphere.current.x < 0.85, "smooth transition")
+    atmosphere.tick(-1.0)
+    atmosphere.tick(10.0)
+    verify(atmosphere.current.is_equal_approx(Vector3(0.85, 1.0, 0.3)), "storm settles")
+    verify(atmosphere.select("clear"), "clear selected")
+    atmosphere.tick(10.0)
+    verify(atmosphere.snapshot().rain == 0.0, "rain clears")
+
+    var fx = HorrorFX.new()
+    verify(fx.sample(100.0).vignette == 0.0, "calm fx")
+    verify(fx.sample(0.0).vignette > fx.sample(50.0).vignette, "stress scaling")
+    verify(fx.sample(0.0, true).vignette < fx.sample(0.0).vignette, "reduced effects")
+    verify(fx.sample(-100.0).camera_shake == 0.0, "no forced shake")
+
+    var hud = Hud.new()
+    verify(hud.snapshot(50, 100, 25.0, "Find key").health_ratio == 0.5, "HUD health")
+    verify(hud.snapshot(50, 100, 25.0, "Find key").sanity_ratio == 0.25, "HUD sanity")
+    verify(hud.snapshot(10, 100, 100.0, "").critical, "HUD critical")
+    verify(hud.snapshot(200, 100, -5.0, "").health_ratio == 1.0, "HUD clamp")
+
+    var mix = AudioMix.new()
+    verify(is_equal_approx(mix.gain(0.0, 10.0), 0.0), "audio near")
+    verify(mix.gain(5.0, 10.0) < mix.gain(0.0, 10.0), "audio attenuation")
+    verify(mix.gain(10.0, 10.0) == -80.0, "audio range")
+    verify(mix.set_volume(0.5) and mix.gain(0.0, 10.0) < -5.0, "audio master")
+    mix.muted = true
+    verify(mix.gain(0.0, 10.0) == -80.0, "audio mute")
+    verify(mix.gain(-1.0, 0.0) == -80.0, "audio invalid")
     print("404_FRAMEWORK_CHECKS:" + str(checks) + ":" + str(failures))
     if failures == 0:
         print("404_FRAMEWORK_OK")
