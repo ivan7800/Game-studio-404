@@ -13,6 +13,7 @@ import ai_creator
 import desktop_shell as shell_model
 import desktop_views as views
 import premium_ui as premium
+import godot_center
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
@@ -218,6 +219,7 @@ def run(smoke=False):
         if messagebox.askyesno('Ejecutar código externo', 'Se ejecutará código del motor OhMyGame en tu equipo. Solo continúa si confías en el código y sus dependencias. ¿Continuar?'):task(label,fn)
     def button(parent,label,fn):
         groups={
+            'Godot Center':godot_center.ACTIONS,
             'OMEGA Lab':('Arena · piloto','Bug Hunter · piloto','Balance · piloto','Auditar arte del proyecto','Inspeccionar JSON Game-Anything','Ejecutar Game-Anything (Linux/WSL)','Catálogo OpenGame','Configurar OpenGame MCP','Descubrir OpenGame MCP','Lean · plan de contexto','Lean · fragmento de código','Tema de resultados'),
             'Proyectos':('Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
@@ -235,6 +237,9 @@ def run(smoke=False):
             'Configuración':('Comprobar actualizaciones','Descargar actualización','Instalar actualización','Smart Setup 404','Probar navegador aislado','Probar conexión MCP','Exportar diagnóstico','Comprobar requisitos','Diagnóstico de escritorio','Configurar launcher MCP','Quitar launcher MCP','Copia de configuración','Abrir carpeta de datos')}
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(action_index[group]);b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//layout_cols,column=index%layout_cols,sticky='ew',padx=3,pady=3);buttons.append(b);action_index[group].append(b)
+    center=godot_center.Center(root,task)
+    for action in godot_center.ACTIONS:
+        button(tool_panel,action,lambda action=action:center.invoke(action))
     # OMEGA: fixed pilot commands and opt-in integrations; reuse the existing worker queue.
     def omega_pilot(action):
         import omega_console
@@ -951,6 +956,21 @@ def run(smoke=False):
         for m in modules:
             open_module(m);root.update_idletasks()
             for b in panels[m].winfo_children():assert b.winfo_ismapped(),(m,b.cget('text'))
+        # Exercise real command-center navigation and create callback without launching Godot.
+        from unittest.mock import patch
+        import tempfile
+        from pathlib import Path
+        import time
+        open_module('Godot Center');root.update_idletasks()
+        create_button=next(b for b in panels['Godot Center'].winfo_children() if b.cget('text')=='Crear proyecto con framework')
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(views,'choose',return_value='3d'),patch.object(filedialog,'askdirectory',return_value=tmp),patch.object(simpledialog,'askstring',return_value='Smoke Godot'):
+                create_button.invoke()
+            deadline=time.monotonic()+15
+            while busy and time.monotonic()<deadline:
+                root.update();time.sleep(.02)
+            assert not busy and (Path(tmp)/'Smoke Godot'/'project.godot').is_file()
+            assert 'CREATED' in output.get('1.0','end-1c')
         open_module('Configuración');root.update_idletasks()
         setup_button=next(b for b in panels['Configuración'].winfo_children() if b.cget('text')=='Smart Setup 404')
         setup_button.invoke()

@@ -234,3 +234,6 @@ godot_build.py
 tests/test_godot_build.py
 tests/godot_export_real.py
 BUILD-404.md
+godot_center.py
+tests/test_godot_center.py
+GODOT-COMMAND-CENTER.md

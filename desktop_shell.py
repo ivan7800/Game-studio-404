@@ -15,6 +15,7 @@ MODULES = {
     'Game Designer': ('Diseño de juego', 'Mecánicas, documentación de diseño y estructura de campaña.'),
     'World Builder': ('Diseño de mundos', 'Visual Level Editor 404: habitaciones, relleno, entidades, capas, historial y revisiones.'),
     'Combat Intelligence': ('Combate e IA', 'Diseño y simulación de enemigos y jefes.'),
+    'Godot Center': ('Godot Command Center', 'Crear proyectos 2D/3D, probar el framework, exportar Windows/Linux/Web y verificar evidencias locales.'),
     'Game Runtime': ('Motor de juego', 'Prototipos 2D y exportaciones web verificables.'),
     'Creative Engine': ('Estudio multimedia', 'Planes de recursos, generación OhMyGame y diagnóstico MCP.'),
     'Creative Canvas': ('Tablero creativo', 'Organiza y relaciona recursos del proyecto.'),
@@ -29,7 +30,7 @@ MODULES = {
 }
 GROUPS = (
     ('ESPACIO DE TRABAJO', ('Inicio', 'Proyectos')),
-    ('DISEÑO Y PRODUCCIÓN', ('Game Director','Game Factory','Game Designer','World Builder','Combat Intelligence','Game Runtime')),
+    ('DISEÑO Y PRODUCCIÓN', ('Game Director','Game Factory','Game Designer','World Builder','Combat Intelligence','Game Runtime','Godot Center')),
     ('ARTE Y SONIDO', ('Creative Engine','Creative Canvas','Asset Studio','Audio & Atmosphere')),
     ('INTELIGENCIA Y CALIDAD', ('Agent Engine','Playtest','OMEGA Lab','Quality Gate','GitHub Publisher')),
     ('SISTEMA', ('Configuración',)),
