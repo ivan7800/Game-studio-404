@@ -14,7 +14,7 @@ TITLE = "Godot Command Center"
 ACTIONS = (
     "Detectar Godot", "Crear proyecto con framework", "Probar framework Godot",
     "Configurar exportaciones", "Comprobar plantillas", "Exportar juego",
-    "Verificar compilación", "Comparar pruebas web", "Verificar evidencias",
+    "Verificar compilación", "Comparar pruebas web", "Verificar evidencias", "Crear HORROR LAB", "Probar HORROR LAB",
 )
 
 def render(result):
@@ -132,9 +132,24 @@ class Center:
         if digest is not None:
             self.submit("Verificar evidencias",lambda:omega_evidence.verify(bundle,digest.strip() or None))
 
+    def create_lab(self):
+        parent=self.choose_dir("Carpeta PADRE del nuevo HORROR LAB")
+        if not parent:return
+        name=simpledialog.askstring(TITLE,"Nombre del nuevo proyecto:",parent=self.root,initialvalue="Horror Lab 404")
+        if name:
+            dest=new_path(parent,name)
+            self.submit("Crear HORROR LAB",lambda:godot_framework.create_lab(dest,name))
+
+    def smoke_lab(self):
+        project=self.choose_dir("Proyecto HORROR LAB generado")
+        if not project:return
+        ok,exe=self.executable()
+        if ok and self.consent():
+            self.submit("Probar HORROR LAB",lambda:godot_framework.lab_smoke(project,exe,trusted=True))
+
     def invoke(self, action):
         handlers=dict(zip(ACTIONS,(self.detect,self.create,self.smoke,self.configure,self.templates,self.export,
-                                  self.verify_build,self.compare,self.verify_evidence)))
+                                  self.verify_build,self.compare,self.verify_evidence,self.create_lab,self.smoke_lab)))
         try:
             handlers[action]()
         except (ValueError,OSError) as exc:

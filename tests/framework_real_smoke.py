@@ -28,7 +28,17 @@ def main():
             for key in ("components","physics"):
                 if result.get(key):
                     print(result[key]["log"],flush=True)
-    return 0 if all(r["status"]=="PASS_FRAMEWORK_SMOKE" for r in results) else 1
+        lab=Path(temp).resolve()/"horror-lab"
+        try:
+            godot_framework.create_lab(lab,"Horror Lab QA")
+            result=godot_framework.lab_smoke(lab,a.exe,trusted=True)
+        except (OSError,ValueError,RuntimeError) as exc:
+            result={"status":"ERROR","error":str(exc)}
+        (a.output/"horror-lab.json").write_text(json.dumps(result,indent=2),encoding="utf-8")
+        print("horror-lab",result["status"],flush=True)
+        if result.get("lab"): print(result["lab"]["log"],flush=True)
+        elif result.get("import"): print(result["import"]["log"],flush=True)
+    return 0 if all(r["status"]=="PASS_FRAMEWORK_SMOKE" for r in results) and result["status"]=="PASS_LAB_SMOKE" else 1
 
 if __name__=="__main__":
     sys.exit(main())
