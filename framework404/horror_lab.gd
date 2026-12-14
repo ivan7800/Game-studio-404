@@ -44,7 +44,6 @@ var objectives: Label
 var narrative: Label
 var shade: ColorRect
 var feedback: String = "Find the brass key."
-var queued: String = ""
 var qa_mode: bool = false
 var ended: bool = false
 var checks: int = 0
@@ -176,7 +175,7 @@ func build_ui() -> void:
     narrative.add_theme_color_override("font_color",Color(0.95,0.82,0.56))
     layer.add_child(narrative)
     var help := Label.new()
-    help.text = "WASD / arrows | Mouse | E interact | F attack | 1/2 dialogue | F5 save | F9 load | V camera | Esc release mouse"
+    help.text = "WASD / arrows / left stick | Mouse / right stick | E interact | F attack | 1/2 dialogue | F5 save | F9 load | V camera | Esc release mouse"
     help.position = Vector2(18,500)
     layer.add_child(help)
     var cross := Label.new()
@@ -318,21 +317,13 @@ func load_checkpoint() -> bool:
     feedback = "Checkpoint restored."
     return true
 
-func _unhandled_input(event: InputEvent) -> void:
-    if qa_mode or not event is InputEventKey or not event.pressed or event.echo:
-        return
-    match event.physical_keycode:
-        KEY_E: queued = "use"
-        KEY_F: queued = "attack"
-        KEY_1: queued = "one"
-        KEY_2: queued = "two"
-        KEY_F5: queued = "save"
-        KEY_F9: queued = "load"
-
 func _physics_process(delta: float) -> void:
     if not qa_mode:
-        var action: String = queued
-        queued = ""
+        var action: String = ""
+        for pair in [["f404_use","use"],["f404_attack","attack"],["f404_choice_one","one"],["f404_choice_two","two"],["f404_save","save"],["f404_load","load"]]:
+            if Input.is_action_just_pressed(pair[0]):
+                action = pair[1]
+                break
         match action:
             "use": interact()
             "attack": attack()

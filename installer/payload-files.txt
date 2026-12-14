@@ -248,3 +248,5 @@ framework404/horror_lab.tscn
 tests/test_horror_lab.py
 HORROR-LAB-404.md
 tests/test_godot_launch.py
+framework404/input_404.gd
+tests/dependency_inventory.py

@@ -69,6 +69,32 @@ func _run() -> void:
     player.test_sprint = false
     await frames(30)
     verify(absf(player.velocity.z) < 0.05, "stop forward")
+    # ActionMap bindings and real player processing; simulated input, not a physical pad.
+    verify(InputMap.has_action("f404_forward"), "named movement")
+    verify(is_equal_approx(InputMap.action_get_deadzone("f404_forward"),0.22),"stick deadzone")
+    var axis := InputEventJoypadMotion.new()
+    axis.axis = JOY_AXIS_LEFT_Y
+    axis.axis_value = -1.0
+    verify(InputMap.event_is_action(axis,"f404_forward"),"left stick mapping")
+    var button := InputEventJoypadButton.new()
+    button.button_index = JOY_BUTTON_A
+    button.pressed = true
+    verify(InputMap.event_is_action(button,"f404_jump"),"south face button mapping")
+    button.button_index = JOY_BUTTON_RIGHT_SHOULDER
+    verify(InputMap.event_is_action(button,"f404_attack"),"attack mapping")
+    player.scripted_control = false
+    var x: float = player.position.x
+    Input.action_press("f404_left",0.9)
+    await frames(24)
+    Input.action_release("f404_left")
+    await frames(25)
+    verify(player.position.x < x-0.3,"action drives actual player")
+    var yaw: float = player.rotation.y
+    Input.action_press("f404_look_right",0.8)
+    await frames(24)
+    Input.action_release("f404_look_right")
+    verify(absf(player.rotation.y-yaw)>0.1,"right stick action turns camera")
+    verify(not Input.is_action_pressed("f404_look_right"),"action released")
     print("404_PHYSICS_CHECKS:" + str(checks) + ":" + str(failures))
     if failures == 0:
         print("404_PHYSICS_OK")
