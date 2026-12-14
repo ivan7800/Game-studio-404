@@ -237,3 +237,6 @@ BUILD-404.md
 godot_center.py
 tests/test_godot_center.py
 GODOT-COMMAND-CENTER.md
+ecosystem404.py
+tests/test_ecosystem404.py
+ECOSYSTEM-404.md

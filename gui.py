@@ -221,7 +221,7 @@ def run(smoke=False):
         groups={
             'Godot Center':godot_center.ACTIONS,
             'OMEGA Lab':('Arena · piloto','Bug Hunter · piloto','Balance · piloto','Auditar arte del proyecto','Inspeccionar JSON Game-Anything','Ejecutar Game-Anything (Linux/WSL)','Catálogo OpenGame','Configurar OpenGame MCP','Descubrir OpenGame MCP','Lean · plan de contexto','Lean · fragmento de código','Tema de resultados'),
-            'Proyectos':('Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
+            'Proyectos':('Inventario ecosistema 404','Exportar inventario 404','Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
@@ -240,6 +240,16 @@ def run(smoke=False):
     center=godot_center.Center(root,task)
     for action in godot_center.ACTIONS:
         button(tool_panel,action,lambda action=action:center.invoke(action))
+    def ecosystem_inventory():
+        import ecosystem404
+        task('Ecosistema 404 · Inventario local',lambda:json.dumps(ecosystem404.inventory(),ensure_ascii=False,indent=2),scope='Cartera local')
+    def ecosystem_snapshot():
+        import ecosystem404
+        path=filedialog.asksaveasfilename(parent=root,title='Exportar inventario local (JSON nuevo)',defaultextension='.json',filetypes=[('JSON','*.json')],initialfile='ecosystem-404.json')
+        if path:
+            task('Ecosistema 404 · Exportar inventario',lambda:json.dumps(ecosystem404.export_snapshot(path),ensure_ascii=False,indent=2),scope='Cartera local')
+    button(tool_panel,'Inventario ecosistema 404',ecosystem_inventory)
+    button(tool_panel,'Exportar inventario 404',ecosystem_snapshot)
     # OMEGA: fixed pilot commands and opt-in integrations; reuse the existing worker queue.
     def omega_pilot(action):
         import omega_console
