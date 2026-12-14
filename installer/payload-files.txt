@@ -208,3 +208,12 @@ godot_adapter.py
 tests/test_godot_adapter.py
 tests/godot_real_smoke.py
 GODOT-ENGINE-404.md
+framework404/health.gd
+framework404/inventory.gd
+framework404/horror.gd
+framework404/quests.gd
+framework404/self_test.gd
+godot_framework.py
+tests/test_godot_framework.py
+tests/framework_real_smoke.py
+FRAMEWORK-404.md
