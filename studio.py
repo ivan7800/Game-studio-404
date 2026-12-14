@@ -212,9 +212,13 @@ def main(argv=None):
     a=sub.add_parser('omega-art',help='Auditoría raster OMEGA'); a.add_argument('art_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-opengame',help='Catálogo y conexión OpenGame'); a.add_argument('og_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-lean',help='Contexto local y evidencias focalizadas'); a.add_argument('lean_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('godot',help='Godot 4: detectar, crear y probar proyectos'); a.add_argument('godot_args',nargs=argparse.REMAINDER)
     args=parser.parse_args(argv)
     try:
-        if args.action=='omega-lean':
+        if args.action=='godot':
+            import godot_adapter
+            return godot_adapter.main(args.godot_args)
+        elif args.action=='omega-lean':
             import lean_context
             return lean_context.main(args.lean_args)
         elif args.action=='omega-opengame':

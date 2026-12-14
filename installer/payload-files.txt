@@ -204,3 +204,7 @@ EVIDENCE-404.md
 omega_release_guard.py
 tests/test_omega_release_guard.py
 RELEASE-GUARD-404.md
+godot_adapter.py
+tests/test_godot_adapter.py
+tests/godot_real_smoke.py
+GODOT-ENGINE-404.md

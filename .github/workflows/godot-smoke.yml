@@ -1,0 +1,51 @@
+name: Godot starter smoke
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            asset: Godot_v4.6.1-stable_linux.x86_64.zip
+            sha256: cecd0cb6b55e931318a9d7237dc4197d69ea914966787a454808523626e2789f
+            exe: Godot_v4.6.1-stable_linux.x86_64
+          - os: windows-2022
+            asset: Godot_v4.6.1-stable_win64.exe.zip
+            sha256: 088da0457e2d1f7f8a45e6d4605a42b756ea33b9ccd75059bdbc01bb31c2b40d
+            exe: Godot_v4.6.1-stable_win64_console.exe
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download pinned official Godot and verify SHA-256
+        shell: pwsh
+        env:
+          ASSET: ${{ matrix.asset }}
+          EXPECTED: ${{ matrix.sha256 }}
+        run: |
+          $url = "https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/$env:ASSET"
+          $archive = Join-Path $env:RUNNER_TEMP "godot.zip"
+          Invoke-WebRequest -Uri $url -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $env:EXPECTED) { throw "Godot archive hash mismatch" }
+          Expand-Archive -Path $archive -DestinationPath (Join-Path $env:RUNNER_TEMP "godot")
+      - name: Run real 2D and 3D starters
+        shell: pwsh
+        env:
+          EXE_NAME: ${{ matrix.exe }}
+        run: |
+          $exe = Get-ChildItem (Join-Path $env:RUNNER_TEMP "godot") -Recurse -File | Where-Object { $_.Name -eq $env:EXE_NAME } | Select-Object -First 1
+          if (-not $exe) { throw "Godot executable missing" }
+          if ($IsLinux) { chmod +x $exe.FullName }
+          python tests/godot_real_smoke.py --exe $exe.FullName --output godot-results
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-starters-${{ matrix.os }}
+          path: godot-results/
