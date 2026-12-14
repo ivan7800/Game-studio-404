@@ -250,3 +250,5 @@ HORROR-LAB-404.md
 tests/test_godot_launch.py
 framework404/input_404.gd
 tests/dependency_inventory.py
+tests/dependency_audit_result.py
+tests/test_dependency_audit_result.py

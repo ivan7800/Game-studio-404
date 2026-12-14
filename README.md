@@ -1,6 +1,6 @@
-# GAME-STUDIO-404 · OMEGA EDITION 3.0 RC6 (candidata)
+# GAME-STUDIO-404 · OMEGA EDITION 3.0 RC7 (candidata)
 
-**Candidata en validación, no publicada ni GOLD.** Incluye OMEGA QA 2.1, regresión, evidencias, preflight de release, Godot 4, biblioteca GDScript con 14 componentes, exportación y Command Center. Consulta [estado y aceptación RC1](RC3-ACCEPTANCE.md). Los apartados históricos siguientes describen versiones anteriores; no acreditan esta candidata.
+**Candidata en validación, no publicada ni GOLD.** Incluye OMEGA QA 2.1, regresión, evidencias, preflight de release, Godot 4, biblioteca GDScript con 15 componentes, exportación y Command Center. Consulta [estado y aceptación RC1](RC3-ACCEPTANCE.md). Los apartados históricos siguientes y los antiguos archivos ACCEPTANCE-RESULT.json/QA-RESULTS.txt describen versiones anteriores; no acreditan esta candidata. La auditoría RC6 detectó vulnerabilidades: RC7 actualiza las dependencias y exige una nueva auditoría antes de recomendar distribución.
 
 Centro local de gestión de videojuegos, en castellano. **Candidata de integración a la versión 1.0**, con escritorio e instalación local mediante entorno virtual; no es un fork completo ni un instalador comercial firmado. El motor creativo OhMyGame se instala por separado desde el repositorio oficial. El panel prepara briefs, verifica el contrato MCP por stdio y guarda recursos en revisión. No importa automáticamente proyectos al motor. La CLI MCP de v0.9 permite solicitar generación real a OhMyGame, previa autorización; requiere un proveedor configurado y no incluye modelos ni créditos.
 

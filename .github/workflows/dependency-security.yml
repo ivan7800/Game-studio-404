@@ -8,22 +8,41 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-2022, ubuntu-24.04]
+        python: ['3.11', '3.12']
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-      - run: python -m pip install -r requirements.txt
-      - name: Record actual installed packages and metadata
-        run: python tests/dependency_inventory.py security-results
-      - name: Audit resolved dependencies against known advisories
+          python-version: ${{ matrix.python }}
+      - name: Reproduce isolated installed environment
+        shell: pwsh
         run: |
-          python -m pip install pip-audit==2.10.0
-          python -m pip_audit --no-deps --disable-pip -r security-results/resolved.txt --format json --output security-results/pip-audit.json
+          $ErrorActionPreference = 'Stop'
+          python -m venv "$env:RUNNER_TEMP/studio-audit-runtime"
+          if ($LASTEXITCODE -ne 0) { throw 'runtime venv failed' }
+          $exe = if ($IsWindows) { "$env:RUNNER_TEMP/studio-audit-runtime/Scripts/python.exe" } else { "$env:RUNNER_TEMP/studio-audit-runtime/bin/python" }
+          & $exe -I -m pip install -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw 'runtime install failed' }
+          & $exe tests/dependency_inventory.py security-results
+          if ($LASTEXITCODE -ne 0) { throw 'runtime dependency inventory failed' }
+      - name: Audit in a separate environment
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m venv "$env:RUNNER_TEMP/studio-audit-tool"
+          if ($LASTEXITCODE -ne 0) { throw 'audit venv failed' }
+          $exe = if ($IsWindows) { "$env:RUNNER_TEMP/studio-audit-tool/Scripts/python.exe" } else { "$env:RUNNER_TEMP/studio-audit-tool/bin/python" }
+          & $exe -m pip install pip-audit==2.10.0
+          if ($LASTEXITCODE -ne 0) { throw 'audit tool installation failed' }
+          & $exe -m pip_audit --strict --no-deps --disable-pip -r security-results/resolved.txt --format json --output security-results/pip-audit.json
+          if ($LASTEXITCODE -ne 0) { throw 'Audit returned nonzero; review report' }
+      - name: Reconcile complete audit and print results
+        if: always()
+        run: python tests/dependency_audit_result.py security-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: dependency-audit-${{ matrix.os }}
+          name: dependency-audit-${{ matrix.os }}-py${{ matrix.python }}
           path: security-results/
