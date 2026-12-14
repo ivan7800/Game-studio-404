@@ -9,9 +9,9 @@ import godot_adapter as godot
 import omega_evidence as evidence
 
 ROOT = Path(__file__).resolve().parent
-VERSION = "0.1.0"
-FILES = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "self_test.gd")
-CHECK_COUNT = 42
+VERSION = "0.2.0"
+FILES = ("health.gd", "inventory.gd", "horror.gd", "quests.gd", "combat.gd", "enemy.gd", "save.gd", "self_test.gd")
+CHECK_COUNT = 65
 
 def fingerprint(root):
     h = hashlib.sha256()

@@ -3,6 +3,9 @@ const Health = preload("res://framework/health.gd")
 const Inventory = preload("res://framework/inventory.gd")
 const Horror = preload("res://framework/horror.gd")
 const Quests = preload("res://framework/quests.gd")
+const Combat = preload("res://framework/combat.gd")
+const Enemy = preload("res://framework/enemy.gd")
+const Save = preload("res://framework/save.gd")
 var failures: int = 0
 var checks: int = 0
 var deaths: int = 0
@@ -63,6 +66,48 @@ func _initialize() -> void:
     verify(quests.complete("find_key"), "first quest")
     verify(not quests.complete("find_key"), "no duplicate progression")
     verify(quests.complete("open_door") and quests.finished(), "quest complete")
+    var combat = Combat.new()
+    var target = Health.new()
+    verify(not combat.attack(target, 3.0, true), "range reject")
+    verify(not combat.attack(target, 1.0, false), "occluded reject")
+    verify(combat.attack(target, 1.0, true) and target.current == 80, "attack damage")
+    verify(not combat.attack(target, 1.0, true), "cooldown")
+    combat.tick(0.5)
+    verify(combat.attack(target, 1.0, true) and target.current == 60, "cooldown elapsed")
+    verify(is_equal_approx(combat.stamina, 55.0), "stamina cost")
+    combat.tick(100.0)
+    verify(combat.stamina == 100.0, "stamina cap")
+    verify(not combat.attack(target, -1.0, true), "invalid range")
+    target.damage(100)
+    verify(not combat.attack(target, 1.0, true), "dead target")
+
+    var enemy = Enemy.new()
+    verify(enemy.update(20.0, true, 0.1) == Enemy.State.PATROL, "outside perception")
+    verify(enemy.update(8.0, true, 0.1) == Enemy.State.CHASE, "chase")
+    verify(enemy.update(1.0, true, 0.1) == Enemy.State.ATTACK, "attack")
+    verify(enemy.update(1.0, false, 1.0) == Enemy.State.SEARCH, "lost target")
+    verify(enemy.update(20.0, false, 2.0) == Enemy.State.PATROL, "search timeout")
+    verify(enemy.update(-1.0, true, 0.1) == Enemy.State.PATROL, "invalid perception")
+
+    var saves = Save.new()
+    var prefix: String = "user://framework_qa_" + str(Time.get_ticks_usec())
+    var state: Dictionary = {"health": 70, "sanity": 80, "quest": 1, "inventory": {"key": 2}}
+    verify(saves.load_latest(prefix).is_empty(), "missing save")
+    verify(saves.store(prefix, state), "write first")
+    verify(saves.load_latest(prefix).get("generation") == 1, "read first generation")
+    state.health = 30
+    verify(saves.store(prefix, state), "write second")
+    verify(saves.load_latest(prefix).get("state", {}).get("health") == 30, "read newest")
+    var damaged := FileAccess.open(prefix + ".b.json", FileAccess.WRITE)
+    if damaged != null:
+        damaged.store_string("corrupt")
+        damaged.close()
+    verify(saves.load_latest(prefix).get("state", {}).get("health") == 70, "fallback to previous")
+    state.health = -5
+    verify(not saves.store(prefix, state), "invalid state rejected")
+    verify(saves.load_latest(prefix).get("generation") == 1, "invalid save preserves slot")
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(prefix + ".a.json"))
+    DirAccess.remove_absolute(ProjectSettings.globalize_path(prefix + ".b.json"))
     print("404_FRAMEWORK_CHECKS:" + str(checks) + ":" + str(failures))
     if failures == 0:
         print("404_FRAMEWORK_OK")
