@@ -13,19 +13,19 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import godot_build
 import godot_adapter
 
-def windows(root):
+def windows(root,marker,flag,count=None):
     with tempfile.TemporaryDirectory() as temp:
         log=Path(temp)/"godot.log"
         run=godot_adapter.run_command(str(root/"Game.exe"),
-            ["--headless","--log-file",str(log),"--quit-after","120","--","--qa-smoke"],root,45)
+            ["--headless","--log-file",str(log),"--quit-after","600","--",flag],root,45)
         raw=log.read_bytes()[:2*1024*1024] if log.is_file() else b""
         text=raw.decode("utf-8",errors="replace")
         output=run["log"]+"\n"+text
         passed=(run["exit_code"]==0 and not run["truncated"] and not godot_adapter.ERROR.search(output)
-                and godot_adapter.MARKER in output.splitlines())
+                and marker in output.splitlines() and (count is None or count in output.splitlines()))
         return {"status":"PASS_RUNTIME" if passed else "FAIL_RUNTIME","process":run,"engine_log":text}
 
-def web(root,output):
+def web(root,output,expected,count=None):
     from playwright.sync_api import sync_playwright
     class Handler(SimpleHTTPRequestHandler):
         def log_message(self,*args): pass
@@ -53,7 +53,7 @@ def web(root,output):
                 deadline=time.monotonic()+60
                 while time.monotonic()<deadline:
                     page.wait_for_timeout(250)
-                    if any(godot_adapter.MARKER in m for m in messages):
+                    if any(expected in m for m in messages):
                         marker=True;break
                 if marker:
                     page.wait_for_timeout(1000)
@@ -66,7 +66,7 @@ def web(root,output):
         errors.append(str(exc)[:4000])
     finally:
         server.shutdown();server.server_close();thread.join(timeout=5)
-    passed=marker and visible and not errors and not blocked and not failed and not any(godot_adapter.ERROR.search(m) for m in messages)
+    passed=marker and (count is None or any(count in m for m in messages)) and visible and not errors and not blocked and not failed and not any(godot_adapter.ERROR.search(m) for m in messages)
     return {"status":"PASS_RUNTIME" if passed else "FAIL_RUNTIME","marker":marker,"canvas_visible":visible,
             "console":messages,"page_errors":errors,"blocked":blocked,"failed_requests":failed,
             "note":"Software WebGL in Chromium; not physical GPU or interactive gameplay acceptance."}
@@ -76,6 +76,7 @@ def main():
     p.add_argument("target",choices=("windows","web"))
     p.add_argument("build",type=Path)
     p.add_argument("output",type=Path)
+    p.add_argument("--profile",choices=("starter","lab"),default="starter")
     a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
     root=a.build.resolve()
@@ -83,7 +84,11 @@ def main():
         verification=godot_build.verify(root)
         if verification["target"]!=a.target:
             raise ValueError("Wrong target")
-        result=windows(root) if a.target=="windows" else web(root,a.output)
+        import godot_framework
+        marker="404_LAB_OK" if a.profile=="lab" else godot_adapter.MARKER
+        flag="--qa-lab" if a.profile=="lab" else "--qa-smoke"
+        count=f"404_LAB_CHECKS:{godot_framework.LAB_CHECK_COUNT}:0" if a.profile=="lab" else None
+        result=windows(root,marker,flag,count) if a.target=="windows" else web(root,a.output,marker,count)
         result["verification"]=verification
     except (ValueError,OSError,RuntimeError) as exc:
         result={"status":"ERROR","error":str(exc)}

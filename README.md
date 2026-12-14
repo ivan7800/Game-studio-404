@@ -1,4 +1,4 @@
-# GAME-STUDIO-404 · OMEGA EDITION 3.0 RC3 (candidata)
+# GAME-STUDIO-404 · OMEGA EDITION 3.0 RC4 (candidata)
 
 **Candidata en validación, no publicada ni GOLD.** Incluye OMEGA QA 2.1, regresión, evidencias, preflight de release, Godot 4, biblioteca GDScript con 14 componentes, exportación y Command Center. Consulta [estado y aceptación RC1](RC3-ACCEPTANCE.md). Los apartados históricos siguientes describen versiones anteriores; no acreditan esta candidata.
 

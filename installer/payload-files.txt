@@ -247,3 +247,4 @@ framework404/horror_lab.gd
 framework404/horror_lab.tscn
 tests/test_horror_lab.py
 HORROR-LAB-404.md
+tests/test_godot_launch.py

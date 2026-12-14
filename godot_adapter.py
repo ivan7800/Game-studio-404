@@ -199,6 +199,27 @@ def smoke(project, executable=None, *, trusted=False):
     result["note"] = "Prueba de arranque y movimiento de plantilla. No verifica gráficos, colisiones, mando, exportación ni un juego completo."
     return result
 
+def launch(project, executable=None, *, mode="editor", trusted=False):
+    """Start an explicitly trusted project interactively; no readiness claim."""
+    require(trusted is True, "Autoriza explícitamente el motor y el proyecto")
+    require(mode in ("editor","game"), "Modo inválido")
+    root = evidence.directory(project)
+    require((root/"project.godot").is_file() and not evidence.linked(root/"project.godot"),
+            "Falta project.godot regular")
+    detected = detect(executable)
+    require(detected["status"]=="DETECTED", "Godot no detectado")
+    exe = detected["executable"]
+    version = run_command(exe, ["--version"], root, 15)
+    require(version["exit_code"]==0 and not version["truncated"]
+            and re.search(r"(?m)^4\.\d+(?:\.\d+)?\.",version["log"]), "Se requiere Godot 4")
+    args = [exe,"--path",str(root)]
+    if mode=="editor":
+        args.append("--editor")
+    process = subprocess.Popen(args,cwd=root,stdin=subprocess.DEVNULL,
+                               stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,shell=False)
+    return {"status":"PROCESS_STARTED","mode":mode,"pid":process.pid,"project":str(root),
+            "note":"Proceso iniciado; no confirma que la ventana o el juego funcionen."}
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     sub = p.add_subparsers(dest="action", required=True)
@@ -212,19 +233,22 @@ def main(argv=None):
     q.add_argument("project")
     q.add_argument("--exe")
     q.add_argument("--trust-game", action="store_true")
+    l = sub.add_parser("launch"); l.add_argument("project"); l.add_argument("--exe"); l.add_argument("--mode",choices=("editor","game"),default="editor"); l.add_argument("--trust-game",action="store_true")
     a = p.parse_args(argv)
     try:
         if a.action == "detect":
             result = detect(a.exe)
         elif a.action == "create":
             result = create(a.destination, a.name, a.dimension)
+        elif a.action == "launch":
+            result = launch(a.project,a.exe,mode=a.mode,trusted=a.trust_game)
         else:
             result = smoke(a.project, a.exe, trusted=a.trust_game)
     except (ValueError, OSError, RuntimeError) as exc:
         print(json.dumps({"status":"ERROR","error":str(exc)}, ensure_ascii=True))
         return 2
     print(json.dumps(result, indent=2, ensure_ascii=True))
-    return 0 if result["status"] in {"DETECTED","CREATED","PASS_STARTER_SMOKE"} else 1
+    return 0 if result["status"] in {"DETECTED","CREATED","PASS_STARTER_SMOKE","PROCESS_STARTED"} else 1
 
 if __name__ == "__main__":
     sys.exit(main())

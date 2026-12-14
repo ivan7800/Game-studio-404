@@ -14,7 +14,7 @@ TITLE = "Godot Command Center"
 ACTIONS = (
     "Detectar Godot", "Crear proyecto con framework", "Probar framework Godot",
     "Configurar exportaciones", "Comprobar plantillas", "Exportar juego",
-    "Verificar compilación", "Comparar pruebas web", "Verificar evidencias", "Crear HORROR LAB", "Probar HORROR LAB",
+    "Verificar compilación", "Comparar pruebas web", "Verificar evidencias", "Crear HORROR LAB", "Probar HORROR LAB", "Abrir editor Godot", "Ejecutar juego Godot",
 )
 
 def render(result):
@@ -147,9 +147,17 @@ class Center:
         if ok and self.consent():
             self.submit("Probar HORROR LAB",lambda:godot_framework.lab_smoke(project,exe,trusted=True))
 
+    def launch(self,mode):
+        project=self.choose_dir("Proyecto Godot de confianza")
+        if not project:return
+        ok,exe=self.executable()
+        if ok and self.consent():
+            self.submit("Abrir editor Godot" if mode=="editor" else "Ejecutar juego Godot",
+                        lambda:godot_adapter.launch(project,exe,mode=mode,trusted=True))
+
     def invoke(self, action):
         handlers=dict(zip(ACTIONS,(self.detect,self.create,self.smoke,self.configure,self.templates,self.export,
-                                  self.verify_build,self.compare,self.verify_evidence,self.create_lab,self.smoke_lab)))
+                                  self.verify_build,self.compare,self.verify_evidence,self.create_lab,self.smoke_lab,lambda:self.launch("editor"),lambda:self.launch("game"))))
         try:
             handlers[action]()
         except (ValueError,OSError) as exc:

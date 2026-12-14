@@ -26,6 +26,13 @@ jobs:
           unzip -q -j "$RUNNER_TEMP/templates.tpz" 'templates/linux_release.x86_64' 'templates/windows_release_x86_64.exe' 'templates/web_nothreads_release.zip' -d "$HOME/.local/share/godot/export_templates/4.6.1.stable"
       - name: Export Windows Linux Web and launch Linux build
         run: python tests/godot_export_real.py --exe "$RUNNER_TEMP/engine/Godot_v4.6.1-stable_linux.x86_64" --output export-results
+      - name: Export Horror Lab QA fixtures and launch Linux build
+        run: python tests/godot_export_real.py --profile lab --exe "$RUNNER_TEMP/engine/Godot_v4.6.1-stable_linux.x86_64" --output lab-export-results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-lab-export-qa
+          path: lab-export-results/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,6 +59,10 @@ jobs:
         with:
           name: godot-export-qa
           path: export-results
+      - uses: actions/download-artifact@v4
+        with:
+          name: godot-lab-export-qa
+          path: lab-export-results
       - name: Install Chromium for web runtime
         if: matrix.target == 'web'
         run: |
@@ -59,6 +70,13 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Launch exported package and verify startup marker
         run: python tests/godot_export_runtime.py ${{ matrix.target }} export-results/${{ matrix.target }} runtime-results
+      - name: Launch Horror Lab exported acceptance fixture
+        run: python tests/godot_export_runtime.py ${{ matrix.target }} lab-export-results/${{ matrix.target }} lab-runtime-results --profile lab
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-lab-runtime-${{ matrix.target }}
+          path: lab-runtime-results/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
