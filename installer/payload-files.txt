@@ -201,3 +201,6 @@ REGRESSION-404.md
 omega_evidence.py
 tests/test_omega_evidence.py
 EVIDENCE-404.md
+omega_release_guard.py
+tests/test_omega_release_guard.py
+RELEASE-GUARD-404.md
