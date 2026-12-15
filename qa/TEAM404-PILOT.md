@@ -1,0 +1,3 @@
+# TEAM-404 pinned pilot
+
+Studio 657ed587b7a566108e9921a4325a72544fc635ed; SWARM 0635a37daa75a6c667abd0f5fbcce830d98027d4. Separate QA branch, no changes to PR #8, main, public games or releases. Disposable Git repository uses a deterministic executable fixture named codex, not an actual Codex provider. Real subprocess and isolated clone, actual browser scenario before/after, actual pinned SWARM lexical scan of one tracked JS file, evidence bundle and expected release block, local memory and explicit lesson update. No API credentials, model calls, payments, independent human acceptance or time savings claimed. Workflow results and original artifact must be checked before declaring scoped pass.
