@@ -17,6 +17,7 @@ import production_evidence
 import production_performance
 import production_chaos
 import production_security
+import production_recovery
 import studio
 
 PROTOCOLS=(
@@ -50,7 +51,7 @@ def inspect(project,*,home=studio.HOME):
             "created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "project":project,"local":row["local"],"commit":row["commit"],
             "build_sha256":None,"version":None,"engine_markers":row["engines"],
-            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,"performance_review":None,"chaos_review":None,"source_review":None,
+            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,"performance_review":None,"chaos_review":None,"source_review":None,"recovery_review":None,
             "status":"PENDING_EVALUATION" if clean else "BLOCKED",
             "protocols":protocols,
             "blockers":[] if clean else ["Se requiere checkout local limpio con origen coincidente."],
@@ -191,6 +192,23 @@ def audit_source(project,*,home=studio.HOME):
     result["next_action"]="Revisa los hallazgos, documentos de derechos y dependencias; no publiques recursos sin autorización."
     return result
 
+def review_recovery(project,bundle,manifest_sha,restored,*,home=studio.HOME):
+    result=inspect(project,home=home)
+    require(result["local"]=="CLEAN" and result["status"]=="PENDING_EVALUATION","Checkout local no apto para revisión")
+    review=production_recovery.verify_restored(bundle,manifest_sha,restored,home=home)
+    require(review["project"]==project and review["commit"]==result["commit"],"Copia de otro candidato")
+    after=inspect(project,home=home)
+    require(after["local"]=="CLEAN" and after["commit"]==result["commit"],"El checkout cambió durante la revisión")
+    result["recovery_review"]=review
+    result["limitations"].extend(review["limitations"])
+    for row in result["protocols"]:
+        if row["id"]=="RECOVERY-404":
+            row["note"]="Bytes restaurados coinciden con copia referenciada. Arranque, historial y guardados pendientes."
+        elif row["id"]=="TELEMETRY-404":
+            row["note"]="Recibo local con duración, bytes y alcance; sin telemetría de usuarios."
+    result["next_action"]="Revisa la copia privada y comprueba el arranque en un entorno desechable."
+    return result
+
 def render(report,fmt):
     if fmt=="json":return json.dumps(report,indent=2,ensure_ascii=True,allow_nan=False)+"\n"
     if fmt not in ("md","html"):raise ValueError("Formato no soportado")
@@ -210,6 +228,7 @@ def render(report,fmt):
     measurements=json.dumps(report["performance_review"],indent=2,ensure_ascii=False) if report.get("performance_review") else None
     chaos_details=json.dumps(report["chaos_review"],indent=2,ensure_ascii=False) if report.get("chaos_review") else None
     source_details=json.dumps(report["source_review"],indent=2,ensure_ascii=False) if report.get("source_review") else None
+    recovery_details=json.dumps(report["recovery_review"],indent=2,ensure_ascii=False) if report.get("recovery_review") else None
     if fmt=="html":
         esc=lambda s:html.escape(str(s),quote=True)
         return ("<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">"
@@ -224,7 +243,7 @@ def render(report,fmt):
                 +"".join("<tr>"+"".join("<td>"+esc(p[k])+"</td>" for k in ("id","status","adapter","note"))+"</tr>" for p in report["protocols"])
                 +"</tbody></table><h2>Bloqueos</h2><ul>"
                 +"".join("<li>"+esc(v)+"</li>" for v in report["blockers"])+"</ul><h2>Limitaciones</h2><ul>"
-                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "") + ("<h2>Rendimiento y dispositivos</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(measurements)+"</pre>" if measurements else "")+("<h2>Resistencia web</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(chaos_details)+"</pre>" if chaos_details else "")+("<h2>Seguridad y licencias</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(source_details)+"</pre>" if source_details else "")+"</body></html>\n")
+                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "") + ("<h2>Rendimiento y dispositivos</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(measurements)+"</pre>" if measurements else "")+("<h2>Resistencia web</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(chaos_details)+"</pre>" if chaos_details else "")+("<h2>Seguridad y licencias</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(source_details)+"</pre>" if source_details else "")+("<h2>Recuperación y diagnóstico local</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(recovery_details)+"</pre>" if recovery_details else "")+"</body></html>\n")
     # A JSON indented code block is safe in Markdown and retains exact values.
     lines=["# 404 Production Readiness","","Informe inicial; no autorización de publicación.",""]
     for k,v in summary:lines.extend([k+":","    "+json.dumps(v,ensure_ascii=False),""])
@@ -237,6 +256,7 @@ def render(report,fmt):
     if measurements:lines.extend(["## Rendimiento y dispositivos",""]+["    "+line for line in measurements.splitlines()]+[""])
     if chaos_details:lines.extend(["## Resistencia web",""]+["    "+line for line in chaos_details.splitlines()]+[""])
     if source_details:lines.extend(["## Seguridad y licencias",""]+["    "+line for line in source_details.splitlines()]+[""])
+    if recovery_details:lines.extend(["## Recuperación y diagnóstico local",""]+["    "+line for line in recovery_details.splitlines()]+[""])
     return "\n".join(lines)+"\n"
 
 def export_report(report,output,*,home=studio.HOME):
@@ -255,7 +275,7 @@ def export_report(report,output,*,home=studio.HOME):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
-    for action in ("inspect","review-web","review-evidence","measure-web","chaos-web","audit-source"):
+    for action in ("inspect","review-web","review-evidence","measure-web","chaos-web","audit-source","review-recovery"):
         p=sub.add_parser(action)
         p.add_argument("project");p.add_argument("--output")
         p.add_argument("--trust-checkout",action="store_true",help="Solo repositorios locales y evidencias revisados")
@@ -263,6 +283,8 @@ def main(argv=None):
             for arg in ("folder","version","bundle","manifest_sha","quality_id","playtest_id"):p.add_argument(arg)
         elif action=="review-evidence":
             for arg in ("version","build","bundle","manifest_sha"):p.add_argument(arg)
+        elif action=="review-recovery":
+            for arg in ("bundle","manifest_sha","restored"):p.add_argument(arg)
         elif action in ("measure-web","chaos-web"):
             p.add_argument("profile",type=Path);p.add_argument("--trust-game",action="store_true")
     a=parser.parse_args(argv)
@@ -270,6 +292,7 @@ def main(argv=None):
         require(a.trust_checkout,"Confirma que confías en el checkout y la evidencia con --trust-checkout.")
         if a.action=="inspect":result=inspect(a.project)
         elif a.action=="audit-source":result=audit_source(a.project)
+        elif a.action=="review-recovery":result=review_recovery(a.project,a.bundle,a.manifest_sha,a.restored)
         elif a.action=="review-web":result=review_web(a.project,a.folder,a.version,a.bundle,a.manifest_sha,a.quality_id,a.playtest_id)
         elif a.action=="review-evidence":result=review_evidence(a.project,a.version,a.build,a.bundle,a.manifest_sha)
         else:
