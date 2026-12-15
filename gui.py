@@ -18,6 +18,7 @@ import experience
 import experience_ui
 import production_ui
 import team404_ui
+import simplicity404 as ux
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
@@ -30,7 +31,7 @@ def run(smoke=False):
     style.map('TCombobox',fieldbackground=[('readonly',palette['surface'])],foreground=[('readonly',palette['text'])],selectbackground=[('readonly',palette['surface'])],selectforeground=[('readonly',palette['text'])]); style.configure('TEntry',insertcolor=palette['text'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('TCombobox',bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['text']);style.configure('Vertical.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TScrollbar',background='#30475c',troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c',arrowcolor=palette['muted']);style.configure('Horizontal.TProgressbar',background=palette['accent'],troughcolor=palette['bg'],bordercolor='#30475c',lightcolor='#30475c',darkcolor='#30475c');style.configure('Metric.TFrame',background=palette['surface']);style.configure('MetricCaption.TLabel',background=palette['surface'],foreground=palette['muted']);style.configure('Metric.TLabel',background=palette['surface'])
     shell=ttk.Frame(root,padding=14); shell.pack(fill='both',expand=True)
     header=ttk.Frame(shell,padding=(12,8),style='Header.TFrame');header.pack(fill='x',pady=(0,10));brand=ttk.Frame(header,style='Header.TFrame');brand.pack(side='left')
-    ttk.Label(brand,text='UNIVERSO 404  /  ESTUDIO DE DESARROLLO',style='HeaderBrand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404 | OMEGA LAB',style='Header.TLabel').pack(anchor='w')
+    ttk.Label(brand,text='UNIVERSO 404  /  ESTUDIO DE DESARROLLO',style='HeaderBrand.TLabel').pack(anchor='w');ttk.Label(brand,text='GAME STUDIO 404',style='Header.TLabel').pack(anchor='w')
     ttk.Label(header,text=studio.VERSION+'  |  Local',style='HeaderMuted.TLabel').pack(side='right',anchor='n',pady=8)
     body=ttk.Panedwindow(shell,orient='horizontal'); body.pack(fill='both',expand=True)
     left=ttk.Frame(body,padding=(4,4,12,4)); right=ttk.Frame(body,padding=(12,4,4,4)); body.add(left,weight=0); body.add(right,weight=1)
@@ -42,7 +43,14 @@ def run(smoke=False):
     box=tk.Listbox(project_list,bg=palette['bg'],fg=palette['text'],selectbackground=palette['select'],selectforeground='#ffffff',font=('Segoe UI',10),exportselection=False,height=5,width=29,relief='flat',highlightthickness=1,highlightbackground=palette['border'],highlightcolor=palette['accent']); box.pack(side='left',fill='both',expand=True)
     ps=ttk.Scrollbar(project_list,command=box.yview); ps.pack(side='right',fill='y'); box.configure(yscrollcommand=ps.set)
     summary=tk.StringVar(); ttk.Label(left,textvariable=summary,wraplength=230,style='Muted.TLabel').pack(anchor='w',pady=(0,8))
-    ttk.Separator(left).pack(fill='x',pady=(0,8));ttk.Label(left,text='HERRAMIENTAS AVANZADAS',style='Brand.TLabel').pack(anchor='w')
+    ttk.Separator(left).pack(fill='x',pady=(0,8));ttk.Label(left,text='MODO DE TRABAJO',style='Brand.TLabel').pack(anchor='w')
+    work_mode=tk.StringVar(value='Guiado')
+    mode_picker=ttk.Combobox(left,textvariable=work_mode,values=ux.MODES,state='readonly',width=25);mode_picker.pack(fill='x',pady=(4,4))
+    simple_nav=ttk.Frame(left);simple_nav.pack(fill='x',pady=(0,4))
+    ttk.Button(simple_nav,text='Inicio',command=lambda:open_module('Inicio')).pack(fill='x',pady=2)
+    ttk.Button(simple_nav,text='Asistente de estudio',command=lambda:assistant_dialog()).pack(fill='x',pady=2)
+    ttk.Button(simple_nav,text='¿Cómo funciona?',command=lambda:help_dialog(section.get())).pack(fill='x',pady=2)
+    nav_heading=ttk.Label(left,text='HERRAMIENTAS',style='Brand.TLabel');nav_heading.pack(anchor='w')
     nav_frame=ttk.Frame(left); nav_frame.pack(fill='both',expand=True,pady=4)
     nav=ttk.Treeview(nav_frame,show='tree',selectmode='browse',height=10);nav.column('#0',width=245,minwidth=195,stretch=True);nav.pack(side='left',fill='both',expand=True)
     ns=ttk.Scrollbar(nav_frame,command=nav.yview);ns.pack(side='right',fill='y');nav.configure(yscrollcommand=ns.set);nav.tag_configure('group',foreground=palette['accent'],font=('Segoe UI',9,'bold'));nav.tag_configure('module',font=('Segoe UI',10))
@@ -65,8 +73,9 @@ def run(smoke=False):
     for tag,color in [('local',palette['accent']),('review',palette['warning']),('pending',palette['muted']),('danger',palette['danger'])]:home_tree.tag_configure(tag,foreground=color)
     home_note=ttk.Label(home_panel,text='Selecciona un proyecto. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620);home_note.pack(anchor='w',pady=(4,4))
     shortcuts=ttk.Frame(home_panel);shortcuts.pack(fill='x',pady=(0,8))
-    for i,(m,label) in enumerate((('wizard','Nuevo videojuego'),('Proyectos','Mis proyectos'),('Game Factory','Crear con IA'),('Godot Center','Godot / Probar'),('Quality Gate','Auditar proyecto'),('GitHub Publisher','Publicar videojuego'))):
+    for i,(m,label,hint) in enumerate(ux.HOME):
         shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:start_wizard() if m=='wizard' else open_module(m),style='Accent.TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
+    ttk.Label(home_panel,text='Elige una tarea. Para encontrar otras herramientas, utiliza el asistente o cambia a Profesional.',wraplength=620,style='Muted.TLabel').pack(anchor='w',pady=(0,4))
     tools_status=tk.StringVar(value='');tools_label=ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650);tools_label.pack(anchor='w',pady=(4,0))
     # Allocate bottom controls before the flexible table so compact windows do not clip them.
     tools_label.pack_configure(side='bottom',before=home_tree.master,fill='x');shortcuts.pack_configure(side='bottom',before=home_tree.master);home_note.pack_configure(side='bottom',before=home_tree.master,fill='x')
@@ -82,10 +91,25 @@ def run(smoke=False):
     q=queue.Queue(); buttons=list(shortcuts.winfo_children()); busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False
     def show(s):
         output.configure(state='normal'); output.delete('1.0','end'); output.insert('end',s); output.configure(state='disabled')
+    def apply_mode(event=None):
+        mode=work_mode.get()
+        if mode not in ux.MODES:
+            work_mode.set('Guiado');mode='Guiado'
+        if mode=='Guiado':
+            nav_frame.pack_forget();nav_heading.pack_forget()
+        else:
+            nav_heading.pack(anchor='w');nav_frame.pack(fill='both',expand=True,pady=4)
+            for gid in nav.get_children():nav.item(gid,open=mode=='Experto')
+            if section.get() in modules:nav.see(section.get())
+        if mode=='Experto':
+            tools_label.pack(side='bottom',before=home_tree.master,fill='x')
+        else:tools_label.pack_forget()
+        if section.get() in modules:description.set(ux.guidance(section.get())[0]+' · Consulta ¿Cómo funciona? para ver los pasos.' if mode=='Guiado' else shell_model.MODULES[section.get()][1])
+    mode_picker.bind('<<ComboboxSelected>>',apply_mode)
     def navigate(event=None):
         items=nav.selection()
         if not items or items[0] not in modules:return
-        m=items[0]; section.set(m);section_label.set(shell_model.MODULES[m][0]);description.set(shell_model.MODULES[m][1])
+        m=items[0]; section.set(m);section_label.set(shell_model.MODULES[m][0]);description.set(ux.guidance(m)[0]+' · Consulta ¿Cómo funciona? para ver los pasos.' if work_mode.get()=='Guiado' else shell_model.MODULES[m][1])
         for p in panels.values():p.pack_forget()
         home_panel.pack_forget();output_area.pack_forget()
         panels[m].pack(fill='x')
@@ -94,6 +118,46 @@ def run(smoke=False):
     def open_module(m):
         nav.selection_set(m);nav.see(m);navigate()
     nav.bind('<<TreeviewSelect>>',navigate)
+    def help_dialog(module):
+        title,steps,related=ux.guidance(module)
+        win=tk.Toplevel(root);win.title('Ayuda · '+shell_model.MODULES[module][0]);win.transient(root);win.geometry('660x490');win.minsize(480,360)
+        frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text=title,style='Section.TLabel',wraplength=570).pack(anchor='w',pady=(0,10))
+        for i,line in enumerate(steps,1):
+            ttk.Label(frame,text=f'{i}. {line}',wraplength=570,justify='left').pack(anchor='w',pady=5)
+        ttk.Label(frame,text='Herramientas relacionadas',style='Brand.TLabel').pack(anchor='w',pady=(12,3))
+        def go(m):
+            win.destroy();open_module(m)
+        for m in related:
+            ttk.Button(frame,text=shell_model.MODULES[m][0],command=lambda m=m:go(m)).pack(fill='x',pady=2)
+        ttk.Button(frame,text='Cerrar',command=win.destroy).pack(anchor='e',pady=8)
+        win.bind('<Escape>',lambda e:win.destroy())
+        return win
+    def assistant_dialog():
+        win=tk.Toplevel(root);win.title('Asistente de estudio · 404');win.transient(root);win.geometry('680x570');win.minsize(480,400)
+        frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text='¿Qué quieres conseguir?',style='Section.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Orientador local por reglas. Sugiere herramientas; no ejecuta agentes, no cambia archivos ni publica.',style='Muted.TLabel',wraplength=600).pack(anchor='w',pady=6)
+        ttk.Label(frame,textvariable=context,wraplength=600).pack(anchor='w')
+        goal=tk.Text(frame,height=4,wrap='word',bg=palette['bg'],fg=palette['text'],insertbackground='white');goal.pack(fill='x',pady=8)
+        result=ttk.Frame(frame);result.pack(fill='both',expand=True)
+        error=tk.StringVar();ttk.Label(frame,textvariable=error,wraplength=600).pack(anchor='w')
+        def go(m):
+            win.destroy();open_module(m)
+        def plan():
+            for child in result.winfo_children():child.destroy()
+            try:routes=ux.recommend(goal.get('1.0','end-1c'))
+            except ValueError as e:error.set(str(e));return
+            error.set('Revisa la sugerencia y elige una herramienta.')
+            for m in routes:
+                title,steps,_=ux.guidance(m)
+                ttk.Label(result,text=title,style='Brand.TLabel',wraplength=600).pack(anchor='w',pady=(5,0))
+                ttk.Label(result,text=' · '.join(steps),wraplength=600,justify='left').pack(anchor='w')
+                ttk.Button(result,text='Ir a '+shell_model.MODULES[m][0],command=lambda m=m:go(m)).pack(anchor='w',pady=3)
+        ttk.Button(frame,text='Preparar orientación',command=plan,style='Accent.TButton').pack(anchor='w',before=result)
+        win.bind('<Escape>',lambda e:win.destroy());goal.focus_set()
+        win.ux_fields={'goal':goal,'plan':plan,'result':result,'error':error}
+        return win
     def context_update():
         record=next((p for p in data['projects'] if p['project']==active),None)
         context.set('Proyecto: '+active+'  ·  '+shell_model.STATUS_LABELS.get(record['status'],record['status']) if record else 'Ningún proyecto seleccionado')
@@ -997,9 +1061,19 @@ def run(smoke=False):
             messagebox.showwarning('Operación activa','Espera a que termine la operación antes de cerrar.',parent=root); return
         root.destroy()
     root.protocol('WM_DELETE_WINDOW',close)
-    refresh_safe(); open_module('Inicio'); show('Selecciona un módulo y una operación. Los resultados permanecerán aquí hasta la siguiente operación.'); poll()
+    refresh_safe(); open_module('Inicio'); apply_mode(); show('Selecciona un módulo y una operación. Los resultados permanecerán aquí hasta la siguiente operación.'); poll()
     if smoke:
         root.update()
+        assert work_mode.get()=='Guiado' and not nav_frame.winfo_ismapped()
+        assert len(shortcuts.winfo_children())==6
+        dialog=assistant_dialog();root.update()
+        dialog.ux_fields['goal'].insert('1.0','Mejorar criaturas, niebla y escenarios')
+        dialog.ux_fields['plan']();root.update()
+        recommendation=next(b for b in dialog.ux_fields['result'].winfo_children() if isinstance(b,ttk.Button) and b.cget('text')=='Ir a Estudio multimedia')
+        recommendation.invoke();root.update();assert section.get()=='Creative Engine' and not busy
+        helpwin=help_dialog('Creative Engine');root.update();assert helpwin.winfo_ismapped();helpwin.destroy()
+        work_mode.set('Profesional');apply_mode();root.update();assert nav_frame.winfo_ismapped()
+        work_mode.set('Experto');apply_mode();root.update();assert all(nav.item(g,'open') for g in nav.get_children())
         # Exercise all navigation pages without running external commands.
         for m in modules:
             open_module(m);root.update_idletasks()
