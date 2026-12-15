@@ -2,6 +2,7 @@ import {catalog} from './core.mjs';
 import * as d from './director-core.mjs';
 import * as i from './intelligence-core.mjs';
 import * as p from './production-core.mjs';
+import * as w from './workspace-core.mjs';
 const $=id=>document.getElementById(id),key='gs404.creative-production.v1';
 let studio=d.fresh(),refs=[],plan={schema:1,items:[]},writable=true,variantData=null,packData=null,requestData=null,gateData=null,animation=null,bitmap=null,source=null,token=0,timer=null,frame=0;
 const status=t=>{$('status').textContent=t};
@@ -31,7 +32,7 @@ $('exportRequest').onclick=()=>{if(requestData)download('manual-provider-request
 for(const k of ['axis','count','extra'])$(k).oninput=()=>{variantData=null;$('variantOutput').value='';$('exportVariants').disabled=true};
 $('character').onchange=()=>{packData=null;$('packOutput').value='';$('exportPack').disabled=true};
 for(const k of ['provider','currency','ceiling','quantity','providerNotes'])$(k).oninput=()=>{requestData=null;$('requestOutput').value='';$('exportRequest').disabled=true};
-$('gate').onclick=guard(()=>{const project=current();if(!project)throw Error('Selecciona proyecto');if(!writable)throw Error('Plan local no verificable');gateData=p.gate(studio,plan,project.id,d.technical);$('gateOutput').textContent=JSON.stringify(gateData,null,2);$('exportGate').disabled=false});
+$('gate').onclick=guard(()=>{const project=current();if(!project)throw Error('Selecciona proyecto');if(!writable)throw Error('Plan local no verificable');const saved=localStorage.getItem(w.keys.acceptance),reviews=saved?JSON.parse(saved):{schema:1,items:[]};gateData=w.integratedGate(studio,plan,project.id,reviews,p,d);$('gateOutput').textContent=JSON.stringify(gateData,null,2);$('exportGate').disabled=false});
 $('exportGate').onclick=()=>{if(gateData)download('visual-release-preflight-404.json',gateData)};
 function pause(){if(timer!==null)clearInterval(timer);timer=null;$('pause').disabled=true;$('play').disabled=!animation}
 function clearAnimation(){pause();animation=null;for(const k of ['play','pause','step','exportAnimation'])$(k).disabled=true;$('animationResult').textContent='';$('frameLabel').textContent='';$('preview').getContext('2d').clearRect(0,0,256,256)}
@@ -42,4 +43,6 @@ for(const k of ['cols','rows','frames','fps'])$(k).oninput=clearAnimation;
 $('play').onclick=()=>{if(!animation||timer!==null)return;timer=setInterval(()=>{frame=(frame+1)%animation.analysis.count;draw()},1000/animation.fps);$('pause').disabled=false;$('play').disabled=true};
 $('pause').onclick=pause;$('step').onclick=()=>{pause();if(animation){frame=(frame+1)%animation.analysis.count;draw()}};
 $('exportAnimation').onclick=()=>{if(animation)download('animation-inspection-404.json',animation)};
+$('acceptAnimation').onclick=guard(()=>{const [project,j]=need();if(!animation)throw Error('Inspecciona la hoja PNG real primero');const raw=localStorage.getItem(w.keys.acceptance),reviews=raw?JSON.parse(raw):{schema:1,items:[]};const latestRaw=localStorage.getItem(w.keys.studio);const latest=d.validateStudio(JSON.parse(latestRaw),catalog,d.types);const item=w.animationReview(latest,project.id,j.id,animation,$('producer').value,$('reviewer').value,$('animationNote').value,$('animationChecked').checked,p,d);localStorage.setItem(w.keys.acceptance,JSON.stringify(w.setReview(reviews,item,latest,p,d)));gateData=null;$('exportGate').disabled=true;$('gateOutput').textContent='';status('Revisión declarada registrada; independencia no autenticada. Recarga antes del preflight si has modificado el proyecto.')});
+window.addEventListener('storage',e=>{if([w.keys.studio,w.keys.plan,w.keys.acceptance].includes(e.key)){gateData=null;$('exportGate').disabled=true;$('gate').disabled=true;status('Datos modificados en otra pestaña. Recarga antes de evaluar el preflight.')}});
 window.addEventListener('pagehide',()=>{pause();bitmap?.close()});refresh();

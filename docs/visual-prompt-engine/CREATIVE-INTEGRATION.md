@@ -1,0 +1,11 @@
+# CREATIVE INTEGRATION & QUALITY — 404 · v0.5.0 ALPHA
+
+Desde la raíz del checkout, `python -m http.server 8765 --bind 127.0.0.1 --directory docs`; abrir http://127.0.0.1:8765/visual-prompt-engine/workspace.html .
+
+Centro unificado, temas oscuro/claro/ámbar, navegación persistente, estado por proyecto y duplicación de la última biblia (sin encargos ni evidencias). Copia JSON integral del espacio artístico local: estudio, miniaturas, plan, borrador y registros de animación. Al restaurar se validan estructuras y se reinician aprobaciones/evidencias de encargos y revisiones de animación. No incluye originales ni credenciales. Cerrar otras pestañas antes de restaurar; rollback de escrituras de mejor esfuerzo, sin garantía transaccional entre pestañas. Descarga previa de la copia local; si la lectura local está corrupta no sobrescribe automáticamente. No se considera evidencia autenticada.
+
+Revisión de animación: selecciona un encargo sprite sheet de revisión vigente, ya aprobado manualmente con PNG, carga exactamente el mismo fichero, inspecciona la cuadrícula, reproduce, declara productor y revisor distintos y observaciones. Debe coincidir SHA-256, dimensiones, cuadrícula y evidencia; no se admiten fotogramas usados vacíos. Cambios de evidencia, revisión o encargo invalidan la revisión asociada. El registro es una declaración manual local, no autentica identidad ni demuestra independencia ni pruebas jugables. El preflight integrado puede pasar a CANDIDATO_REVISION_INDEPENDIENTE, nunca publicar o declarar GOLD.
+
+Contrato de integración futuro: abrir el centro por URL local bajo servidor del estudio, empaquetar el directorio completo; no mezclar con instalador antes de aceptación TEAM-404. Handoff de v0.3 es borrador con projectId, revision, role, prompt y referencias; se requiere adaptador explícito con validación de esquema TEAM-404, no se presume compatibilidad. Solicitudes de proveedor continúan sin ejecución, coste real desconocido y confirmación obligatoria.
+
+QA: 132 pruebas previas reejecutadas en V8 sobre fuentes recuperadas del commit, adaptando imports/exports y aserciones; 21 nuevas comprobaciones de modelo en memoria. Node ESM y navegador real se deben ejecutar desde checkout. No publicación ni GOLD.
