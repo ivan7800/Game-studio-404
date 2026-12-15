@@ -307,3 +307,5 @@ tests/test_team404_ui.py
 tests/team404_gui_smoke.py
 team404_picker.py
 tests/test_team404_picker.py
+team404_kanban.py
+tests/test_team404_kanban.py

@@ -44,6 +44,19 @@ with tempfile.TemporaryDirectory() as t:
     f["trust"].set(True);f["run"].invoke()
     result=json.loads(calls.pop()());assert result["task_state"]=="pending"
     assert len(agents.listing(project,home))==1
+    # Navigate from actual pending card to the existing detail form, without mutation.
+    win,f=open_mode("2 · Tareas","Consultar transferencia")
+    def pick_card():
+        for child in win.winfo_children():
+            if hasattr(child,"kanban_fields"):
+                k=child.kanban_fields;t=k["trees"]["Pendientes"]
+                ids=t.get_children();assert len(ids)==1
+                t.selection_set(ids[0]);k["choose"](t);k["accept"]();return
+        root.after(30,pick_card)
+    root.after(30,pick_card);f["open_board"]()
+    assert f["values"]["ref"].get()==result["handoff_sha256"]
+    assert not f["trust"].get() and len(agents.listing(project,home))==1
+    win.destroy()
     win,f=open_mode("4 · Proveedores","Ejecutar Developer con Codex")
     f["trust"].set(True);f["run"].invoke()
     assert not calls and "Autoriza" in f["error"].get()

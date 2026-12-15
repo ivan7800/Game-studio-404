@@ -9,6 +9,7 @@ import team404_candidate as candidate
 import team404_memory as memory
 import team404_providers as providers
 import team404_picker as picker
+import team404_kanban as kanban
 import studio
 
 def field(key,label,kind="text",default=""):
@@ -76,7 +77,7 @@ HINTS={
 }
 
 def read_note(path):
-    if path.lstrip().startswith("{"):
+    if isinstance(path,str) and path.lstrip().startswith("{"):
         if len(path.encode("utf-8"))>8192:raise ValueError("Nota demasiado grande")
         return handoff.normalized_note(json.loads(path))
     p=Path(path).absolute()
@@ -171,6 +172,22 @@ def window(root,project,on_submit,*,home=None):
             if d.result is not None:
                 var.set(json.dumps(d.result,ensure_ascii=False,sort_keys=True));trust.set(False);config.set(False)
         except (ValueError,OSError,TypeError,KeyError) as exc:error.set(str(exc))
+    def open_board():
+        result=kanban.window(win,project,home=studio.HOME if home is None else Path(home))
+        if result is None:return
+        action,row=result
+        for g,ops in GROUPS.items():
+            for label,(key,_) in ops.items():
+                if key==action:
+                    group.set(g);mode.set(label)
+                    if "role" in values and action=="transfer":
+                        values["role"].set("architect" if row["category"]=="DIRECTOR" else "developer")
+                    if "ref" in values:values["ref"].set(row["ref"])
+                    if "previous" in values:values["previous"].set(row["ref"])
+                    if "task_id" in values:values["task_id"].set(row["task_id"])
+                    trust.set(False);config.set(False)
+                    return
+    ttk.Button(side,text="KANBAN-404",command=open_board,style="Accent.TButton").pack(fill="x",pady=4)
     def refresh(*_):
         for w in fields.winfo_children():w.destroy()
         values.clear();trust.set(False);config.set(False);error.set("")
@@ -180,6 +197,7 @@ def window(root,project,on_submit,*,home=None):
         cfg.state(["!disabled"] if action=="codex-run" else ["disabled"])
         for i,(key,label,kind,default) in enumerate(spec):
             v=tk.StringVar(value=default);values[key]=v
+            v.trace_add("write",lambda *_:(trust.set(False),config.set(False)))
             ttk.Label(fields,text=label).grid(row=i,column=0,sticky="w",pady=3)
             widget=ttk.Combobox(fields,textvariable=v,values=OPTIONS[kind],state="readonly") if kind in OPTIONS else ttk.Entry(fields,textvariable=v)
             widget.grid(row=i,column=1,sticky="ew",padx=5,pady=3)
@@ -206,5 +224,5 @@ def window(root,project,on_submit,*,home=None):
     run=ttk.Button(buttons,text="Continuar",style="Accent.TButton",command=submit);run.pack(side="right",padx=6)
     group.trace_add("write",change_group);mode.trace_add("write",refresh);change_group()
     win.grab_set()
-    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note}
+    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note,"open_board":open_board}
     return win
