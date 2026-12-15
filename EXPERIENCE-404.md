@@ -23,3 +23,6 @@ Eight lessons, shared structured source docs/academy.json and static HTML docs/a
 
 ## Validation
 Unit tests: three actual templates, presets, plan, invalid input, no overwrite, failure preservation, course search and HTML consistency. Tk smoke: actual create button, duplicate rejection and course filter; existing desktop smoke verifies home route. Chromium: desktop/mobile navigation, search, category, reset, command and link. Installer candidate workflow retains upgrade verification and source artifacts. Physical Windows/Linux/controller, accessibility, license and independent acceptance remain pending. No GOLD.
+
+## Alpha 1 corrective validation
+Initial Quality and installed candidate tests failed because the Academy manual allowlist rejected OMEGA-2.1-QA.md. Permit dotted version segments without permitting separators, leading dots or empty segments; regression test covers the actual manual and traversal cases. Re-run all gates before acceptance.

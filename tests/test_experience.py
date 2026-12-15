@@ -56,6 +56,18 @@ class ExperienceTests(unittest.TestCase):
         self.assertTrue(experience.search_courses(courses,"exportacion"))
         self.assertEqual(experience.search_courses(courses,"___no_match___"),[])
         self.assertIn("Resultado esperado:",experience.course_text(courses[0]))
+    def test_versioned_manual_name_and_traversal(self):
+        courses=experience.load_courses()
+        self.assertIn("OMEGA-2.1-QA.md",[c["manual"] for c in courses])
+        fake=self.root/"docs"
+        fake.mkdir()
+        for bad in ("../README.md","a/README.md","a\\README.md",".hidden.md","a..b.md"):
+            with self.subTest(bad=bad):
+                data=[dict(c) for c in courses]
+                data[0]["manual"]=bad
+                (fake/"academy.json").write_text(json.dumps(data),encoding="utf-8")
+                with patch.object(experience,"ROOT",self.root),self.assertRaises(ValueError):
+                    experience.load_courses()
     def test_courses_and_web_match(self):
         page=(experience.ROOT/"docs"/"academy.html").read_text(encoding="utf-8")
         for c in experience.load_courses():

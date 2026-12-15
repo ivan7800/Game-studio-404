@@ -79,7 +79,7 @@ def load_courses():
             raise ValueError("Curso inválido.")
         if not all(isinstance(c[k],str) for k in ("id","category","title","summary","command","manual","result")) or c["category"] not in ("Inicio","Producción","Calidad"):
             raise ValueError("Datos de curso inválidos.")
-        if not re.fullmatch(r"[a-z0-9-]+",c["id"]) or c["id"] in ids or not re.fullmatch(r"[A-Za-z0-9_-]+\.md",c["manual"]):
+        if not re.fullmatch(r"[a-z0-9-]+",c["id"]) or c["id"] in ids or not re.fullmatch(r"[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*\.md",c["manual"]):
             raise ValueError("Identificador o manual inválido.")
         if not isinstance(c["steps"],list) or not c["steps"] or not all(isinstance(x,str) and x for x in c["steps"]):
             raise ValueError("Pasos de curso inválidos.")
