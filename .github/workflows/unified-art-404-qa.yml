@@ -1,0 +1,47 @@
+name: Unified Art Department 404 isolated QA
+on:
+  push:
+    branches:
+      - feature/unified-art-department-404
+    paths:
+      - 'docs/visual-prompt-engine/**'
+      - '.github/workflows/unified-art-404-qa.yml'
+permissions:
+  contents: read
+jobs:
+  unified:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Art department regression
+        working-directory: docs/visual-prompt-engine
+        run: |
+          set -e
+          for f in test.mjs director-test.mjs intelligence-test.mjs production-test.mjs workspace-test.mjs orchestration-test.mjs; do node "$f"; done
+      - name: Install local visual dependencies and run model suites
+        working-directory: docs/visual-prompt-engine/visual-engine
+        run: |
+          set -e
+          npm install --ignore-scripts --no-audit --no-fund
+          npm test
+          for d in sprite graphics; do (cd "$d" && npm install --ignore-scripts --no-audit --no-fund && npm test); done
+          for d in cinematic vfx unified; do (cd "$d" && node test.mjs && node --check app.mjs); done
+      - name: Browser prerequisites
+        run: |
+          python -m pip install playwright==1.51.0 Pillow==11.3.0
+          python -m playwright install --with-deps chromium
+      - name: Integrated browser regression
+        working-directory: docs/visual-prompt-engine
+        run: |
+          set -e
+          python provider-test.py
+          python browser-smoke.py
+          python visual-engine/browser-smoke.py
+          for d in cinematic sprite vfx graphics unified; do python "visual-engine/$d/browser-smoke.py"; done
