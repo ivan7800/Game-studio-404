@@ -8,7 +8,7 @@ import studio
 
 # Stable internal module identifiers preserve RC16 routes and callback bindings.
 MODULES = {
-    'Inicio': ('Inicio', 'Resumen de proyectos y acceso directo a las áreas de producción.'),
+    'Inicio': ('Inicio', 'Inicio guiado: crea un juego, continúa un proyecto o abre las herramientas avanzadas.'),
     'Proyectos': ('Proyectos', 'Importación asistida, estado Git, ramas locales y consultas GitHub; selecciona el juego activo.'),
     'Game Director': ('Dirección de juego', 'Objetivos, decisiones y coherencia de la experiencia.'),
     'Game Factory': ('Producción de juegos', 'AI Game Creator: prototipos locales y campañas con evidencia y revisión.'),
@@ -24,7 +24,7 @@ MODULES = {
     'Agent Engine': ('Centro de agentes', 'Tareas Codex, planes de especialistas y revisión de evidencias.'),
     'Playtest': ('Pruebas de juego', 'Playtest Chromium y escenarios interactivos GAME USE.'),
     'OMEGA Lab': ('OMEGA Lab', 'Laboratorio de pruebas, auditoría gráfica, proveedores y contexto. Arena, Bug Hunter y Balance ejecutan el piloto, no el juego seleccionado.'),
-    'Quality Gate': ('Control de calidad', 'Auditorías y evidencias locales. No certifica publicación.'),
+    'Quality Gate': ('Control de calidad', 'Production Readiness, auditorías y evidencias locales. No certifica publicación.'),
     'GitHub Publisher': ('Versiones y GitHub', 'Inspección de cambios, planes y publicación autorizada.'),
     'Configuración': ('Configuración', 'Smart Setup 404, diagnóstico de herramientas, launcher MCP y copia de configuración.'),
 }

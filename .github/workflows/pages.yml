@@ -2,7 +2,7 @@ name: Publish presentation site
 on:
   push:
     branches: [main]
-    paths: ['docs/**', 'tests/pages_smoke.py', '.github/workflows/pages.yml']
+    paths: ['docs/**', 'tests/pages_smoke.py', 'tests/academy_browser.py', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -74,7 +74,9 @@ jobs:
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
       - name: Verify actual browser clicks before deploying
-        run: python tests/pages_smoke.py
+        run: |
+          python tests/pages_smoke.py
+          python tests/academy_browser.py
       - name: Verify published download assets and checksums
         shell: bash
         run: |
@@ -114,4 +116,6 @@ jobs:
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Verify deployed site in browser
-        run: python tests/pages_smoke.py --url "${{ steps.deployment.outputs.page_url }}?audit=${{ github.sha }}"
+        run: |
+          python tests/pages_smoke.py --url "${{ steps.deployment.outputs.page_url }}?audit=${{ github.sha }}"
+          python tests/academy_browser.py --url "${{ steps.deployment.outputs.page_url }}?audit=${{ github.sha }}"

@@ -12,7 +12,7 @@ import sys
 import tempfile
 import webbrowser
 
-VERSION = '3.0.0-rc.7'
+VERSION = '3.1.0-alpha.2'
 ENGINE_COMMIT = '12f7e671c7db48ec2e55f2d1d1e81435d21e82ed'
 UPSTREAM = 'https://github.com/WhiteTowerAI/ohmygame.git'
 HOME = Path(os.environ.get('GAME_STUDIO_HOME', str(Path.home() / 'GAME-STUDIO-404'))).expanduser().resolve()
@@ -213,6 +213,8 @@ def main(argv=None):
     a=sub.add_parser('omega-opengame',help='Catálogo y conexión OpenGame'); a.add_argument('og_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('omega-lean',help='Contexto local y evidencias focalizadas'); a.add_argument('lean_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('godot',help='Godot 4: detectar, crear y probar proyectos'); a.add_argument('godot_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('production',help='Production Readiness 404'); a.add_argument('production_args',nargs=argparse.REMAINDER)
+    a=sub.add_parser('experience',help='Asistente local y 404 Academy'); a.add_argument('experience_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('framework',help='Framework 404: crear y comprobar componentes Godot'); a.add_argument('framework_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('build404',help='Exportación Godot y manifiestos de compilación'); a.add_argument('build_args',nargs=argparse.REMAINDER)
     a=sub.add_parser('ecosystem',help='Inventario y conexiones 404'); a.add_argument('ecosystem_args',nargs=argparse.REMAINDER)
@@ -224,6 +226,12 @@ def main(argv=None):
         elif args.action=='build404':
             import godot_build
             return godot_build.main(args.build_args)
+        elif args.action=='production':
+            import production_readiness
+            return production_readiness.main(args.production_args)
+        elif args.action=='experience':
+            import experience
+            return experience.main(args.experience_args)
         elif args.action=='framework':
             import godot_framework
             return godot_framework.main(args.framework_args)

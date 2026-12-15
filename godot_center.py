@@ -31,9 +31,15 @@ class Center:
     def __init__(self, root, task):
         self.root=root
         self.task=task
+        self.suggested_project=None
 
     def choose_dir(self,title):
-        return filedialog.askdirectory(parent=self.root,title=title) or None
+        opts={"parent":self.root,"title":title}
+        if self.suggested_project and title.lower().startswith(("proyecto godot","proyecto horror lab")):
+            path=Path(self.suggested_project)
+            if (path/"project.godot").is_file():
+                opts["initialdir"]=str(path)
+        return filedialog.askdirectory(**opts) or None
 
     def choose_file(self,title):
         return filedialog.askopenfilename(parent=self.root,title=title,filetypes=[("JSON","*.json")]) or None

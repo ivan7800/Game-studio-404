@@ -13,7 +13,7 @@ def fixture(tag=None, digest=None):
     tag=tag or ('v%d.%d.%d-rc.%d' % (v[0],v[1],v[2],v[4]+1))
     def asset(name,size):return {'name':name,'state':'uploaded','size':size,'browser_download_url':au.asset_url(tag,name)}
     exe=asset(au.installer_name(tag),128);exe['digest']=digest
-    return {'tag_name':tag,'draft':False,'prerelease':'-rc.' in tag,'assets':[exe,asset('SHA256SUMS.txt',120)],'body':'release notes'}
+    return {'tag_name':tag,'draft':False,'prerelease':au.version(tag)[3]<=0,'assets':[exe,asset('SHA256SUMS.txt',120)],'body':'release notes'}
 
 
 def pe():
@@ -28,6 +28,24 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(au.select([fixture('v1.0.0-rc.9'),fixture('v1.0.0-rc.100'),fixture('v1.0.0-rc.99')], '1.0.0-rc.8').tag,'v1.0.0-rc.100')
     def test_stable_priority(self):self.assertEqual(au.select([fixture('v3.0.0-rc.2'),fixture('v3.0.0')],'3.0.0-rc.1').tag,'v3.0.0')
     def test_stable_channel(self):self.assertIsNone(au.select([fixture('v1.1.0-rc.1')],'1.0.0'))
+    def test_alpha_beta_rc_stable_order(self):
+        tags=['3.1.0-alpha.1','3.1.0-alpha.2','3.1.0-beta.1','3.1.0-rc.1','3.1.0']
+        self.assertEqual(sorted(tags,key=au.version),tags)
+        self.assertEqual(au.installer_name('v3.1.0-alpha.2'),'GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe')
+        for bad in ('3.1.0-alpha.0','3.1.0-beta.01','3.1.0-dev.1','3.1.0-alpha'):
+            with self.subTest(bad=bad),self.assertRaises(ValueError):au.version(bad)
+    def test_channel_never_offers_less_mature(self):
+        later=[fixture('v4.0.0-alpha.1'),fixture('v3.2.0-beta.1')]
+        self.assertIsNone(au.select(later,'3.0.0-rc.7'))
+        self.assertIsNone(au.select(later,'3.0.0',include_rc=True))
+        self.assertIsNone(au.select([fixture('v4.0.0-alpha.1')],'3.1.0-beta.1'))
+        self.assertEqual(au.select([fixture('v3.1.0-alpha.2')],'3.1.0-alpha.1').tag,'v3.1.0-alpha.2')
+        self.assertEqual(au.select([fixture('v3.1.0-rc.1')],'3.1.0-alpha.1').tag,'v3.1.0-rc.1')
+        self.assertIsNone(au.select([fixture('v3.1.0-alpha.2')],'3.1.0-alpha.1',include_rc=False))
+    def test_prerelease_metadata_consistency(self):
+        r=fixture('v3.1.0-beta.1')
+        r['prerelease']=False
+        self.assertIsNone(au.select([r],'3.1.0-alpha.1'))
     def test_no_downgrade(self):self.assertIsNone(au.select([fixture('v1.0.0-rc.26'),fixture('v1.0.0-rc.27')]))
     def test_draft(self):self.assertIsNone(au.select([{**fixture(),'draft':True}]))
     def test_missing_asset(self):

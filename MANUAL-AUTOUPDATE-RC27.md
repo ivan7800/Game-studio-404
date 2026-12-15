@@ -1,6 +1,6 @@
 # AutoUpdate 404 — RC27
 
-En Configuración, selecciona **Comprobar actualizaciones**. Se consulta exclusivamente el listado público de releases de `ivan7800/Game-studio-404`; no se envían credenciales ni se instala nada. La versión RC acepta candidatas posteriores; una versión estable no acepta RC por defecto. Se muestran las notas y el enlace oficial. Se consideran hasta 100 releases, no borradores ni archivos incompletos.
+En Configuración, selecciona **Comprobar actualizaciones**. Se consulta exclusivamente el listado público de releases de `ivan7800/Game-studio-404`; no se envían credenciales ni se instala nada. El canal actual define las candidatas admitidas: alfa acepta alfa/beta/RC/estable posteriores; beta admite beta/RC/estable; RC admite RC/estable; estable solo estable por defecto. No se ofrece automáticamente un canal menos maduro aunque su número de versión sea mayor. Se muestran las notas y el enlace oficial. Se consideran hasta 100 releases, no borradores ni archivos incompletos.
 
 Selecciona **Descargar actualización** y confirma. Windows x64 únicamente. La descarga se guarda en una carpeta nueva bajo `GAME_STUDIO_HOME/updates`. Se limita el tamaño, se valida el destino HTTPS, se comprueba la huella SHA-256 del archivo exacto (y el digest de la API cuando existe), la longitud y la cabecera PE x64. Se añade la marca de zona de Internet de Windows. Si falla, no se abre el instalador. Si la unidad no soporta la marca de zona, utiliza el navegador y la release oficial.
 

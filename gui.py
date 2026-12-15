@@ -14,6 +14,9 @@ import desktop_shell as shell_model
 import desktop_views as views
 import premium_ui as premium
 import godot_center
+import experience
+import experience_ui
+import production_ui
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
@@ -38,7 +41,7 @@ def run(smoke=False):
     box=tk.Listbox(project_list,bg=palette['bg'],fg=palette['text'],selectbackground=palette['select'],selectforeground='#ffffff',font=('Segoe UI',10),exportselection=False,height=5,width=29,relief='flat',highlightthickness=1,highlightbackground=palette['border'],highlightcolor=palette['accent']); box.pack(side='left',fill='both',expand=True)
     ps=ttk.Scrollbar(project_list,command=box.yview); ps.pack(side='right',fill='y'); box.configure(yscrollcommand=ps.set)
     summary=tk.StringVar(); ttk.Label(left,textvariable=summary,wraplength=230,style='Muted.TLabel').pack(anchor='w',pady=(0,8))
-    ttk.Separator(left).pack(fill='x',pady=(0,8));ttk.Label(left,text='ÁREAS DE TRABAJO',style='Brand.TLabel').pack(anchor='w')
+    ttk.Separator(left).pack(fill='x',pady=(0,8));ttk.Label(left,text='HERRAMIENTAS AVANZADAS',style='Brand.TLabel').pack(anchor='w')
     nav_frame=ttk.Frame(left); nav_frame.pack(fill='both',expand=True,pady=4)
     nav=ttk.Treeview(nav_frame,show='tree',selectmode='browse',height=10);nav.column('#0',width=245,minwidth=195,stretch=True);nav.pack(side='left',fill='both',expand=True)
     ns=ttk.Scrollbar(nav_frame,command=nav.yview);ns.pack(side='right',fill='y');nav.configure(yscrollcommand=ns.set);nav.tag_configure('group',foreground=palette['accent'],font=('Segoe UI',9,'bold'));nav.tag_configure('module',font=('Segoe UI',10))
@@ -56,13 +59,13 @@ def run(smoke=False):
     metrics=[tk.StringVar(value='—') for _ in range(3)]
     for i,title in enumerate(('Proyectos registrados','Copias locales','Sin copia Git local')):
         f=ttk.Frame(home_metrics,padding=10,style='Metric.TFrame');f.grid(row=0,column=i,sticky='nsew',padx=(0,7) if i<2 else 0);home_metrics.columnconfigure(i,weight=1,uniform='metrics');ttk.Label(f,text=title,style='MetricCaption.TLabel').pack(anchor='w');ttk.Label(f,textvariable=metrics[i],style='Metric.TLabel').pack(anchor='w')
-    ttk.Label(home_panel,text='Cartera de videojuegos',style='Section.TLabel').pack(anchor='w',pady=(2,6))
+    ttk.Label(home_panel,text='¿Qué vamos a crear hoy?',style='Section.TLabel').pack(anchor='w',pady=(2,6))
     home_tree=views.table(home_panel,[('name','Proyecto',210),('state','Estado local',155),('repo','Repositorio',210)],rows=4)
     for tag,color in [('local',palette['accent']),('review',palette['warning']),('pending',palette['muted']),('danger',palette['danger'])]:home_tree.tag_configure(tag,foreground=color)
     home_note=ttk.Label(home_panel,text='Selecciona un proyecto. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620);home_note.pack(anchor='w',pady=(4,4))
     shortcuts=ttk.Frame(home_panel);shortcuts.pack(fill='x',pady=(0,8))
-    for i,(m,label) in enumerate((('Game Factory','Crear videojuego'),('World Builder','Diseñar niveles'),('Asset Studio','Biblioteca multimedia'),('Playtest','Probar juego'),('Quality Gate','Control de calidad'),('Configuración','Configuración'))):
-        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:open_module(m),style='Accent.TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
+    for i,(m,label) in enumerate((('wizard','Nuevo videojuego'),('Proyectos','Mis proyectos'),('Game Factory','Crear con IA'),('Godot Center','Godot / Probar'),('Quality Gate','Auditar proyecto'),('GitHub Publisher','Publicar videojuego'))):
+        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:start_wizard() if m=='wizard' else open_module(m),style='Accent.TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
     tools_status=tk.StringVar(value='');tools_label=ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650);tools_label.pack(anchor='w',pady=(4,0))
     # Allocate bottom controls before the flexible table so compact windows do not clip them.
     tools_label.pack_configure(side='bottom',before=home_tree.master,fill='x');shortcuts.pack_configure(side='bottom',before=home_tree.master);home_note.pack_configure(side='bottom',before=home_tree.master,fill='x')
@@ -75,7 +78,7 @@ def run(smoke=False):
         root.clipboard_clear();root.clipboard_append(output.get('1.0','end-1c'))
     ttk.Button(result_header,text='Copiar resultado',command=copy_output).pack(side='right')
     footer=ttk.Frame(shell);footer.pack(fill='x',pady=(8,0));status=tk.StringVar(value='Preparado');ttk.Label(footer,textvariable=status,style='Muted.TLabel').pack(side='left');progress=ttk.Progressbar(footer,mode='indeterminate',length=100);ttk.Label(footer,text='Local · Publicación bajo autorización',style='Muted.TLabel').pack(side='right',padx=10)
-    q=queue.Queue(); buttons=[]; busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False
+    q=queue.Queue(); buttons=list(shortcuts.winfo_children()); busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False
     def show(s):
         output.configure(state='normal'); output.delete('1.0','end'); output.insert('end',s); output.configure(state='disabled')
     def navigate(event=None):
@@ -226,7 +229,7 @@ def run(smoke=False):
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
             'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet','Multimedia Engine 404'),
-            'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
+            'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Production Readiness Center','Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
             'Game Factory':('Abrir Game Factory','AI Game Creator 404','Abrir prototipo creado','Plan IA del prototipo'),
             'Game Designer':('Abrir Game Designer',),
             'World Builder':('Abrir Visual World Builder',),
@@ -238,6 +241,16 @@ def run(smoke=False):
         group=next(g for g,labels in groups.items() if label in labels)
         index=len(action_index[group]);b=ttk.Button(panels[group],text=label,command=fn);b.grid(row=index//layout_cols,column=index%layout_cols,sticky='ew',padx=3,pady=3);buttons.append(b);action_index[group].append(b)
     center=godot_center.Center(root,task)
+    def start_wizard():
+        if busy:return None
+        def submit(args,plan):
+            if busy:return False
+            center.suggested_project=plan['project']
+            open_module('Godot Center')
+            task('Crear proyecto guiado',lambda:godot_center.render(experience.create_project(*args)),scope=plan['name'])
+            return True
+        return experience_ui.wizard(root,submit)
+    ttk.Button(header,text='404 Academy',command=lambda:experience_ui.academy(root)).pack(side='right',padx=4)
     for action in godot_center.ACTIONS:
         button(tool_panel,action,lambda action=action:center.invoke(action))
     def ecosystem_inventory():
@@ -730,6 +743,15 @@ def run(smoke=False):
                 return str(p)+'\n'+json.dumps(r,ensure_ascii=False,indent=2)
             task('Quality Gate…',report)
         ttk.Button(win,text='Ejecutar auditoría',command=go).pack(pady=16)
+    def production_window():
+        if busy:return None
+        try:n=selected()
+        except ValueError as exc:messagebox.showerror('Proyecto',str(exc));return None
+        def submit(label,fn):
+            if busy:return False
+            open_module('Quality Gate');task(label,fn,scope=n);return True
+        return production_ui.window(root,n,submit)
+    button(tool_panel,'Production Readiness Center',production_window)
     button(tool_panel,'Quality Gate 404',quality_window)
     def release_acceptance(parent):
         bundle=filedialog.askdirectory(parent=parent,title='Paquete de aceptación EVIDENCE-404')
@@ -981,6 +1003,12 @@ def run(smoke=False):
         for m in modules:
             open_module(m);root.update_idletasks()
             for b in panels[m].winfo_children():assert b.winfo_ismapped(),(m,b.cget('text'))
+        # Verify the actual home route before testing the existing modules.
+        open_module('Inicio');root.update_idletasks()
+        next(b for b in shortcuts.winfo_children() if b.cget('text')=='Nuevo videojuego').invoke();root.update()
+        wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Nuevo videojuego'))
+        assert wizard_window.winfo_ismapped()
+        wizard_window.destroy()
         # Exercise real command-center navigation and create callback without launching Godot.
         from unittest.mock import patch
         import tempfile

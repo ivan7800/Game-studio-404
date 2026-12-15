@@ -44,6 +44,17 @@ jobs:
       - name: Smoke GUI (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a python tests/desktop_smoke.py
+      - name: Experience wizard and offline Academy in real Tk (Linux)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/experience_gui_smoke.py
+      - name: Production Readiness GUI smoke
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/production_gui_smoke.py
+      - name: Academy navigation in real Chromium
+        if: runner.os == 'Linux'
+        run: |
+          python tests/pages_smoke.py
+          python tests/academy_browser.py
       - name: Smoke Creative Canvas (Linux)
         if: runner.os == 'Linux'
         run: xvfb-run -a python tests/canvas_smoke.py
