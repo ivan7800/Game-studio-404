@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {plan,readPng,verifyInspection} from './core.mjs';
+const p=plan(64,32,4,2,8,12,2,'#000000',true);
+assert.equal(p.width,32);
+assert.equal(p.height,32);
+assert.equal(p.frames[4].x,0);
+assert.equal(p.frames[4].y,16);
+assert.equal(p.frames.reduce((s,f)=>s+f.delay,0),670);
+assert.equal(plan(16,16,1,1,1,30,1,'#ffffff',false).frames[0].delay,30);
+for(const f of [()=>plan(63,32,4,2,8,12,1,'#000000',true),()=>plan(64,32,4,2,9,12,1,'#000000',true),()=>plan(64,32,4,2,8,31,1,'#000000',true),()=>plan(64,32,4,2,8,12,5,'#000000',true),()=>plan(1024,1024,1,1,1,12,1,'#000000',true),()=>plan(1024,1024,8,8,64,12,4,'#000000',true),()=>plan(64,32,4,2,8,12,1,'url(x)',true),()=>readPng(new ArrayBuffer(4))])assert.throws(f);
+const source={schema:1,type:'404-animation-inspection',source:{sha256:'abc',width:64,height:32},cols:4,rows:2,fps:12,analysis:{count:8}};
+assert.deepEqual(verifyInspection(source,'abc',64,32),{cols:4,rows:2,count:8,fps:12});
+assert.throws(()=>verifyInspection(source,'other',64,32));
+assert.throws(()=>verifyInspection(source,'abc',63,32));
+assert.throws(()=>verifyInspection({...source,analysis:{count:9}},'abc',64,32));
+console.log('18 export model assertions passed');
