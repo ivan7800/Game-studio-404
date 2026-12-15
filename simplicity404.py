@@ -56,3 +56,25 @@ def recommend(goal):
 
 def guidance(module):
     return GUIDES.get(module, GUIDES["Inicio"])
+
+# The guided mode shows a short subset of existing actions, not replacement operations.
+GUIDED_ACTIONS = {
+    "Proyectos": ("Añadir repositorio", "Clonar copia local", "Estado Git local"),
+    "Game Factory": ("AI Game Creator 404", "Abrir prototipo creado", "Plan IA del prototipo"),
+    "Creative Engine": ("Crear brief artístico", "Premium Multimedia Studio"),
+    "Asset Studio": ("Importar recurso a revisión", "Asset Studio 404", "Multimedia Engine 404"),
+    "Agent Engine": ("TEAM-404 Command Center", "Visor de tareas y planes"),
+    "Quality Gate": ("Production Readiness Center", "Quality Gate 404", "Historial de calidad"),
+    "Playtest": ("Playtest web", "Historial de pruebas"),
+    "OMEGA Lab": ("Auditar arte del proyecto", "Arena · piloto"),
+    "GitHub Publisher": ("GitHub Publisher 404", "Historial de versiones"),
+    "Configuración": ("Smart Setup 404", "Comprobar requisitos", "Diagnóstico de escritorio"),
+}
+def visible_actions(module, labels, mode, expanded=False):
+    """Preserve existing action identity and order; never leave an action-only page empty."""
+    labels = tuple(labels)
+    if mode != "Guiado" or expanded:
+        return labels
+    wanted = GUIDED_ACTIONS.get(module)
+    selected = tuple(x for x in labels if wanted and x in wanted)
+    return selected or labels[:3]
