@@ -32,7 +32,9 @@ def main():
             ctx = browser.new_context(accept_downloads=True, viewport={"width": 1280, "height": 900})
             page = ctx.new_page()
             errors = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("pageerror", lambda e: (errors.append(str(e)),print("PAGEERROR:",e,flush=True)))
+            page.on("console", lambda msg: print("BROWSER:",msg.text,flush=True) if msg.type=="error" else None)
+            page.on("requestfailed", lambda req: print("REQUEST FAILED:",req.url,req.failure,flush=True))
             page.on("dialog", lambda dialog: dialog.accept())
             page.goto(base + "workspace.html")
             expect(page.locator("#stats")).to_contain_text("Proyectos")
