@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "project": "Demo",
+  "assets": [
+    {
+      "path": "assets/example.png",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "source": "REEMPLAZAR por procedencia real",
+      "author": "IDENTIFICAR titular",
+      "license": "DESCONOCIDA",
+      "redistribution": "unknown",
+      "commercial": "unknown",
+      "attribution": "REVISAR",
+      "proof": []
+    }
+  ]
+}
