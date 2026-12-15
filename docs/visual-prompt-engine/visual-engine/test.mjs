@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {validate,sample,change,reorder} from './core.mjs';
+const a=sample();
+assert.equal(a.objects.length,4);
+assert.deepEqual(validate(JSON.parse(JSON.stringify(a))),a);
+assert.equal(change(a,'moon',{x:5}).objects[1].x,5);
+assert.notEqual(a.objects[1].x,5);
+assert.equal(reorder(a,'moon',1).objects[2].id,'moon');
+assert.equal(reorder(a,'sky',-1),a);
+for(const fn of [()=>validate({...a,schema:2}),()=>validate({...a,objects:[a.objects[0],a.objects[0]]}),()=>change(a,'moon',{w:0}),()=>change(a,'moon',{x:NaN}),()=>change(change(a,'moon',{locked:true}),'moon',{x:2}),()=>change(a,'moon',{fill:'url(x)'}),()=>change(a,'bad',{x:0}),()=>validate({...a,width:2000})])assert.throws(fn);
+console.log('14 assertions passed');
