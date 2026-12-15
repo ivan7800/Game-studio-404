@@ -4,9 +4,15 @@ import http.client
 import http.server
 import threading
 import unittest
-from launch import ART, Handler, check
+from launch import ART, Handler, check, version_matches
 
 class LauncherTests(unittest.TestCase):
+    def test_exact_package_version(self):
+        for value in ("0.8.24", "v0.8.24"):
+            self.assertTrue(version_matches(value, "0.8.24"))
+        for value in ("0.8.23", "v0.8.25", "0.8.24-beta", " 0.8.24", "vv0.8.24", None, 824):
+            self.assertFalse(version_matches(value, "0.8.24"))
+
     def test_check_dependencies(self):
         self.assertEqual(check(), [])
 
