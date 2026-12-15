@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {validateAnimation,preset,frameAt} from './animation-core.mjs';
+const scene={"objects":[{"id":"a","x":10,"y":20,"rotation":0,"opacity":1,"locked":false},{"id":"b","locked":true}]};
+const a=preset(scene,'a','pulse',1000);
+assert.equal(a.tracks.length,1);
+assert.equal(frameAt(scene,a,0).objects[0].opacity,1);
+assert.equal(frameAt(scene,a,500).objects[0].opacity,.25);
+assert.equal(frameAt(scene,a,1000).objects[0].opacity,1);
+assert.equal(frameAt(scene,a,250).objects[0].opacity,.625);
+assert.equal(scene.objects[0].opacity,1);
+assert.equal(frameAt(scene,a,-1).objects[0].opacity,1);
+assert.equal(frameAt(scene,a,2000).objects[0].opacity,1);
+assert.equal(preset(scene,'a','drift',1000).tracks[0].keys[1].value,58);
+assert.equal(preset(scene,'a','fade',1000).tracks[0].keys[0].value,0);
+assert.equal(preset(scene,'a','shake',1000).tracks[0].keys.length,4);
+for(const fn of [()=>preset(scene,'b','pulse',1000),()=>preset(scene,'a','other',1000),()=>preset(scene,'a','pulse',99),()=>validateAnimation({...a,tracks:[a.tracks[0],a.tracks[0]]},scene),()=>validateAnimation({...a,tracks:[{...a.tracks[0],property:'source'}]},scene),()=>validateAnimation({...a,tracks:[{...a.tracks[0],keys:[{time:0,value:1},{time:0,value:0}]}]},scene),()=>frameAt(scene,a,NaN)])assert.throws(fn);
+console.log('18 animation assertions passed');
