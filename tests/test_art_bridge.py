@@ -42,6 +42,16 @@ class BridgeTests(unittest.TestCase):
             with patch.object(bridge,"art_module",return_value=module),patch.object(module,"check",return_value=[]),patch.object(bridge.webbrowser,"open") as opener:
                 with self.assertRaises(ValueError):b.open()
                 opener.assert_not_called()
+    def test_second_listener_cannot_reuse_bridge_port(self):
+        module=bridge.art_module()
+        b=bridge.ArtBridge(0)
+        with patch.object(bridge,"art_module",return_value=module),patch.object(module,"check",return_value=[]):
+            try:
+                port=b.start()
+                with self.assertRaises(OSError):
+                    with module.ExclusiveServer(("127.0.0.1",port),http.server.SimpleHTTPRequestHandler):
+                        self.fail("A second exclusive listener was opened")
+            finally:b.close()
     def test_actual_launcher_is_available(self):
         self.assertTrue(callable(bridge.art_module().check))
 
