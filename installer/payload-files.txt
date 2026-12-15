@@ -313,3 +313,6 @@ team404_activity.py
 tests/test_team404_activity.py
 team404_productivity.py
 tests/test_team404_productivity.py
+simplicity404.py
+tests/test_simplicity404.py
+MANUAL-UX-404.md
