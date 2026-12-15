@@ -13,6 +13,7 @@ import sys
 import ecosystem404
 import omega_evidence as evidence
 import omega_release_guard as guard
+import production_evidence
 import studio
 
 PROTOCOLS=(
@@ -46,7 +47,7 @@ def inspect(project,*,home=studio.HOME):
             "created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "project":project,"local":row["local"],"commit":row["commit"],
             "build_sha256":None,"version":None,"engine_markers":row["engines"],
-            "remote_status":"NOT_CHECKED","legacy_review":None,
+            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,
             "status":"PENDING_EVALUATION" if clean else "BLOCKED",
             "protocols":protocols,
             "blockers":[] if clean else ["Se requiere checkout local limpio con origen coincidente."],
@@ -86,6 +87,36 @@ def review_web(project,folder,version,bundle,manifest_sha,quality_id,playtest_id
     result["limitations"].append("Preflight existente comprueba identidad, informes vigentes, integridad y regresión web; no cubre toda v2.2 ni publicación nativa.")
     return result
 
+def review_evidence(project,version,build,bundle,manifest_sha,*,home=studio.HOME):
+    home=Path(home)
+    guard.version_stage(version)
+    result=inspect(project,home=home)
+    require(result["local"]=="CLEAN" and result["status"]=="PENDING_EVALUATION","Checkout local no apto para revisión")
+    packet=production_evidence.load(bundle,manifest_sha,project,result["commit"],build,version,{p[0] for p in PROTOCOLS})
+    after=inspect(project,home=home)
+    require(after["local"]=="CLEAN" and after["commit"]==result["commit"],"El checkout cambió durante la revisión")
+    result["version"]=version
+    # The build reference is supplied by the caller; no artifact was measured here.
+    result["evidence_review"]={"build_reference_sha256":build,"build_identity":"SUPPLIED_NOT_MEASURED",
+                              **packet}
+    for protocol in result["protocols"]:
+        rec=packet["records"].get(protocol["id"])
+        if rec is None:continue
+        protocol["declared_status"]=rec["declared_status"]
+        protocol["evidence_integrity"]="REFERENCE_MATCH"
+        protocol["note"]="Declaración con integridad comprobada; ejecución, autoría y alcance pendientes de revisión."
+        if rec["declared_status"] in {"FALLIDO","BLOQUEADO"}:
+            protocol["status"]="BLOQUEADO"
+            result["blockers"].append(protocol["id"]+": resultado adverso declarado")
+        # No declaration (including NO APLICABLE) can upgrade a protocol to verified.
+    for issue in packet["issues"]:
+        if issue["state"]=="open" and issue["severity"] in {"critical","high"}:
+            result["blockers"].append("Incidencia abierta declarada: "+issue["id"])
+    if result["blockers"]:result["status"]="BLOCKED"
+    result["next_action"]="Revisa los resultados adversos y las incidencias." if result["blockers"] else "Revisa las evidencias originales y ejecuta los controles aplicables."
+    result["limitations"].append("Hash de build suministrado, no medido. Integridad del paquete no acredita ejecución, autoría, revisión independiente ni aprobación de exclusiones.")
+    return result
+
 def render(report,fmt):
     if fmt=="json":return json.dumps(report,indent=2,ensure_ascii=True,allow_nan=False)+"\n"
     if fmt not in ("md","html"):raise ValueError("Formato no soportado")
@@ -96,8 +127,12 @@ def render(report,fmt):
              ("Versión",report["version"] or "Sin comprobar"),
              ("Marcadores de motor",", ".join(report["engine_markers"]) or "Ninguno detectado"),
              ("Preflight v2.1",(report["legacy_review"] or {}).get("status","No ejecutado")),
+             ("Integridad de evidencias",(report.get("evidence_review") or {}).get("integrity","No comprobada")),
+             ("Referencia de build declarada",(report.get("evidence_review") or {}).get("build_reference_sha256","Ninguna")),
              ("Publicación autorizada","No"),("GOLD certificado","No"),
              ("Siguiente paso",report["next_action"])]
+    packet=report.get("evidence_review")
+    details=json.dumps(packet,indent=2,ensure_ascii=False) if packet else None
     if fmt=="html":
         esc=lambda s:html.escape(str(s),quote=True)
         return ("<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">"
@@ -112,7 +147,7 @@ def render(report,fmt):
                 +"".join("<tr>"+"".join("<td>"+esc(p[k])+"</td>" for k in ("id","status","adapter","note"))+"</tr>" for p in report["protocols"])
                 +"</tbody></table><h2>Bloqueos</h2><ul>"
                 +"".join("<li>"+esc(v)+"</li>" for v in report["blockers"])+"</ul><h2>Limitaciones</h2><ul>"
-                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul></body></html>\n")
+                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "")+"</body></html>\n")
     # A JSON indented code block is safe in Markdown and retains exact values.
     lines=["# 404 Production Readiness","","Informe inicial; no autorización de publicación.",""]
     for k,v in summary:lines.extend([k+":","    "+json.dumps(v,ensure_ascii=False),""])
@@ -121,6 +156,7 @@ def render(report,fmt):
         lines.extend(["### "+p["id"],"","    "+json.dumps(p,ensure_ascii=False),""])
     for title,key in (("Bloqueos","blockers"),("Limitaciones","limitations")):
         lines.extend(["## "+title,""]+["    "+json.dumps(v,ensure_ascii=False) for v in report[key]]+[""])
+    if details:lines.extend(["## Evidencias e incidencias declaradas",""]+["    "+line for line in details.splitlines()]+[""])
     return "\n".join(lines)+"\n"
 
 def export_report(report,output,*,home=studio.HOME):
@@ -139,16 +175,20 @@ def export_report(report,output,*,home=studio.HOME):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
-    for action in ("inspect","review-web"):
+    for action in ("inspect","review-web","review-evidence"):
         p=sub.add_parser(action)
         p.add_argument("project");p.add_argument("--output")
         p.add_argument("--trust-checkout",action="store_true",help="Solo repositorios locales y evidencias revisados")
         if action=="review-web":
             for arg in ("folder","version","bundle","manifest_sha","quality_id","playtest_id"):p.add_argument(arg)
+        elif action=="review-evidence":
+            for arg in ("version","build","bundle","manifest_sha"):p.add_argument(arg)
     a=parser.parse_args(argv)
     try:
         require(a.trust_checkout,"Confirma que confías en el checkout y la evidencia con --trust-checkout.")
-        result=inspect(a.project) if a.action=="inspect" else review_web(a.project,a.folder,a.version,a.bundle,a.manifest_sha,a.quality_id,a.playtest_id)
+        if a.action=="inspect":result=inspect(a.project)
+        elif a.action=="review-web":result=review_web(a.project,a.folder,a.version,a.bundle,a.manifest_sha,a.quality_id,a.playtest_id)
+        else:result=review_evidence(a.project,a.version,a.build,a.bundle,a.manifest_sha)
         if a.output:export_report(result,a.output)
         print(render(result,"json"),end="")
         # 0 means the report was generated, never that production is accepted.

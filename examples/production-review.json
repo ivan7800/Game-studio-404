@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "project": "Demo",
+  "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "build_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "version": "1.0.0-rc.1",
+  "records": [
+    {
+      "id": "FUNCTIONAL-404",
+      "status": "PENDIENTE",
+      "source": "human",
+      "environment": "unknown",
+      "reviewer": "IDENTIFICAR",
+      "date": "2026-12-15T00:00:00+00:00",
+      "scope": "Pendiente de definir",
+      "os": "Pendiente",
+      "device": "Pendiente",
+      "tool": "Pendiente",
+      "command": "",
+      "duration_ms": 0,
+      "reason": "Ejemplo de estructura, no prueba ejecutada",
+      "artifacts": []
+    }
+  ],
+  "issues": []
+}
