@@ -78,3 +78,46 @@ def visible_actions(module, labels, mode, expanded=False):
     wanted = GUIDED_ACTIONS.get(module)
     selected = tuple(x for x in labels if wanted and x in wanted)
     return selected or labels[:3]
+
+# Each walkthrough explains an existing screen and a result the user must inspect.
+# Advancing is navigation only, never evidence of completion.
+TOURS = {
+    "Nuevo videojuego": (
+        ("wizard", "Define el proyecto", "Abre el asistente de creación existente. Elige nombre, tipo de juego y carpeta nueva; revisa el resumen antes de crear.", "Una plantilla local creada tras tu confirmación."),
+        ("Godot Center", "Comprueba la plantilla", "Selecciona la plantilla que acabas de crear. Comprueba los requisitos de Godot y abre el proyecto si tienes Godot instalado.", "Proyecto abierto o diagnóstico de lo que falta."),
+        ("Playtest", "Prueba el prototipo", "Cuando tengas una copia jugable compatible, selecciona su proyecto registrado y prepara una prueba local. No des por válida una plantilla sin probarla.", "Un resultado de prueba real o un bloqueo identificado."),
+    ),
+    "Mis proyectos": (
+        ("Proyectos", "Selecciona el juego", "Elige un proyecto registrado. Si no está registrado, usa Añadir repositorio. Clonar es una operación aparte.", "El nombre correcto aparece como proyecto activo."),
+        ("Proyectos", "Comprueba la copia local", "Abre Estado Git local. Revisa la rama, los cambios y si falta clonar el repositorio.", "Estado de trabajo conocido; no se cambia ninguna rama."),
+        ("Game Director", "Define la siguiente mejora", "Abre Dirección de juego y prepara un objetivo acotado antes de editar.", "Una propuesta revisada por ti."),
+    ),
+    "Estudio creativo": (
+        ("Creative Engine", "Define el estilo", "Selecciona el juego y crea un brief artístico con su estética, restricciones y recursos necesarios.", "Un brief revisado; todavía no son imágenes generadas."),
+        ("Asset Studio", "Prepara los recursos", "Abre el editor multimedia o importa un archivo a revisión. Usa los recursos existentes antes de duplicarlos.", "Un recurso previsualizado y comprobado."),
+        ("Quality Gate", "Revisa antes de integrar", "Comprueba los recursos y las evidencias del juego. No confundas una exportación con una aprobación artística.", "Resultados revisados y problemas anotados."),
+    ),
+    "Equipo de IA": (
+        ("Agent Engine", "Prepara el equipo", "Selecciona el proyecto y abre TEAM-404 Command Center. Configura únicamente el equipo que necesitas.", "Equipo local configurado o requisitos pendientes."),
+        ("Agent Engine", "Prepara un encargo", "Describe un objetivo y revisa el borrador antes de crear la tarea pendiente.", "Tarea pendiente; ningún proveedor ha sido ejecutado por este tutorial."),
+        ("Quality Gate", "Revisa la entrega", "Solo tras autorizar y ejecutar por separado una tarea, inspecciona el resultado y sus evidencias.", "Resultado revisado o tarea todavía pendiente."),
+    ),
+    "Auditar videojuego": (
+        ("Quality Gate", "Inicia una revisión", "Selecciona el proyecto y abre Production Readiness o Quality Gate. Comprueba el alcance y ejecuta la revisión que corresponda.", "Informe real con resultados y bloqueos."),
+        ("Playtest", "Reproduce los fallos", "Prueba la copia local compatible. Conserva los pasos y evidencias de los errores.", "Errores reproducidos o límites de la prueba anotados."),
+        ("Quality Gate", "Repite tras corregir", "Después de corregir los fallos, vuelve a ejecutar las pruebas pertinentes y compara los informes.", "Regresión comprobada; no equivale por sí sola a GOLD."),
+    ),
+    "Publicar videojuego": (
+        ("Proyectos", "Comprueba la versión", "Selecciona el proyecto y revisa Estado Git local. Identifica la rama, commit y cambios pendientes.", "Versión exacta identificada."),
+        ("Quality Gate", "Revisa los bloqueos", "Comprueba informes actuales, pruebas obligatorias y aceptación independiente.", "Decisión de aceptación respaldada por evidencias."),
+        ("GitHub Publisher", "Prepara el lanzamiento", "Abre GitHub Publisher y revisa el plan. Solo autoriza explícitamente una publicación cuando se cumplan los requisitos.", "Plan revisado; este recorrido no publica nada."),
+    ),
+}
+def walkthrough(name):
+    if name not in TOURS:
+        raise ValueError("Recorrido desconocido")
+    return TOURS[name]
+def move_step(index, delta, length):
+    if type(index) is not int or type(delta) is not int or type(length) is not int or length<1 or not 0<=index<length or delta not in (-1,1):
+        raise ValueError("Paso inválido")
+    return max(0,min(length-1,index+delta))
