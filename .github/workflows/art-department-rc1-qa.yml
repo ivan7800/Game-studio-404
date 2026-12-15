@@ -13,6 +13,8 @@ on:
       - 'tests/*art*'
       - 'installer/**'
       - 'MANUAL-INTEGRACION-UX-ARTE.md'
+      - 'README.md'
+      - '.github/workflows/omega-installer-candidate.yml'
 permissions:
   contents: read
 jobs:
