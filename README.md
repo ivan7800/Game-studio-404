@@ -1,4 +1,6 @@
-# GAME-STUDIO-404 · TEAM-404 3.2 ALPHA 2 (candidata de desarrollo)
+# GAME-STUDIO-404 · SIMPLICITY RC1 (candidata de integración privada)
+
+**Candidata no publicada.** TEAM-404, UX guiada y ART DEPARTMENT integrados en una rama de aceptación. Consulta [manual de integración](MANUAL-INTEGRACION-UX-ARTE.md). El contenido histórico de versiones siguientes no acredita esta candidata; CI conjunta e instalador pendientes. No GOLD.
 
 **Nueva candidata, no publicada:** selección visual de transferencias, candidatas y memoria; edición de notas desde la interfaz. Agent Engine → TEAM-404 Command Center. Cinco perfiles, transferencias, revisión de candidatas web, memoria, Codex Developer supervisado y SWARM por intercambio local. Consulta [TEAM-404.md](TEAM-404.md). La release pública 3.1 Alpha 2 sigue intacta. No GOLD ni agentes autónomos conectados.
 
