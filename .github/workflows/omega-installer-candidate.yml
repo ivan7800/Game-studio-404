@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   installer:
+    if: github.head_ref != 'release/game-studio-404-simplicity-rc1' && github.ref_name != 'release/game-studio-404-simplicity-rc1'
     runs-on: windows-2022
     outputs:
       candidate: ${{ steps.version.outputs.candidate }}
