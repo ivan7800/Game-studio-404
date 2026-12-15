@@ -26,6 +26,10 @@ jobs:
           set -e
           for f in *.mjs; do node --check "$f"; done
           for f in test.mjs director-test.mjs intelligence-test.mjs production-test.mjs workspace-test.mjs; do node "$f"; done
+      - name: Local provider mock tests (no network generation)
+        run: |
+          python -m pip install Pillow==11.3.0
+          python docs/visual-prompt-engine/provider-test.py
       - name: Browser prerequisites
         run: |
           python -m pip install playwright==1.51.0

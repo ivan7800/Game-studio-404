@@ -41,7 +41,7 @@ def main():
             expect(page.locator("html")).to_have_attribute("data-art-theme", "light")
             page.locator("#subject").fill("Bosque de prueba")
             page.locator("#search").fill("FOG")
-            page.locator("#catalog button").click()
+            page.get_by_role("button", name="/FOG Niebla", exact=True).click()
             expect(page.locator("#output")).to_have_value(re.compile("Niebla"))
             page.locator(".art-nav a[href='director.html']").click()
             for field, value in {"newName":"QA-404","medium":"Pixel art","palette":"#5078A0","camera":"Cenital","light":"Nocturna","ids":"PIXELART"}.items():
