@@ -1,0 +1,33 @@
+name: VFX Laboratory 404 isolated QA
+on:
+  push:
+    branches:
+      - feature/visual-engine-vfx-404
+    paths:
+      - 'docs/visual-prompt-engine/visual-engine/vfx/**'
+      - '.github/workflows/vfx-laboratory-404-qa.yml'
+permissions:
+  contents: read
+jobs:
+  vfx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Model and syntax
+        working-directory: docs/visual-prompt-engine/visual-engine/vfx
+        run: |
+          node --check app.mjs
+          node --check render.mjs
+          node test.mjs
+      - name: Chromium
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python docs/visual-prompt-engine/visual-engine/vfx/browser-smoke.py
