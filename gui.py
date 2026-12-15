@@ -155,9 +155,61 @@ def run(smoke=False):
             win.destroy();open_module(m)
         for m in related:
             ttk.Button(frame,text=shell_model.MODULES[m][0],command=lambda m=m:go(m)).pack(fill='x',pady=2)
+        ttk.Button(frame,text='Recorrido paso a paso',command=lambda:(win.destroy(),walkthrough_dialog(module)),style='Accent.TButton').pack(fill='x',pady=(8,0))
         ttk.Button(frame,text='Cerrar',command=win.destroy).pack(anchor='e',pady=8)
         win.bind('<Escape>',lambda e:win.destroy())
         return win
+    def walkthrough_dialog(module):
+        win=tk.Toplevel(root);win.title('Recorrido paso a paso · 404');win.transient(root);win.geometry('680x500');win.minsize(580,450)
+        frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text='Aprende haciendo',style='Section.TLabel').pack(anchor='w')
+        ttk.Label(frame,textvariable=context,wraplength=550).pack(anchor='w',pady=(4,4))
+        names=list(ux.TOURS)
+        current_label='Ayuda de esta herramienta'
+        if module!='Inicio':names.insert(0,current_label)
+        default=next((label for route,label,_ in ux.HOME if route==module and route!='wizard'),names[0])
+        choice=tk.StringVar(value=default)
+        ttk.Combobox(frame,textvariable=choice,values=names,state='readonly').pack(fill='x',pady=(4,8))
+        position=0;number=tk.StringVar();title=tk.StringVar();instructions=tk.StringVar();expected=tk.StringVar()
+        ttk.Label(frame,textvariable=number,style='Brand.TLabel').pack(anchor='w')
+        ttk.Label(frame,textvariable=title,style='Section.TLabel',wraplength=550).pack(anchor='w',pady=5)
+        ttk.Label(frame,textvariable=instructions,wraplength=540,justify='left').pack(anchor='w',pady=8)
+        ttk.Label(frame,text='Qué debes comprobar',style='Brand.TLabel').pack(anchor='w',pady=(8,2))
+        ttk.Label(frame,textvariable=expected,wraplength=540,justify='left').pack(anchor='w')
+        ttk.Label(frame,text='Avanzar no verifica resultados ni completa tareas. Comprueba el resultado en la pantalla original.',style='Muted.TLabel',wraplength=540).pack(anchor='w',pady=(10,6))
+        def steps():
+            if choice.get()==current_label:
+                name,lines,_=ux.guidance(module)
+                return tuple((module,name,line,'Comprueba el resultado antes de continuar.') for line in lines)
+            return ux.walkthrough(choice.get())
+        def render():
+            seq=steps();route,t,i,e=seq[position];number.set(f'Paso {position+1} de {len(seq)}');title.set(t);instructions.set(i);expected.set(e)
+            prev.state(['disabled'] if position==0 else ['!disabled'])
+            nxt.state(['disabled'] if position==len(seq)-1 else ['!disabled'])
+            jump.configure(text='Abrir asistente de creación' if route=='wizard' else 'Ir a '+shell_model.MODULES[route][0])
+        def advance(delta):
+            nonlocal position
+            position=ux.move_step(position,delta,len(steps()));render()
+        def reset(*_):
+            nonlocal position
+            position=0;render()
+        def go():
+            if busy:
+                messagebox.showinfo('Operación activa','Termina la operación actual antes de abrir otra pantalla.',parent=win);return
+            route=steps()[position][0]
+            if route=='wizard':
+                child=start_wizard()
+                if child:win.withdraw();child.bind('<Destroy>',lambda e:win.deiconify() if e.widget==child and win.winfo_exists() else None,add='+')
+            else:
+                open_module(route);root.lift()
+        jump=ttk.Button(frame,command=go,style='Accent.TButton');jump.pack(fill='x',pady=(5,10))
+        bar=ttk.Frame(frame);bar.pack(fill='x')
+        prev=ttk.Button(bar,text='Anterior',command=lambda:advance(-1));prev.pack(side='left')
+        nxt=ttk.Button(bar,text='Siguiente',command=lambda:advance(1));nxt.pack(side='left',padx=5)
+        ttk.Button(bar,text='Cerrar',command=win.destroy).pack(side='right')
+        choice.trace_add('write',reset);win.bind('<Escape>',lambda e:win.destroy())
+        win.tour_fields={'choice':choice,'number':number,'prev':prev,'next':nxt,'jump':jump}
+        render();return win
     def assistant_dialog():
         win=tk.Toplevel(root);win.title('Asistente de estudio · 404');win.transient(root);win.geometry('680x570');win.minsize(480,400)
         frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
@@ -1101,7 +1153,16 @@ def run(smoke=False):
         assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==2
         toggle_actions.invoke();root.update();assert all(b.winfo_ismapped() for b in action_index['Creative Engine'])
         toggle_actions.invoke();root.update();assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==2
-        helpwin=help_dialog('Creative Engine');root.update();assert helpwin.winfo_ismapped();helpwin.destroy()
+        helpwin=help_dialog('Creative Engine');root.update();assert helpwin.winfo_ismapped()
+        next(b for b in helpwin.winfo_children()[0].winfo_children() if isinstance(b,ttk.Button) and b.cget('text')=='Recorrido paso a paso').invoke();root.update()
+        tour=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Recorrido paso a paso'))
+        tf=tour.tour_fields;assert tf['number'].get()=='Paso 1 de 3' and tf['prev'].instate(['disabled'])
+        tf['next'].invoke();root.update();assert tf['number'].get()=='Paso 2 de 3'
+        tf['jump'].invoke();root.update();assert section.get()=='Asset Studio' and not busy
+        tf['next'].invoke();assert tf['next'].instate(['disabled']);tf['prev'].invoke();assert tf['number'].get()=='Paso 2 de 3'
+        tf['choice'].set('Publicar videojuego');assert tf['number'].get()=='Paso 1 de 3'
+        tf['jump'].invoke();root.update();assert section.get()=='Proyectos' and not busy
+        tour.destroy()
         work_mode.set('Profesional');apply_mode();root.update();assert nav_frame.winfo_ismapped()
         work_mode.set('Experto');apply_mode();root.update();assert all(nav.item(g,'open') for g in nav.get_children())
         # Exercise all navigation pages without running external commands.
