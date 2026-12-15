@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "folder": "dist",
+  "entry": "index.html",
+  "scenario": {
+    "schema": 1,
+    "name": "offline-recovery-example",
+    "steps": [
+      {
+        "action": "text",
+        "selector": "#network-state",
+        "expected": "online"
+      },
+      {
+        "action": "text",
+        "selector": "#network-state",
+        "expected": "offline"
+      },
+      {
+        "action": "text",
+        "selector": "#network-state",
+        "expected": "online"
+      }
+    ]
+  },
+  "events": [
+    {
+      "before_step": 2,
+      "action": "offline"
+    },
+    {
+      "before_step": 3,
+      "action": "online"
+    }
+  ]
+}

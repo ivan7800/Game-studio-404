@@ -16,6 +16,7 @@ import premium_ui as premium
 import godot_center
 import experience
 import experience_ui
+import production_ui
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
@@ -228,7 +229,7 @@ def run(smoke=False):
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
             'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet','Multimedia Engine 404'),
-            'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
+            'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Production Readiness Center','Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
             'Game Factory':('Abrir Game Factory','AI Game Creator 404','Abrir prototipo creado','Plan IA del prototipo'),
             'Game Designer':('Abrir Game Designer',),
             'World Builder':('Abrir Visual World Builder',),
@@ -742,6 +743,15 @@ def run(smoke=False):
                 return str(p)+'\n'+json.dumps(r,ensure_ascii=False,indent=2)
             task('Quality Gate…',report)
         ttk.Button(win,text='Ejecutar auditoría',command=go).pack(pady=16)
+    def production_window():
+        if busy:return None
+        try:n=selected()
+        except ValueError as exc:messagebox.showerror('Proyecto',str(exc));return None
+        def submit(label,fn):
+            if busy:return False
+            open_module('Quality Gate');task(label,fn,scope=n);return True
+        return production_ui.window(root,n,submit)
+    button(tool_panel,'Production Readiness Center',production_window)
     button(tool_panel,'Quality Gate 404',quality_window)
     def release_acceptance(parent):
         bundle=filedialog.askdirectory(parent=parent,title='Paquete de aceptación EVIDENCE-404')

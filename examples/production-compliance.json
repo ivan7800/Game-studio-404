@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "platforms": [
+    "web",
+    "windows",
+    "linux"
+  ],
+  "channels": [
+    "github-pages",
+    "direct-download"
+  ],
+  "distribution": "unknown",
+  "features": {
+    "accounts": "unknown",
+    "personal_data": "unknown",
+    "analytics": "unknown",
+    "advertising": "unknown",
+    "purchases": "unknown",
+    "online_services": "unknown",
+    "user_content": "unknown",
+    "children_audience": "unknown"
+  }
+}

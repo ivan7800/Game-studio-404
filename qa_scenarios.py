@@ -61,7 +61,7 @@ def validate(plan):
         raise ValueError("Campos de escenario desconocidos")
     return {"schema": 1, "name": name, "steps": clean}
 
-def execute(page, plan, out):
+def execute(page, plan, out, *, before_step=None):
     from playwright.sync_api import expect
     plan = validate(plan)
     results = []
@@ -75,6 +75,7 @@ def execute(page, plan, out):
         if time.monotonic() - start > 120 or any(x["status"] == "FAIL" for x in results[:-1]):
             continue
         try:
+            if before_step is not None:before_step(i)
             if action == "press":
                 page.keyboard.press(step["key"])
             elif action == "hold":

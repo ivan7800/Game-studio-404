@@ -77,7 +77,7 @@
     "steps": [
       "En Godot Command Center selecciona Probar HORROR LAB si usas el demostrador, o Probar framework Godot si usas una plantilla suministrada. Confirma la ejecución solo si confías en el código.",
       "Los smoke tests verifican la biblioteca y escenarios suministrados. Si cambias la biblioteca, adapta y ejecuta tus propias pruebas; no declares que el juego completo está verificado por pasar el test inicial.",
-      "Para proyectos web administrados, usa Playtest y escenarios; compara ejecuciones equivalentes mediante REGRESSION-404. Guarda informes y revisa errores, rendimiento, mandos, arte y sonido en hardware real."
+      "En la candidata integrada 3.1 Alpha 2: Inicio → Auditar proyecto → Production Readiness Center. Selecciona un proyecto registrado y una revisión, confirma confianza y, si quieres, exporta HTML/JSON/Markdown. Las pruebas web requieren autorización adicional y un perfil adaptado del directorio examples. Para proyectos web administrados, usa Playtest y escenarios; compara ejecuciones equivalentes mediante REGRESSION-404. Guarda informes y revisa errores, rendimiento, mandos, arte y sonido en hardware real."
     ],
     "command": "python godot_framework.py lab-smoke ./HorrorLab --trust-game",
     "manual": "OMEGA-2.1-QA.md",

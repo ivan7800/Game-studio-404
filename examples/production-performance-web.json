@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "folder": "dist",
+  "entry": "index.html",
+  "repetitions": 2,
+  "wait_ms": 1000,
+  "sample_ms": 3000,
+  "targets": [
+    "chromium-desktop",
+    "windows11",
+    "linux-mint",
+    "steam-deck",
+    "iphone-safari",
+    "android",
+    "gamepad"
+  ],
+  "objectives": {
+    "max_load_ms": 3000,
+    "max_raf_p95_ms": 33.3,
+    "min_raf_intervals": 50,
+    "max_build_bytes": 150000000
+  },
+  "scenario": {
+    "schema": 1,
+    "name": "repeat-input-example",
+    "steps": [
+      {
+        "action": "press",
+        "key": "w"
+      },
+      {
+        "action": "press",
+        "key": "w"
+      },
+      {
+        "action": "text",
+        "selector": "#qa-state",
+        "expected": "moved"
+      },
+      {
+        "action": "capture"
+      }
+    ]
+  }
+}
