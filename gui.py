@@ -17,6 +17,7 @@ import godot_center
 import experience
 import experience_ui
 import production_ui
+import team404_ui
 
 def run(smoke=False):
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
@@ -227,7 +228,7 @@ def run(smoke=False):
             'Proyectos':('Inventario ecosistema 404','Exportar inventario 404','Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
             'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
-            'Agent Engine':('Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
+            'Agent Engine':('TEAM-404 Command Center','Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
             'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet','Multimedia Engine 404'),
             'Playtest':('Playtest web','GAME USE 404: escenario MCP','Historial de pruebas'),'Quality Gate':('Production Readiness Center','Quality Gate 404','Historial de calidad'),'GitHub Publisher':('GitHub Publisher 404','Historial de versiones'),
             'Game Factory':('Abrir Game Factory','AI Game Creator 404','Abrir prototipo creado','Plan IA del prototipo'),
@@ -607,6 +608,15 @@ def run(smoke=False):
             if not note:return
             decision=messagebox.askyesnocancel('Revisión humana','¿Aceptar la evidencia? No autoriza publicación. No = rechazar.',parent=root)
             if decision is not None:output_json('Guardando revisión…',lambda:ma.review(n,ident,role,reviewer,note,accept=decision))
+    def team404_window():
+        if busy:return None
+        try:n=selected()
+        except ValueError as exc:messagebox.showerror('Proyecto',str(exc));return None
+        def submit(label,fn):
+            if busy:return False
+            open_module('Agent Engine');task(label,fn,scope=n);return True
+        return team404_ui.window(root,n,submit)
+    button(bar,'TEAM-404 Command Center',team404_window)
     button(bar,'Multi-Agent Intelligence 404',multi_agent_menu)
     def browse_agents():
         try:return views.agent_center(root,selected())

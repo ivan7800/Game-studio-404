@@ -21,7 +21,7 @@ MODULES = {
     'Creative Canvas': ('Tablero creativo', 'Organiza y relaciona recursos del proyecto.'),
     'Asset Studio': ('Biblioteca de recursos', 'Importa, verifica y previsualiza imágenes y otros recursos.'),
     'Audio & Atmosphere': ('Audio y atmósfera', 'Perfiles sonoros y ambientación de la experiencia.'),
-    'Agent Engine': ('Centro de agentes', 'Tareas Codex, planes de especialistas y revisión de evidencias.'),
+    'Agent Engine': ('Centro de agentes', 'TEAM-404, tareas Codex, planes de especialistas y revisión de evidencias.'),
     'Playtest': ('Pruebas de juego', 'Playtest Chromium y escenarios interactivos GAME USE.'),
     'OMEGA Lab': ('OMEGA Lab', 'Laboratorio de pruebas, auditoría gráfica, proveedores y contexto. Arena, Bug Hunter y Balance ejecutan el piloto, no el juego seleccionado.'),
     'Quality Gate': ('Control de calidad', 'Production Readiness, auditorías y evidencias locales. No certifica publicación.'),

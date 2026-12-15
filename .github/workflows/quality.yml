@@ -50,6 +50,9 @@ jobs:
       - name: Production Readiness GUI smoke
         if: runner.os == 'Linux'
         run: xvfb-run -a python tests/production_gui_smoke.py
+      - name: TEAM-404 Command Center GUI smoke
+        if: runner.os == 'Linux'
+        run: xvfb-run -a python tests/team404_gui_smoke.py
       - name: Academy navigation in real Chromium
         if: runner.os == 'Linux'
         run: |
