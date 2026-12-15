@@ -18,6 +18,7 @@ import production_performance
 import production_chaos
 import production_security
 import production_recovery
+import production_compliance
 import studio
 
 PROTOCOLS=(
@@ -51,7 +52,7 @@ def inspect(project,*,home=studio.HOME):
             "created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "project":project,"local":row["local"],"commit":row["commit"],
             "build_sha256":None,"version":None,"engine_markers":row["engines"],
-            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,"performance_review":None,"chaos_review":None,"source_review":None,"recovery_review":None,
+            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,"performance_review":None,"chaos_review":None,"source_review":None,"recovery_review":None,"compliance_review":None,
             "status":"PENDING_EVALUATION" if clean else "BLOCKED",
             "protocols":protocols,
             "blockers":[] if clean else ["Se requiere checkout local limpio con origen coincidente."],
@@ -209,6 +210,26 @@ def review_recovery(project,bundle,manifest_sha,restored,*,home=studio.HOME):
     result["next_action"]="Revisa la copia privada y comprueba el arranque en un entorno desechable."
     return result
 
+def plan_compliance(project,profile,*,home=studio.HOME):
+    planned=production_compliance.plan(profile)
+    # Reuse actual static audit instead of aggregating arbitrary saved PASS reports.
+    result=audit_source(project,home=home)
+    result["compliance_review"]=planned
+    result["limitations"].extend(planned["limitations"])
+    if planned["unknown_features"]:
+        result["status"]="BLOCKED"
+        result["blockers"].append("Alcance de cumplimiento sin resolver: "+", ".join(planned["unknown_features"]))
+    for row in result["protocols"]:
+        if row["id"]=="COMPLIANCE-404":
+            row["note"]="Plan de revisión por plataformas y canales; cumplimiento no evaluado."
+            if planned["unknown_features"]:row["status"]="BLOQUEADO"
+        elif row["id"]=="MONETIZATION-404":
+            row["note"]="Compras, publicidad y distribución declaradas; revisión y exclusiones pendientes."
+        elif row["id"]=="TELEMETRY-404":
+            row["note"]="Recogida de datos y analítica declaradas; revisar flujos reales y retención."
+    result["next_action"]="Resuelve los bloqueos estáticos y revisa requisitos oficiales, datos y derechos antes de aceptar."
+    return result
+
 def render(report,fmt):
     if fmt=="json":return json.dumps(report,indent=2,ensure_ascii=True,allow_nan=False)+"\n"
     if fmt not in ("md","html"):raise ValueError("Formato no soportado")
@@ -229,6 +250,7 @@ def render(report,fmt):
     chaos_details=json.dumps(report["chaos_review"],indent=2,ensure_ascii=False) if report.get("chaos_review") else None
     source_details=json.dumps(report["source_review"],indent=2,ensure_ascii=False) if report.get("source_review") else None
     recovery_details=json.dumps(report["recovery_review"],indent=2,ensure_ascii=False) if report.get("recovery_review") else None
+    compliance_details=json.dumps(report["compliance_review"],indent=2,ensure_ascii=False) if report.get("compliance_review") else None
     if fmt=="html":
         esc=lambda s:html.escape(str(s),quote=True)
         return ("<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">"
@@ -243,7 +265,7 @@ def render(report,fmt):
                 +"".join("<tr>"+"".join("<td>"+esc(p[k])+"</td>" for k in ("id","status","adapter","note"))+"</tr>" for p in report["protocols"])
                 +"</tbody></table><h2>Bloqueos</h2><ul>"
                 +"".join("<li>"+esc(v)+"</li>" for v in report["blockers"])+"</ul><h2>Limitaciones</h2><ul>"
-                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "") + ("<h2>Rendimiento y dispositivos</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(measurements)+"</pre>" if measurements else "")+("<h2>Resistencia web</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(chaos_details)+"</pre>" if chaos_details else "")+("<h2>Seguridad y licencias</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(source_details)+"</pre>" if source_details else "")+("<h2>Recuperación y diagnóstico local</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(recovery_details)+"</pre>" if recovery_details else "")+"</body></html>\n")
+                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "") + ("<h2>Rendimiento y dispositivos</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(measurements)+"</pre>" if measurements else "")+("<h2>Resistencia web</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(chaos_details)+"</pre>" if chaos_details else "")+("<h2>Seguridad y licencias</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(source_details)+"</pre>" if source_details else "")+("<h2>Recuperación y diagnóstico local</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(recovery_details)+"</pre>" if recovery_details else "")+("<h2>Plan de cumplimiento</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(compliance_details)+"</pre>" if compliance_details else "")+"</body></html>\n")
     # A JSON indented code block is safe in Markdown and retains exact values.
     lines=["# 404 Production Readiness","","Informe inicial; no autorización de publicación.",""]
     for k,v in summary:lines.extend([k+":","    "+json.dumps(v,ensure_ascii=False),""])
@@ -257,6 +279,7 @@ def render(report,fmt):
     if chaos_details:lines.extend(["## Resistencia web",""]+["    "+line for line in chaos_details.splitlines()]+[""])
     if source_details:lines.extend(["## Seguridad y licencias",""]+["    "+line for line in source_details.splitlines()]+[""])
     if recovery_details:lines.extend(["## Recuperación y diagnóstico local",""]+["    "+line for line in recovery_details.splitlines()]+[""])
+    if compliance_details:lines.extend(["## Plan de cumplimiento",""]+["    "+line for line in compliance_details.splitlines()]+[""])
     return "\n".join(lines)+"\n"
 
 def export_report(report,output,*,home=studio.HOME):
@@ -275,7 +298,7 @@ def export_report(report,output,*,home=studio.HOME):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
-    for action in ("inspect","review-web","review-evidence","measure-web","chaos-web","audit-source","review-recovery"):
+    for action in ("inspect","review-web","review-evidence","measure-web","chaos-web","audit-source","review-recovery","plan-compliance"):
         p=sub.add_parser(action)
         p.add_argument("project");p.add_argument("--output")
         p.add_argument("--trust-checkout",action="store_true",help="Solo repositorios locales y evidencias revisados")
@@ -283,6 +306,8 @@ def main(argv=None):
             for arg in ("folder","version","bundle","manifest_sha","quality_id","playtest_id"):p.add_argument(arg)
         elif action=="review-evidence":
             for arg in ("version","build","bundle","manifest_sha"):p.add_argument(arg)
+        elif action=="plan-compliance":
+            p.add_argument("profile",type=Path)
         elif action=="review-recovery":
             for arg in ("bundle","manifest_sha","restored"):p.add_argument(arg)
         elif action in ("measure-web","chaos-web"):
@@ -292,6 +317,10 @@ def main(argv=None):
         require(a.trust_checkout,"Confirma que confías en el checkout y la evidencia con --trust-checkout.")
         if a.action=="inspect":result=inspect(a.project)
         elif a.action=="audit-source":result=audit_source(a.project)
+        elif a.action=="plan-compliance":
+            with a.profile.open("rb") as stream:raw=stream.read(65537)
+            require(len(raw)<=65536,"Perfil demasiado grande")
+            result=plan_compliance(a.project,json.loads(raw))
         elif a.action=="review-recovery":result=review_recovery(a.project,a.bundle,a.manifest_sha,a.restored)
         elif a.action=="review-web":result=review_web(a.project,a.folder,a.version,a.bundle,a.manifest_sha,a.quality_id,a.playtest_id)
         elif a.action=="review-evidence":result=review_evidence(a.project,a.version,a.build,a.bundle,a.manifest_sha)
