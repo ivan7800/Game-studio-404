@@ -4,6 +4,7 @@ import functools
 import http.server
 import json
 import pathlib
+import re
 import struct
 import tempfile
 import threading
@@ -41,7 +42,7 @@ def main():
             page.locator("#subject").fill("Bosque de prueba")
             page.locator("#search").fill("FOG")
             page.locator("#catalog button").click()
-            expect(page.locator("#output")).to_contain_text("Niebla")
+            expect(page.locator("#output")).to_have_value(re.compile("Niebla"))
             page.locator(".art-nav a[href='director.html']").click()
             for field, value in {"newName":"QA-404","medium":"Pixel art","palette":"#5078A0","camera":"Cenital","light":"Nocturna","ids":"PIXELART"}.items():
                 page.locator("#" + field).fill(value)
