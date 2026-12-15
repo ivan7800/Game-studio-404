@@ -25,7 +25,9 @@ jobs:
         run: |
           npm install --ignore-scripts --no-audit --no-fund
           test -f node_modules/konva/konva.min.js
+          test -f node_modules/animejs/dist/bundles/anime.umd.min.js
           node --check app.mjs
+          node --check animation-app.mjs
           npm test
           npm audit --omit=dev --audit-level=high
       - name: Browser prerequisites
