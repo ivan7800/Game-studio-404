@@ -5,6 +5,7 @@ import http.server
 import json
 import pathlib
 import sys
+import socket
 import urllib.parse
 import webbrowser
 
@@ -44,6 +45,16 @@ def check():
             except (OSError, ValueError) as exc:
                 issues.append(f"{folder.relative_to(ART)}: manifiesto {package}@{version} no legible ({exc})")
     return issues
+
+class ExclusiveServer(http.server.ThreadingHTTPServer):
+    """Never share a listener with another process, including on Windows."""
+    allow_reuse_address = False
+    allow_reuse_port = False
+
+    def server_bind(self):
+        if sys.platform == "win32":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
@@ -106,7 +117,7 @@ def main():
         parser.error("Use a port between 1024 and 65535")
     handler = functools.partial(Handler, directory=str(ART))
     try:
-        with http.server.ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
+        with ExclusiveServer(("127.0.0.1", args.port), handler) as server:
             url = f"http://127.0.0.1:{server.server_port}/visual-engine/unified/"
             print(url, flush=True)
             print("Local only. Ctrl+C to stop.", flush=True)
