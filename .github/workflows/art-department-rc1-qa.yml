@@ -29,12 +29,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Prepare candidate dependencies and launcher
+      - name: Install committed locked dependencies and test launcher
         run: |
-          python docs/visual-prompt-engine/visual-engine/release/prepare.py --generate-locks --print-locks
+          python docs/visual-prompt-engine/visual-engine/release/prepare.py --print-locks
           python docs/visual-prompt-engine/visual-engine/release/launch.py --check
           python docs/visual-prompt-engine/visual-engine/release/test-launcher.py
-      - name: Archive candidate lockfiles for review
+      - name: Archive exact committed lockfiles
         uses: actions/upload-artifact@v4
         with:
           name: art404-locks-${{ matrix.os }}
