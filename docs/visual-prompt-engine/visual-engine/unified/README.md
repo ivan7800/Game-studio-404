@@ -1,0 +1,7 @@
+# Unified Art Department — 404 v0.8 Alpha
+
+Local dashboard linking the existing art department and six visual labs. Reads current art identity and preflight via existing validators. Registers file metadata and real SHA-256 in a separate local inventory scoped by project and revision. File classification declared, not technical validation. Does not store original bytes, assign jobs, approve assets, authenticate reviewers or write to existing art data. Stale revision identified; export handoff only current revision, marked draft and publication unauthorized. Separate inventory backup/restore; imported hashes are declarations, not reverified evidence. Close other editing tabs before changes, export backup first. No native desktop integration, actual TEAM/SWARM contract acceptance, shared asset binary library or single full backup yet.
+
+From checkout root, install dependencies in visual-engine, visual-engine/sprite and visual-engine/graphics using npm install --ignore-scripts in each directory; then python -m http.server 8765 --bind 127.0.0.1 --directory docs. Open http://127.0.0.1:8765/visual-prompt-engine/visual-engine/unified/. The dashboard itself requires no new package.
+
+19 model assertions passed in V8 during authoring. Full stacked Node and browser regression prepared; no new run result claimed. No merge, GOLD or release. Physical acceptance, licensing/lockfiles, shared backup and native integration remain pending.
