@@ -8,6 +8,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import agents
 import studio
 import team404_ui as ui
+import team404_memory as memory
 
 with tempfile.TemporaryDirectory() as t:
     home=Path(t).resolve();project="Demo";repo=studio.project_path(project,home);repo.mkdir(parents=True)
@@ -64,5 +65,23 @@ with tempfile.TemporaryDirectory() as t:
     win,f=open_mode("5 · Memoria","Consultar historial")
     f["trust"].set(True);f["run"].invoke()
     assert json.loads(calls.pop()())["status"]=="HISTORY_LISTED"
-    root.destroy()
-print("PASS TEAM-404 GUI: setup, draft, pending queue, Codex consent and memory")
+    # Actual historical record and explicit navigation to a decision form.
+    for state in ("approved","in_progress","review"):
+        agents.transition(project,result["task_id"],state,"Fixture declaration",home)
+    event=memory.task_snapshot(project,result["handoff_sha256"],"Fixture review",home=home,confirmed=True)
+    win,f=open_mode("5 · Memoria","Consultar historial")
+    def pick_event():
+        for child in win.winfo_children():
+            if hasattr(child,"activity_fields"):
+                k=child.activity_fields;t=k["tree"]
+                assert k["metrics"]["events"].get()=="1" and k["metrics"]["distinct_run_refs"].get()=="0"
+                t.selection_set(event["event_ref"]);k["select"]()
+                assert "Fixture review" in k["detail"].get("1.0","end")
+                k["accept"]();return
+        root.after(30,pick_event)
+    root.after(30,pick_event);f["open_activity"]()
+    assert f["mode"].get()=="Registrar decisión"
+    assert f["values"]["source_ref"].get()==event["event_ref"] and not f["trust"].get()
+    assert memory.history(project,home=home)["counts"]["DECISION"]==0
+    win.destroy();root.destroy()
+print("PASS TEAM-404 GUI: setup, draft, pending queue, Codex consent, Kanban and Activity navigation")

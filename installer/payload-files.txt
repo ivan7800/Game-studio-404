@@ -309,3 +309,5 @@ team404_picker.py
 tests/test_team404_picker.py
 team404_kanban.py
 tests/test_team404_kanban.py
+team404_activity.py
+tests/test_team404_activity.py

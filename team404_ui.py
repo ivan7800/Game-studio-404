@@ -10,6 +10,7 @@ import team404_memory as memory
 import team404_providers as providers
 import team404_picker as picker
 import team404_kanban as kanban
+import team404_activity as activity
 import studio
 
 def field(key,label,kind="text",default=""):
@@ -187,7 +188,21 @@ def window(root,project,on_submit,*,home=None):
                     if "task_id" in values:values["task_id"].set(row["task_id"])
                     trust.set(False);config.set(False)
                     return
+    def open_activity():
+        result=activity.window(win,project,home=studio.HOME if home is None else Path(home))
+        if result is None:return
+        action,row=result
+        for g,ops in GROUPS.items():
+            for label,(key,_) in ops.items():
+                if key==action:
+                    group.set(g);mode.set(label)
+                    if "source_ref" in values:values["source_ref"].set(row["ref"])
+                    if "proposal_ref" in values:values["proposal_ref"].set(row["ref"])
+                    if "expected_before" in values:values["expected_before"].set(row["payload"]["before_sha256"])
+                    trust.set(False);config.set(False)
+                    return
     ttk.Button(side,text="KANBAN-404",command=open_board,style="Accent.TButton").pack(fill="x",pady=4)
+    ttk.Button(side,text="ACTIVITY-404",command=open_activity,style="Accent.TButton").pack(fill="x",pady=4)
     def refresh(*_):
         for w in fields.winfo_children():w.destroy()
         values.clear();trust.set(False);config.set(False);error.set("")
@@ -224,5 +239,5 @@ def window(root,project,on_submit,*,home=None):
     run=ttk.Button(buttons,text="Continuar",style="Accent.TButton",command=submit);run.pack(side="right",padx=6)
     group.trace_add("write",change_group);mode.trace_add("write",refresh);change_group()
     win.grab_set()
-    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note,"open_board":open_board}
+    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note,"open_board":open_board,"open_activity":open_activity}
     return win
