@@ -1,0 +1,35 @@
+name: Advanced Graphics 404 isolated QA
+on:
+  push:
+    branches:
+      - feature/visual-engine-graphics-404
+    paths:
+      - 'docs/visual-prompt-engine/visual-engine/graphics/**'
+      - '.github/workflows/advanced-graphics-404-qa.yml'
+permissions:
+  contents: read
+jobs:
+  graphics:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Local dependency and model
+        working-directory: docs/visual-prompt-engine/visual-engine/graphics
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          test -f node_modules/two.js/build/two.min.js
+          node --check app.mjs
+          npm test
+          npm audit --omit=dev --audit-level=high
+      - name: Chromium SVG acceptance
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python docs/visual-prompt-engine/visual-engine/graphics/browser-smoke.py
