@@ -39,6 +39,10 @@ def check():
     return issues
 
 class Handler(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map,
+                      '.mjs': 'text/javascript', '.js': 'text/javascript',
+                      '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json'}
+
     def list_directory(self, path):
         self.send_error(403, "Directory listing disabled")
         return None
@@ -60,7 +64,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return None
         # Do not expose local scripts, packaging logs, credentials or arbitrary files.
         if target.is_dir():
-            target = target / "index.html"
+            target = (target / "index.html").resolve()
+            try:
+                target.relative_to(ART.resolve())
+            except (ValueError, OSError):
+                self.send_error(403, "Forbidden index")
+                return None
         if target.suffix.lower() not in {".html",".css",".js",".mjs",".json",".png",".jpg",".jpeg",".webp",".svg",".woff2",".ico",".map"}:
             self.send_error(403, "Unsupported resource")
             return None
