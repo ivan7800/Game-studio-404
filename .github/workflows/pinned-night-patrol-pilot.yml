@@ -1,0 +1,43 @@
+name: Alpha 2 pinned NIGHT PATROL pilot
+on:
+  push:
+    branches: [qa/alpha2-night-patrol]
+    paths: ['qa/night_patrol_alpha2.py', '.github/workflows/pinned-night-patrol-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/qa/alpha2-night-patrol'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 52cba8e1769c2b5ba46ddde934d1edd079812444
+          path: studio
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ivan7800/NIGHT-PATROL-404
+          ref: 622f66aeb9ed90595aaabab39f91a44f68af481e
+          path: pilot-home/projects/NIGHT-PATROL-404
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r studio/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python harness/qa/night_patrol_alpha2.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pinned-night-patrol-pilot
+          path: |
+            pilot-results/
+            pilot-home/playtests/NIGHT-PATROL-404/
+          if-no-files-found: warn
