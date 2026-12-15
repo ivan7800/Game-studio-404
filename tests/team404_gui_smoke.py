@@ -30,7 +30,18 @@ with tempfile.TemporaryDirectory() as t:
     f["values"]["goal"].set("Fixture: review save");f["trust"].set(True);f["run"].invoke()
     result=json.loads(calls.pop()());assert result["status"]=="DRAFT_READY"
     win,f=open_mode("2 · Tareas","Crear tarea pendiente")
-    f["values"]["ref"].set(result["handoff_sha256"]);f["trust"].set(True);f["run"].invoke()
+    # Select the actual draft through the modal reference browser.
+    def select_first():
+        for child in win.winfo_children():
+            if hasattr(child,"reference_fields"):
+                rf=child.reference_fields
+                ids=rf["tree"].get_children()
+                assert result["handoff_sha256"] in ids
+                rf["tree"].selection_set(result["handoff_sha256"]);rf["accept"]();return
+        root.after(30,select_first)
+    root.after(30,select_first);f["choose_reference"]("ref")
+    assert f["values"]["ref"].get()==result["handoff_sha256"] and not f["trust"].get()
+    f["trust"].set(True);f["run"].invoke()
     result=json.loads(calls.pop()());assert result["task_state"]=="pending"
     assert len(agents.listing(project,home))==1
     win,f=open_mode("4 · Proveedores","Ejecutar Developer con Codex")

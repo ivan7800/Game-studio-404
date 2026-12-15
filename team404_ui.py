@@ -8,6 +8,7 @@ import team404_handoff as handoff
 import team404_candidate as candidate
 import team404_memory as memory
 import team404_providers as providers
+import team404_picker as picker
 import studio
 
 def field(key,label,kind="text",default=""):
@@ -16,7 +17,7 @@ def field(key,label,kind="text",default=""):
 F=field
 REF=F("ref","SHA-256 de transferencia")
 CAND=F("candidate_ref","SHA-256 de candidata")
-NOTE=F("note","Nota JSON","file")
+NOTE=F("note","Nota de transferencia","note")
 GOAL=F("goal","Objetivo")
 SOURCE=F("previous","SHA-256 anterior")
 TASK=F("task_id","ID de tarea anterior")
@@ -63,7 +64,7 @@ SPECS={action:spec for group in GROUPS.values() for action,spec in group.values(
 READ_ONLY={"status","library","show","history","codex-plan"}
 HINTS={
  "init":"Solo una vez por proyecto registrado, limpio y con origen coincidente. No conecta proveedores.",
- "transfer":"La tarea anterior debe estar completada tras revisión humana. Usa una nota de cuatro campos.",
+ "transfer":"La tarea anterior debe estar completada tras revisión humana. Redacta la nota desde Editar o importa JSON.",
  "stage":"Revisa primero el SHA y el prompt. La tarea queda pendiente: apruébala en Agent Engine.",
  "candidate":"Integra manualmente los cambios del Developer en un commit descendiente. Solo web versionada con index.html.",
  "review":"Necesita paquete de aceptación y referencia SHA independiente. No ejecuta pruebas ni autoriza publicar.",
@@ -75,10 +76,13 @@ HINTS={
 }
 
 def read_note(path):
+    if path.lstrip().startswith("{"):
+        if len(path.encode("utf-8"))>8192:raise ValueError("Nota demasiado grande")
+        return handoff.normalized_note(json.loads(path))
     p=Path(path).absolute()
     import omega_evidence as evidence
     raw=evidence.file_bytes(evidence.directory(p.parent),p.name,8192)
-    return json.loads(raw)
+    return handoff.normalized_note(json.loads(raw))
 
 def execute(project,action,values,*,home=None,confirmed=False,trust_config=False):
     if action not in SPECS or set(values)!={f[0] for f in SPECS[action]}:
@@ -147,6 +151,26 @@ def window(root,project,on_submit,*,home=None):
     def select_file(var,kind):
         path=filedialog.askdirectory(parent=win) if kind=="dir" else filedialog.askopenfilename(parent=win,filetypes=[("JSON","*.json"),("Todos","*")])
         if path:var.set(path)
+    def choose_reference(key):
+        action=GROUPS[group.get()][mode.get()][0]
+        kind="candidate" if key=="candidate_ref" else "event" if key in ("source_ref","proposal_ref") else "handoff"
+        try:
+            items=picker.rows(project,kind,action,values["role"].get() if "role" in values else "",
+                              home=studio.HOME if home is None else Path(home))
+            chosen=picker.select(win,items)
+            if chosen is None:return
+            values[key].set(chosen["ref"])
+            if key in ("ref","previous") and "task_id" in values:values["task_id"].set(chosen.get("task_id",""))
+            if key=="proposal_ref" and "expected_before" in values:values["expected_before"].set(chosen.get("before",""))
+            trust.set(False);config.set(False);error.set("")
+        except (ValueError,OSError,RuntimeError,TypeError,KeyError,RecursionError) as exc:error.set(str(exc))
+    def edit_note(var):
+        try:
+            initial=read_note(var.get()) if var.get().strip() else {}
+            d=picker.NoteDialog(win,initial)
+            if d.result is not None:
+                var.set(json.dumps(d.result,ensure_ascii=False,sort_keys=True));trust.set(False);config.set(False)
+        except (ValueError,OSError,TypeError,KeyError) as exc:error.set(str(exc))
     def refresh(*_):
         for w in fields.winfo_children():w.destroy()
         values.clear();trust.set(False);config.set(False);error.set("")
@@ -160,6 +184,12 @@ def window(root,project,on_submit,*,home=None):
             widget=ttk.Combobox(fields,textvariable=v,values=OPTIONS[kind],state="readonly") if kind in OPTIONS else ttk.Entry(fields,textvariable=v)
             widget.grid(row=i,column=1,sticky="ew",padx=5,pady=3)
             if kind in ("file","dir"):ttk.Button(fields,text="Elegir…",command=lambda v=v,k=kind:select_file(v,k)).grid(row=i,column=2)
+            elif kind=="note":
+                opts=ttk.Frame(fields);opts.grid(row=i,column=2)
+                ttk.Button(opts,text="Editar",command=lambda v=v:edit_note(v)).pack(side="left")
+                ttk.Button(opts,text="JSON",command=lambda v=v:select_file(v,"file")).pack(side="left")
+            elif key in ("ref","previous","candidate_ref","source_ref","proposal_ref"):
+                ttk.Button(fields,text="Seleccionar…",command=lambda k=key:choose_reference(k)).grid(row=i,column=2)
     def change_group(*_):
         menu.configure(values=tuple(GROUPS[group.get()]));mode.set(next(iter(GROUPS[group.get()])))
     def submit():
@@ -176,5 +206,5 @@ def window(root,project,on_submit,*,home=None):
     run=ttk.Button(buttons,text="Continuar",style="Accent.TButton",command=submit);run.pack(side="right",padx=6)
     group.trace_add("write",change_group);mode.trace_add("write",refresh);change_group()
     win.grab_set()
-    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run}
+    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note}
     return win

@@ -34,4 +34,4 @@ class TeamUITests(unittest.TestCase):
     def test_payload_and_version(self):
         names={n for n,_ in payload_paths(Path(__file__).resolve().parents[1])}
         self.assertTrue({"team404.py","team404-library.json","team404_handoff.py","team404_candidate.py","team404_memory.py","team404_providers.py","team404_ui.py","TEAM-404.md","examples/team404-handoff.json"}<=names)
-        self.assertEqual(studio.VERSION,"3.2.0-alpha.1")
+        self.assertEqual(studio.VERSION,"3.2.0-alpha.2")
