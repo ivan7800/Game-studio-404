@@ -1,0 +1,8 @@
+{
+  "done": "Alcance revisado (ejemplo ficticio)",
+  "resources": [
+    "design.md (referencia por comprobar)"
+  ],
+  "pending": "Comprobar requisitos y limitaciones",
+  "check_first": "Confirmar que el commit coincide con el de la transferencia"
+}
