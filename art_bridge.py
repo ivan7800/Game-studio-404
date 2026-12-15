@@ -1,6 +1,5 @@
 """Local native-to-art bridge. Reuses the accepted loopback server and browser storage."""
 import functools
-import http.server
 import importlib.util
 import pathlib
 import re
@@ -47,7 +46,7 @@ class ArtBridge:
             raise ValueError("Faltan dependencias artísticas. Prepara los paquetes fijados antes de abrir.\n"+"\n".join(issues))
         handler=functools.partial(module.Handler,directory=str(module.ART))
         try:
-            server=http.server.ThreadingHTTPServer(("127.0.0.1",self.port),handler)
+            server=module.ExclusiveServer(("127.0.0.1",self.port),handler)
         except OSError as exc:
             raise ValueError("Puerto artístico ocupado. Cierra el otro lanzador local; no se abrirá un servidor ajeno ni se cambiará el origen de almacenamiento.") from exc
         thread=threading.Thread(target=server.serve_forever,daemon=True,name="GS404-Art")
