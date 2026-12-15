@@ -15,6 +15,7 @@ import omega_evidence as evidence
 import omega_release_guard as guard
 import production_evidence
 import production_performance
+import production_chaos
 import studio
 
 PROTOCOLS=(
@@ -48,7 +49,7 @@ def inspect(project,*,home=studio.HOME):
             "created_utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "project":project,"local":row["local"],"commit":row["commit"],
             "build_sha256":None,"version":None,"engine_markers":row["engines"],
-            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,"performance_review":None,
+            "remote_status":"NOT_CHECKED","legacy_review":None,"evidence_review":None,"performance_review":None,"chaos_review":None,
             "status":"PENDING_EVALUATION" if clean else "BLOCKED",
             "protocols":protocols,
             "blockers":[] if clean else ["Se requiere checkout local limpio con origen coincidente."],
@@ -145,6 +146,27 @@ def measure_web(project,profile,*,home=studio.HOME,trusted=False):
     result["next_action"]="Revisa los informes originales y completa las pruebas de hardware y resistencia." if not result["blockers"] else "Revisa las mediciones y los informes Playtest antes de repetir."
     return result
 
+def test_chaos(project,profile,*,home=studio.HOME,trusted=False):
+    require(trusted is True,"Autoriza explícitamente el juego local")
+    result=inspect(project,home=home)
+    require(result["local"]=="CLEAN" and result["status"]=="PENDING_EVALUATION","Checkout local no apto para pruebas")
+    measured=production_chaos.run(project,profile,result["commit"],home=home,trusted=True)
+    after=inspect(project,home=home)
+    require(after["local"]=="CLEAN" and after["commit"]==result["commit"],"El checkout cambió durante las pruebas")
+    result["chaos_review"]=measured
+    result["build_sha256"]=measured["build_identity"]["sha256"]
+    result["limitations"].remove("No se ejecutan pruebas, motores, npm, ni conexiones remotas.")
+    result["limitations"].extend(measured["limitations"])
+    for row in result["protocols"]:
+        if row["id"]=="CHAOS-404":
+            row["note"]="Resultado acotado: "+measured["status"]+". Alcance completo pendiente."
+            if measured["status"]!="CHAOS_PASS":row["status"]="BLOQUEADO"
+    if measured["status"]!="CHAOS_PASS":
+        result["status"]="BLOCKED"
+        result["blockers"].append("Resistencia web: "+measured["status"])
+    result["next_action"]="Revisa la evidencia original y completa los escenarios de resistencia pendientes."
+    return result
+
 def render(report,fmt):
     if fmt=="json":return json.dumps(report,indent=2,ensure_ascii=True,allow_nan=False)+"\n"
     if fmt not in ("md","html"):raise ValueError("Formato no soportado")
@@ -162,6 +184,7 @@ def render(report,fmt):
     packet=report.get("evidence_review")
     details=json.dumps(packet,indent=2,ensure_ascii=False) if packet else None
     measurements=json.dumps(report["performance_review"],indent=2,ensure_ascii=False) if report.get("performance_review") else None
+    chaos_details=json.dumps(report["chaos_review"],indent=2,ensure_ascii=False) if report.get("chaos_review") else None
     if fmt=="html":
         esc=lambda s:html.escape(str(s),quote=True)
         return ("<!doctype html>\n<html lang=\"es\"><head><meta charset=\"utf-8\">"
@@ -176,7 +199,7 @@ def render(report,fmt):
                 +"".join("<tr>"+"".join("<td>"+esc(p[k])+"</td>" for k in ("id","status","adapter","note"))+"</tr>" for p in report["protocols"])
                 +"</tbody></table><h2>Bloqueos</h2><ul>"
                 +"".join("<li>"+esc(v)+"</li>" for v in report["blockers"])+"</ul><h2>Limitaciones</h2><ul>"
-                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "") + ("<h2>Rendimiento y dispositivos</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(measurements)+"</pre>" if measurements else "")+"</body></html>\n")
+                +"".join("<li>"+esc(v)+"</li>" for v in report["limitations"])+"</ul>"+("<h2>Evidencias e incidencias declaradas</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(details)+"</pre>" if details else "") + ("<h2>Rendimiento y dispositivos</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(measurements)+"</pre>" if measurements else "")+("<h2>Resistencia web</h2><pre style=\"white-space:pre-wrap;overflow-wrap:anywhere\">"+esc(chaos_details)+"</pre>" if chaos_details else "")+"</body></html>\n")
     # A JSON indented code block is safe in Markdown and retains exact values.
     lines=["# 404 Production Readiness","","Informe inicial; no autorización de publicación.",""]
     for k,v in summary:lines.extend([k+":","    "+json.dumps(v,ensure_ascii=False),""])
@@ -187,6 +210,7 @@ def render(report,fmt):
         lines.extend(["## "+title,""]+["    "+json.dumps(v,ensure_ascii=False) for v in report[key]]+[""])
     if details:lines.extend(["## Evidencias e incidencias declaradas",""]+["    "+line for line in details.splitlines()]+[""])
     if measurements:lines.extend(["## Rendimiento y dispositivos",""]+["    "+line for line in measurements.splitlines()]+[""])
+    if chaos_details:lines.extend(["## Resistencia web",""]+["    "+line for line in chaos_details.splitlines()]+[""])
     return "\n".join(lines)+"\n"
 
 def export_report(report,output,*,home=studio.HOME):
@@ -205,7 +229,7 @@ def export_report(report,output,*,home=studio.HOME):
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest="action",required=True)
-    for action in ("inspect","review-web","review-evidence","measure-web"):
+    for action in ("inspect","review-web","review-evidence","measure-web","chaos-web"):
         p=sub.add_parser(action)
         p.add_argument("project");p.add_argument("--output")
         p.add_argument("--trust-checkout",action="store_true",help="Solo repositorios locales y evidencias revisados")
@@ -213,7 +237,7 @@ def main(argv=None):
             for arg in ("folder","version","bundle","manifest_sha","quality_id","playtest_id"):p.add_argument(arg)
         elif action=="review-evidence":
             for arg in ("version","build","bundle","manifest_sha"):p.add_argument(arg)
-        elif action=="measure-web":
+        elif action in ("measure-web","chaos-web"):
             p.add_argument("profile",type=Path);p.add_argument("--trust-game",action="store_true")
     a=parser.parse_args(argv)
     try:
@@ -225,7 +249,8 @@ def main(argv=None):
             require(a.trust_game,"Se requiere --trust-game para ejecutar el proyecto")
             with a.profile.open("rb") as stream:raw=stream.read(65537)
             require(len(raw)<=65536,"Perfil demasiado grande")
-            result=measure_web(a.project,json.loads(raw),trusted=True)
+            action=measure_web if a.action=="measure-web" else test_chaos
+            result=action(a.project,json.loads(raw),trusted=True)
         if a.output:export_report(result,a.output)
         print(render(result,"json"),end="")
         # 0 means the report was generated, never that production is accepted.
