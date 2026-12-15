@@ -311,3 +311,5 @@ team404_kanban.py
 tests/test_team404_kanban.py
 team404_activity.py
 tests/test_team404_activity.py
+team404_productivity.py
+tests/test_team404_productivity.py

@@ -83,5 +83,18 @@ with tempfile.TemporaryDirectory() as t:
     assert f["mode"].get()=="Registrar decisión"
     assert f["values"]["source_ref"].get()==event["event_ref"] and not f["trust"].get()
     assert memory.history(project,home=home)["counts"]["DECISION"]==0
+    win.destroy()
+    win,f=open_mode("5 · Memoria","Consultar historial")
+    def check_productivity():
+        for child in win.winfo_children():
+            if hasattr(child,"productivity_fields"):
+                k=child.productivity_fields
+                assert k["metrics"]["pairs"].get()=="0"
+                assert k["metrics"]["difference"].get()=="—"
+                k["save"]()
+                assert "Confirma" in k["status"].get()
+                child.destroy();return
+        root.after(30,check_productivity)
+    root.after(30,check_productivity);f["open_productivity"]()
     win.destroy();root.destroy()
-print("PASS TEAM-404 GUI: setup, draft, pending queue, Codex consent, Kanban and Activity navigation")
+print("PASS TEAM-404 GUI: setup, draft, pending queue, Codex consent, Kanban, Activity and Productivity navigation")

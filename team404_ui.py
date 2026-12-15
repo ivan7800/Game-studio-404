@@ -11,6 +11,7 @@ import team404_providers as providers
 import team404_picker as picker
 import team404_kanban as kanban
 import team404_activity as activity
+import team404_productivity as productivity
 import studio
 
 def field(key,label,kind="text",default=""):
@@ -202,7 +203,10 @@ def window(root,project,on_submit,*,home=None):
                     trust.set(False);config.set(False)
                     return
     ttk.Button(side,text="KANBAN-404",command=open_board,style="Accent.TButton").pack(fill="x",pady=4)
+    def open_productivity():
+        productivity.window(win,project,home=studio.HOME if home is None else Path(home))
     ttk.Button(side,text="ACTIVITY-404",command=open_activity,style="Accent.TButton").pack(fill="x",pady=4)
+    ttk.Button(side,text="PRODUCTIVITY-404",command=open_productivity,style="Accent.TButton").pack(fill="x",pady=4)
     def refresh(*_):
         for w in fields.winfo_children():w.destroy()
         values.clear();trust.set(False);config.set(False);error.set("")
@@ -239,5 +243,5 @@ def window(root,project,on_submit,*,home=None):
     run=ttk.Button(buttons,text="Continuar",style="Accent.TButton",command=submit);run.pack(side="right",padx=6)
     group.trace_add("write",change_group);mode.trace_add("write",refresh);change_group()
     win.grab_set()
-    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note,"open_board":open_board,"open_activity":open_activity}
+    win.team_fields={"group":group,"mode":mode,"values":values,"trust":trust,"config":config,"error":error,"run":run,"choose_reference":choose_reference,"edit_note":edit_note,"open_board":open_board,"open_activity":open_activity,"open_productivity":open_productivity}
     return win
