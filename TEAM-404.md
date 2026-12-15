@@ -59,3 +59,17 @@ Fase 2B (79306d4) Quality 49517901318: 835/835 por sistema, sin fallos, errores 
     python team404_memory.py apply-lesson PROYECTO SHA_PROPUESTA SHA_ANTES --confirm-local
 
 La aplicación exige la huella previa de lessons.md, archiva los bytes anteriores y reemplaza el contexto local de forma atómica; las nuevas lecciones se leen como datos, no como instrucciones. Cambiar lessons.md invalida los borradores/candidatas anteriores y exige revisión. No sobrescribe registros, no elimina historia y no activa proveedores ni horarios. El historial es un conjunto de snapshots acotados, no un registro firmado/inmutable: no detecta necesariamente eliminación de eventos sin referencias ni autentica autores. Si se interrumpe entre actualizar el contexto y registrar el evento, requiere revisión manual. No se implementa todavía migración de base ni reintento automático de tareas. Las once nuevas pruebas incluyen Git real, informes sintéticos explícitos y una prueba de integración simulada del adaptador QA; no son ejecuciones de agentes. CI pendiente.
+
+## Fase 4A — proveedores supervisados
+
+Nuevo `team404_providers.py`. Codex reutiliza `agent_runner.run` únicamente para Developer con tarea existente aprobada, commit limpio y prompt vigente. El plan muestra el prompt completo, ruta de ejecutable, timeout y SHA-256; confirma esa referencia y la configuración local antes de ejecutar. No aprueba tareas ni instala/conecta modelos. El ejecutor heredado usa clone sin remoto y workspace-write, pero una configuración MCP externa puede tener otros permisos: revísala, junto a costes y credenciales, antes de autorizar. La ruta no certifica el binario ni limita consumo monetario. El resultado queda en review, con ID y SHA del informe para importación explícita en MEMORY-404. No realiza merge/push. Director, Arquitecto, QA y Release siguen en flujo manual; no afirmar ejecución autónoma.
+
+    python team404_providers.py codex-plan PROYECTO SHA_HANDOFF --timeout 600
+    python team404_providers.py codex-run PROYECTO SHA_HANDOFF SHA_PLAN --timeout 600 --confirm-run --trust-local-config
+
+SWARM utiliza el contrato real `404-ecosystem-v1`, contrastado con `ivan7800/SWARM-404-ENGINE` commit `0635a37daa75a6c667abd0f5fbcce830d98027d4`, archivo ecosystem-bridge.mjs. Exportación local de repositorio, commit y objetivo explícito, sin copiar memoria o archivos fuente. El propietario importa el JSON manualmente en SWARM y devuelve su paquete de auditoría. La recepción requiere referencia SHA-256 de los bytes y comprueba candidata medida, solicitud y respuesta; conserva cobertura y hallazgos como datos no verificados, en registro SWARM_REVIEW. No duplica tareas QA ni concede aceptación. El formato heredado no firma ni vincula por nonce la solicitud/respuesta.
+
+    python team404_providers.py swarm-request PROYECTO SHA_CANDIDATA "Revisar seguridad web" --confirm-local
+    python team404_providers.py swarm-receive PROYECTO SHA_SOLICITUD RESPUESTA.json SHA_RESPUESTA --confirm-local
+
+Nueve pruebas nuevas con repositorios desechables, ejecución Codex simulada por mock de runner y paquete SWARM sintético. No se ha invocado proveedor real ni conectado cuentas. CI pendiente. Próximo: validar integración, comprobar roundtrip real SWARM y ejecutor local autorizado, interfaz y piloto. Alpha 2 permanece sin cambios.

@@ -21,7 +21,7 @@ import team404_candidate as candidate
 
 MAX_EVENT=32768
 MAX_EVENTS=1000
-KINDS=("TASK_SNAPSHOT","QA_REVIEW","DECISION","LESSON_PROPOSAL","LESSON_APPLIED")
+KINDS=("TASK_SNAPSHOT","QA_REVIEW","SWARM_REVIEW","DECISION","LESSON_PROPOSAL","LESSON_APPLIED")
 DECISIONS=("ACCEPT_DRAFT","REQUEST_CORRECTION","DEFER","REJECT_DRAFT")
 
 def require(ok,message):
@@ -154,7 +154,7 @@ def decision(project,source_ref,outcome,note,*,home=studio.HOME,confirmed=False)
     home=project_home(project,home)
     with multi_agent.lock(project,home):
         source=load_event(project,source_ref,home)
-        require(source["kind"] in ("TASK_SNAPSHOT","QA_REVIEW"),"Decisión requiere un resultado")
+        require(source["kind"] in ("TASK_SNAPSHOT","QA_REVIEW","SWARM_REVIEW"),"Decisión requiere un resultado")
         return append(project,"DECISION",{"source_ref":source_ref,"outcome":outcome,"note_untrusted":note,
                                            "assessment":"OWNER_DECLARATION_NOT_AUTHENTICATED"},home)
 
