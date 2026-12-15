@@ -26,6 +26,14 @@ class SimplicityTests(unittest.TestCase):
         self.assertEqual(ux.recommend("crear crear crear"),("Game Factory",))
         for x in (None," ","x"*1001):
             with self.assertRaises(ValueError): ux.recommend(x)
+    def test_progressive_disclosure(self):
+        labels=("Crear brief artístico","Instalar motor OhMyGame","Premium Multimedia Studio")
+        self.assertEqual(ux.visible_actions("Creative Engine",labels,"Guiado"),(labels[0],labels[2]))
+        self.assertEqual(ux.visible_actions("Creative Engine",labels,"Guiado",True),labels)
+        for mode in ("Profesional","Experto"):
+            self.assertEqual(ux.visible_actions("Creative Engine",labels,mode),labels)
+        self.assertEqual(ux.visible_actions("unknown",("a","b","c","d"),"Guiado"),("a","b","c"))
+        self.assertEqual(ux.visible_actions("Inicio",(),"Guiado"),())
     def test_modes(self):
         self.assertEqual(ux.MODES,("Guiado","Profesional","Experto"))
 
