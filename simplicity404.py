@@ -6,7 +6,7 @@ MODES = ("Guiado", "Profesional", "Experto")
 HOME = (
     ("wizard", "Nuevo videojuego", "Crea una plantilla local con el asistente."),
     ("Proyectos", "Mis proyectos", "Selecciona un juego o incorpora un repositorio."),
-    ("Creative Engine", "Estudio creativo", "Prepara arte, escenarios, sprites y sonido."),
+    ("Creative Engine", "Estudio creativo", "Abre el departamento artístico o prepara recursos y sonido."),
     ("Agent Engine", "Equipo de IA", "Organiza tareas y especialistas con autorización."),
     ("Quality Gate", "Auditar videojuego", "Revisa evidencias y errores antes de publicar."),
     ("GitHub Publisher", "Publicar videojuego", "Prepara y revisa una publicación."),
@@ -22,7 +22,7 @@ GUIDES = {
     "Combat Intelligence": ("Diseñar enemigos", ("Selecciona el proyecto.", "Define enemigos y sus reglas.", "Simula y ajusta dificultad antes de integrar."), ("Game Designer", "Playtest")),
     "Godot Center": ("Crear y probar en Godot", ("Crea o selecciona una plantilla local.", "Verifica Godot y abre el proyecto.", "Prueba y revisa las evidencias antes de exportar."), ("Game Factory", "Quality Gate")),
     "Game Runtime": ("Probar una experiencia jugable", ("Selecciona el proyecto.", "Abre el motor de juego y configura el prototipo.", "Exporta y prueba la copia local."), ("World Builder", "Playtest")),
-    "Creative Engine": ("Crear recursos visuales y sonoros", ("Selecciona el proyecto activo.", "Prepara un brief artístico; revisa la identidad y los recursos.", "Usa la biblioteca o el editor correspondiente; revisa el resultado antes de incorporarlo."), ("Asset Studio", "Creative Canvas", "World Builder", "Audio & Atmosphere", "OMEGA Lab")),
+    "Creative Engine": ("Crear recursos visuales y sonoros", ("Selecciona el proyecto activo.", "Pulsa Abrir estudio artístico; crea o selecciona la identidad artística y revisa sus recursos.", "Usa la herramienta recomendada; guarda tus recursos y revisa antes de incorporarlos."), ("Asset Studio", "Creative Canvas", "World Builder", "Audio & Atmosphere", "OMEGA Lab")),
     "Creative Canvas": ("Organizar ideas y recursos", ("Selecciona el proyecto.", "Abre el tablero y relaciona recursos.", "Guarda el borrador y revisa su coherencia."), ("Creative Engine", "Asset Studio")),
     "Asset Studio": ("Gestionar gráficos y animaciones", ("Selecciona el proyecto.", "Importa un recurso a revisión o abre el editor multimedia.", "Comprueba la integridad y previsualiza antes de aprobar."), ("Creative Engine", "World Builder")),
     "Audio & Atmosphere": ("Crear sonido y ambiente", ("Selecciona el proyecto.", "Define un perfil de sonido y atmósfera.", "Previsualiza y revisa los niveles."), ("Creative Engine", "Playtest")),
@@ -61,7 +61,7 @@ def guidance(module):
 GUIDED_ACTIONS = {
     "Proyectos": ("Añadir repositorio", "Clonar copia local", "Estado Git local"),
     "Game Factory": ("AI Game Creator 404", "Abrir prototipo creado", "Plan IA del prototipo"),
-    "Creative Engine": ("Crear brief artístico", "Premium Multimedia Studio"),
+    "Creative Engine": ("Abrir estudio artístico", "Crear brief artístico", "Premium Multimedia Studio"),
     "Asset Studio": ("Importar recurso a revisión", "Asset Studio 404", "Multimedia Engine 404"),
     "Agent Engine": ("TEAM-404 Command Center", "Visor de tareas y planes"),
     "Quality Gate": ("Production Readiness Center", "Quality Gate 404", "Historial de calidad"),
@@ -93,7 +93,7 @@ TOURS = {
         ("Game Director", "Define la siguiente mejora", "Abre Dirección de juego y prepara un objetivo acotado antes de editar.", "Una propuesta revisada por ti."),
     ),
     "Estudio creativo": (
-        ("Creative Engine", "Define el estilo", "Selecciona el juego y crea un brief artístico con su estética, restricciones y recursos necesarios.", "Un brief revisado; todavía no son imágenes generadas."),
+        ("Creative Engine", "Define el estilo", "Selecciona el juego y pulsa Abrir estudio artístico. Comprueba que la identidad artística coincide, o créala expresamente; define su estética y restricciones.", "Un brief revisado; todavía no son imágenes generadas."),
         ("Asset Studio", "Prepara los recursos", "Abre el editor multimedia o importa un archivo a revisión. Usa los recursos existentes antes de duplicarlos.", "Un recurso previsualizado y comprobado."),
         ("Quality Gate", "Revisa antes de integrar", "Comprueba los recursos y las evidencias del juego. No confundas una exportación con una aprobación artística.", "Resultados revisados y problemas anotados."),
     ),
