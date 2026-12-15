@@ -3,9 +3,16 @@ on:
   push:
     branches:
       - release/art-department-404-v0.9-rc1
+      - release/game-studio-404-simplicity-rc1
     paths:
       - 'docs/visual-prompt-engine/**'
       - '.github/workflows/art-department-rc1-qa.yml'
+      - 'gui.py'
+      - 'simplicity404.py'
+      - 'art_bridge.py'
+      - 'tests/*art*'
+      - 'installer/**'
+      - 'MANUAL-INTEGRACION-UX-ARTE.md'
 permissions:
   contents: read
 jobs:
@@ -68,6 +75,12 @@ jobs:
           python visual-engine/release/run-browser-smoke.py browser-smoke.py
           python visual-engine/release/run-browser-smoke.py visual-engine/browser-smoke.py
           for d in cinematic sprite vfx graphics unified; do python visual-engine/release/run-browser-smoke.py "visual-engine/$d/browser-smoke.py"; done
+      - name: Integrated native to browser bridge
+        if: github.ref_name == 'release/game-studio-404-simplicity-rc1'
+        run: |
+          python -m unittest discover -s tests -p test_art_bridge.py
+          python -m unittest discover -s tests -p test_art_payload.py
+          python tests/art_bridge_browser.py
       - name: NIGHT PATROL local pilot
         run: python docs/visual-prompt-engine/visual-engine/release/pilot.py
       - name: Archive measured pilot evidence
@@ -75,4 +88,88 @@ jobs:
         with:
           name: art404-pilot-${{ matrix.os }}
           path: ${{ runner.temp }}/art404-pilot/
+          if-no-files-found: error
+
+  integrated-installer:
+    if: github.ref_name == 'release/game-studio-404-simplicity-rc1'
+    needs: acceptance
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - name: Build candidate with real locked browser bundles and notices
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python docs/visual-prompt-engine/visual-engine/release/prepare.py
+          if ($LASTEXITCODE -ne 0) { throw 'Art package preparation failed' }
+          python installer/build.py --with-art "$env:RUNNER_TEMP/GAME-STUDIO-404-SIMPLICITY-RC1-Setup-x64.exe"
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed' }
+      - name: Verify upgrade, bundled art browser and data-preserving uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GAME_STUDIO_HOME = Join-Path $env:RUNNER_TEMP 'gs404-simplicity-data'
+          New-Item -ItemType Directory -Force $env:GAME_STUDIO_HOME | Out-Null
+          $fixture = Join-Path $env:GAME_STUDIO_HOME 'keep.txt'
+          Set-Content $fixture 'keep'
+          $base = 'https://github.com/ivan7800/Game-studio-404/releases/download/v2.0.0-rc.1'
+          $old = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe'
+          $sum = Join-Path $env:RUNNER_TEMP '2.0 RC1-SHA256SUMS.txt'
+          Invoke-WebRequest "$base/GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64.exe" -OutFile $old
+          Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile $sum
+          $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64\.exe$' }
+          if (!$line -or (Get-FileHash $old -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw 'Old installer checksum mismatch' }
+          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-SIMPLICITY-RC1-Setup-x64.exe'
+          $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
+          @('s','n','') | & $old
+          if ($LASTEXITCODE -ne 0) { throw 'Old installer failed' }
+          $first = Get-ItemProperty $key
+          if ($first.DisplayVersion -ne '2.0.0-rc.1') { throw 'Old version mismatch' }
+          @('s','s','') | & $setup
+          if ($LASTEXITCODE -ne 0) { throw 'Integrated installer failed' }
+          $app = Get-ItemProperty $key
+          if ($app.DisplayVersion -ne '3.2.0-alpha.2' -or $app.InstallLocation -eq $first.InstallLocation) { throw 'Upgrade mismatch' }
+          $python = Join-Path $app.InstallLocation '.venv\Scripts\python.exe'
+          Push-Location $app.InstallLocation
+          try {
+            & $python -X utf8 docs/visual-prompt-engine/visual-engine/release/launch.py --check
+            if ($LASTEXITCODE -ne 0) { throw 'Installed art bundle check failed' }
+            foreach ($pattern in @('test_simplicity404.py','test_art_bridge.py','test_art_payload.py','test_team404.py','test_rc3_candidate.py')) {
+              & $python -X utf8 -m unittest discover -s tests -p $pattern
+              if ($LASTEXITCODE -ne 0) { throw "Installed candidate tests failed: $pattern" }
+            }
+            & $python -X utf8 tests/art_bridge_browser.py
+            if ($LASTEXITCODE -ne 0) { throw 'Installed art bridge browser failed' }
+          } finally { Pop-Location }
+          @('s','') | & $setup --uninstall
+          if ($LASTEXITCODE -ne 0 -or (Test-Path $key)) { throw 'Uninstall failed' }
+          if ((Get-Content $fixture) -ne 'keep') { throw 'Data loss' }
+      - name: Archive unpublished installer and checksums
+        shell: pwsh
+        run: |
+          $out = Join-Path $env:RUNNER_TEMP 'simplicity-distribution'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-SIMPLICITY-RC1-Setup-x64.exe') $out
+          git archive --format=zip --prefix=GAME-STUDIO-404/ -o (Join-Path $out 'GAME-STUDIO-404-SIMPLICITY-RC1-source.zip') HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
+          Get-ChildItem $out -File | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.Name } | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-studio-simplicity-rc1-private-candidate
+          path: ${{ runner.temp }}/simplicity-distribution/
           if-no-files-found: error
