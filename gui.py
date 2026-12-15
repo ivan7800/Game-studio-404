@@ -60,6 +60,8 @@ def run(smoke=False):
         for m in members:nav.insert(gid,'end',iid=m,text=shell_model.MODULES[m][0],tags=('module',))
     section=tk.StringVar(value='Inicio'); section_label=tk.StringVar(); description=tk.StringVar(); context=tk.StringVar(value='Ningún proyecto seleccionado')
     ttk.Label(right,textvariable=section_label,style='Section.TLabel').pack(anchor='w');ttk.Label(right,textvariable=context,style='Context.TLabel').pack(fill='x',pady=(5,3));ttk.Label(right,textvariable=description,style='Muted.TLabel',wraplength=650).pack(anchor='w',pady=(0,10))
+    expand_actions=False
+    toggle_actions=ttk.Button(right,text='Ver todas las opciones',command=lambda:toggle_action_visibility())
     tool_panel=ttk.Frame(right); tool_panel.pack(fill='x'); bar=tool_panel
     panels={m:ttk.Frame(tool_panel) for m in modules};action_index={m:[] for m in modules};layout_cols=2
     for panel in panels.values():
@@ -91,7 +93,25 @@ def run(smoke=False):
     q=queue.Queue(); buttons=list(shortcuts.winfo_children()); busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False
     def show(s):
         output.configure(state='normal'); output.delete('1.0','end'); output.insert('end',s); output.configure(state='disabled')
+    def display_actions():
+        m=section.get()
+        toggle_actions.pack_forget()
+        if m not in panels:return
+        bs=action_index[m];labels=[b.cget('text') for b in bs]
+        visible=ux.visible_actions(m,labels,work_mode.get(),expand_actions)
+        for b in bs:b.grid_remove()
+        for i,b in enumerate(b for b in bs if b.cget('text') in visible):
+            b.grid(row=i//layout_cols,column=i%layout_cols,sticky='ew',padx=3,pady=3)
+        if work_mode.get()=='Guiado' and m!='Inicio' and len(ux.visible_actions(m,labels,'Guiado'))<len(labels):
+            toggle_actions.configure(text='Mostrar solo opciones recomendadas' if expand_actions else 'Ver todas las opciones de esta pantalla')
+            toggle_actions.pack(fill='x',before=tool_panel,pady=(0,4))
+    def toggle_action_visibility():
+        nonlocal expand_actions
+        expand_actions=not expand_actions
+        display_actions()
     def apply_mode(event=None):
+        nonlocal expand_actions
+        expand_actions=False
         mode=work_mode.get()
         if mode not in ux.MODES:
             work_mode.set('Guiado');mode='Guiado'
@@ -105,16 +125,21 @@ def run(smoke=False):
             tools_label.pack(side='bottom',before=home_tree.master,fill='x')
         else:tools_label.pack_forget()
         if section.get() in modules:description.set(ux.guidance(section.get())[0]+' · Consulta ¿Cómo funciona? para ver los pasos.' if mode=='Guiado' else shell_model.MODULES[section.get()][1])
+        display_actions()
     mode_picker.bind('<<ComboboxSelected>>',apply_mode)
     def navigate(event=None):
+        nonlocal expand_actions
         items=nav.selection()
         if not items or items[0] not in modules:return
-        m=items[0]; section.set(m);section_label.set(shell_model.MODULES[m][0]);description.set(ux.guidance(m)[0]+' · Consulta ¿Cómo funciona? para ver los pasos.' if work_mode.get()=='Guiado' else shell_model.MODULES[m][1])
+        m=items[0]
+        if m!=section.get():expand_actions=False
+        section.set(m);section_label.set(shell_model.MODULES[m][0]);description.set(ux.guidance(m)[0]+' · Consulta ¿Cómo funciona? para ver los pasos.' if work_mode.get()=='Guiado' else shell_model.MODULES[m][1])
         for p in panels.values():p.pack_forget()
         home_panel.pack_forget();output_area.pack_forget()
         panels[m].pack(fill='x')
         if m=='Inicio':home_panel.pack(fill='both',expand=True)
         else:output_area.pack(fill='both',expand=True,pady=(10,0))
+        display_actions()
     def open_module(m):
         nav.selection_set(m);nav.see(m);navigate()
     nav.bind('<<TreeviewSelect>>',navigate)
@@ -245,7 +270,7 @@ def run(smoke=False):
         layout_cols=cols
         for m,panel in panels.items():
             for i in range(3):panel.columnconfigure(i,weight=1 if i<cols else 0,uniform='actions' if i<cols else '')
-            for i,b in enumerate(action_index[m]):b.grid_configure(row=i//cols,column=i%cols)
+        display_actions()
     right.bind('<Configure>',reflow,add='+')
     def tool_finder():
         win=tk.Toplevel(root);win.title('Buscar herramientas · 404');win.transient(root);win.grab_set();win.geometry('640x440');win.minsize(480,320)
@@ -260,10 +285,12 @@ def run(smoke=False):
             for _,_,label in matches:listing.insert('end',label)
             if matches:listing.selection_set(0)
         def go(event=None):
+            nonlocal expand_actions
             sel=listing.curselection()
             if not sel:return
             m,action,_=matches[sel[0]];win.destroy();open_module(m)
             if action:
+                expand_actions=True;display_actions()
                 for b in action_index[m]:
                     if b.cget('text')==action:b.focus_set();break
         def down(event):
@@ -1071,6 +1098,9 @@ def run(smoke=False):
         dialog.ux_fields['plan']();root.update()
         recommendation=next(b for b in dialog.ux_fields['result'].winfo_children() if isinstance(b,ttk.Button) and b.cget('text')=='Ir a Estudio multimedia')
         recommendation.invoke();root.update();assert section.get()=='Creative Engine' and not busy
+        assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==2
+        toggle_actions.invoke();root.update();assert all(b.winfo_ismapped() for b in action_index['Creative Engine'])
+        toggle_actions.invoke();root.update();assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==2
         helpwin=help_dialog('Creative Engine');root.update();assert helpwin.winfo_ismapped();helpwin.destroy()
         work_mode.set('Profesional');apply_mode();root.update();assert nav_frame.winfo_ismapped()
         work_mode.set('Experto');apply_mode();root.update();assert all(nav.item(g,'open') for g in nav.get_children())
