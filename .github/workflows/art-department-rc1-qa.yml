@@ -65,9 +65,9 @@ jobs:
         run: |
           set -e
           python provider-test.py
-          python browser-smoke.py
-          python visual-engine/browser-smoke.py
-          for d in cinematic sprite vfx graphics unified; do python "visual-engine/$d/browser-smoke.py"; done
+          python visual-engine/release/run-browser-smoke.py browser-smoke.py
+          python visual-engine/release/run-browser-smoke.py visual-engine/browser-smoke.py
+          for d in cinematic sprite vfx graphics unified; do python visual-engine/release/run-browser-smoke.py "visual-engine/$d/browser-smoke.py"; done
       - name: NIGHT PATROL local pilot
         run: python docs/visual-prompt-engine/visual-engine/release/pilot.py
       - name: Archive measured pilot evidence
