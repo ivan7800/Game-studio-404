@@ -24,8 +24,14 @@ def payload_paths(root=ROOT):
         yield name,src
 
 
-def build(output):
+def build(output, *, with_art=False):
     entries=list(payload_paths())
+    if with_art:
+        from installer.art_payload import payload
+        entries.extend(payload(ROOT))
+    names=[name for name,_ in entries]
+    if len(names)!=len(set(names)):
+        raise ValueError('Inventario combinado duplicado')
     try:
         with zipfile.ZipFile(HERE/'payload.zip','w',zipfile.ZIP_DEFLATED) as z:
             for name,p in entries: z.write(p,name)
@@ -34,4 +40,10 @@ def build(output):
     print(output)
 
 if __name__=='__main__':
-    build(Path(sys.argv[1]).resolve() if len(sys.argv)>1 else ROOT.parent/'GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe')
+    import argparse
+    sys.path.insert(0,str(ROOT))
+    parser=argparse.ArgumentParser()
+    parser.add_argument("output",nargs="?",type=Path,default=ROOT.parent/'GAME-STUDIO-404-PRO-3.2.0-alpha.2-Setup-x64.exe')
+    parser.add_argument("--with-art",action="store_true",help="Include verified locked browser bundles and licenses")
+    args=parser.parse_args()
+    build(args.output.resolve(),with_art=args.with_art)

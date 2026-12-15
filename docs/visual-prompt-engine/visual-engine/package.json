@@ -1,0 +1,13 @@
+{
+  "name": "visual-engine-404",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs && node animation-test.mjs"
+  },
+  "dependencies": {
+    "konva": "10.13.0",
+    "animejs": "4.2.2"
+  }
+}

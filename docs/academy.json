@@ -62,7 +62,7 @@
     "summary": "Usa un agente para desarrollar un proyecto real, con límites y evidencia.",
     "steps": [
       "Abre la carpeta del proyecto local en Codex o en el editor que utilices. Comparte START-HERE.md, el objetivo y las restricciones del proyecto.",
-      "En Game Factory y Centro de agentes, prepara tareas sobre los proyectos registrados. AI Game Creator genera prototipos mediante plantillas, no incluye un modelo LLM. Codex y los proveedores externos se configuran aparte.",
+      "En Game Factory y Centro de agentes, prepara tareas sobre los proyectos registrados. AI Game Creator genera prototipos mediante plantillas, no incluye un modelo LLM. Codex y los proveedores externos se configuran aparte. En la candidata 3.2, Agent Engine → TEAM-404 Command Center permite configurar el equipo, preparar transferencias, revisar QA/Release, usar Codex Developer con autorización y consultar memoria. Revisa cada resultado en el panel principal. La versión pública 3.1 no incluye TEAM-404.",
       "Pide cambios pequeños, pruebas reales, revisión de diferencias y evidencia. Conserva los cambios en una rama de desarrollo y revisa el resultado antes de publicarlo."
     ],
     "command": "git status --short",

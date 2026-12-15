@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {validate,sample,change,reorder,pngSize,snap,template,bindingStatus,storageKey} from './core.mjs';
+const a=sample();
+assert.equal(a.objects.length,4);
+assert.deepEqual(validate(JSON.parse(JSON.stringify(a))),a);
+assert.equal(change(a,'moon',{x:5}).objects[1].x,5);
+assert.notEqual(a.objects[1].x,5);
+assert.equal(reorder(a,'moon',1).objects[2].id,'moon');
+assert.equal(reorder(a,'sky',-1),a);
+for(const fn of [()=>validate({...a,schema:2}),()=>validate({...a,objects:[a.objects[0],a.objects[0]]}),()=>change(a,'moon',{w:0}),()=>change(a,'moon',{x:NaN}),()=>change(change(a,'moon',{locked:true}),'moon',{x:2}),()=>change(a,'moon',{fill:'url(x)'}),()=>change(a,'bad',{x:0}),()=>validate({...a,width:2000})])assert.throws(fn);
+
+
+const png="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=";
+assert.deepEqual(pngSize(png),{width:1,height:1});
+assert.throws(()=>pngSize('https://example.com/image.png'));
+assert.throws(()=>pngSize('data:image/svg+xml;base64,AAAA'));
+assert.equal(snap(19,8),16);
+assert.equal(snap(-13,8),-16);
+assert.equal(snap(19,0),19);
+assert.throws(()=>snap(1,7));
+assert.equal(template('A','night').objects.length,6);
+assert.equal(template('A','hud').grid,8);
+assert.equal(template('A','depth').objects.length,4);
+assert.throws(()=>template('A','other'));
+const bound=validate({...a,binding:{projectId:'p1',revision:2}});
+assert.equal(bindingStatus(bound.binding,[{id:'p1',revision:2}]),'VIGENTE');
+assert.equal(bindingStatus(bound.binding,[{id:'p1',revision:3}]),'DESACTUALIZADO');
+assert.equal(bindingStatus(bound.binding,[]),'NO_DISPONIBLE');
+assert.notEqual(storageKey(bound),storageKey(a));
+assert.throws(()=>validate({...a,binding:{projectId:'bad/path',revision:1}}));
+const image={...a.objects[0],id:'sprite',kind:'image',source:png};
+assert.equal(validate({...a,objects:[image]}).objects[0].source,png);
+assert.throws(()=>validate({...a,objects:[{...image,source:'https://example.com/a.png'}]}));
+console.log('32 assertions passed');

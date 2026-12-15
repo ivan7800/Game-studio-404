@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {settings,frameRect,inspectPNG,encodeFrame} from './core.mjs';
+const s=settings(64,32,4,2,8,12,2,0);
+assert.equal(s.width,32);assert.equal(s.height,32);assert.equal(s.delay,80);
+assert.deepEqual(frameRect(s,5),{x:16,y:16,w:16,h:16});
+assert.throws(()=>frameRect(s,8));assert.throws(()=>settings(63,32,4,2,8,12,2,0));
+assert.throws(()=>settings(64,32,4,2,9,12,2,0));assert.throws(()=>settings(1024,1024,1,1,1,12,4,0));
+assert.throws(()=>settings(64,32,4,2,8,0,2,0));assert.throws(()=>settings(64,32,4,2,8,12,2,-2));
+assert.throws(()=>inspectPNG(new Uint8Array(33)));
+const calls=[];encodeFrame(new Uint8Array(32*32*4),s,{writeFrame:(...a)=>calls.push(a)},()=>[[0,0,0]],()=>new Uint8Array(1024),true);
+assert.equal(calls.length,1);assert.equal(calls[0][3].delay,80);assert.equal(calls[0][3].repeat,0);
+assert.throws(()=>encodeFrame(new Uint8Array(4),s,{},()=>[],()=>[],true));
+console.log('15 sprite assertions passed');

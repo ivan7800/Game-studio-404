@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {validate,sample,geometry} from './core.mjs';
+const p=sample();
+assert.deepEqual(validate(JSON.parse(JSON.stringify(p))),p);
+assert.equal(geometry(p).length,19);
+assert.deepEqual(geometry(p),geometry(p));
+assert.notDeepEqual(geometry(p),geometry({...p,rotation:20}));
+assert.notDeepEqual(geometry(sample('network')),geometry({...sample('network'),seed:405}));
+assert.equal(geometry(sample('radar')).length,19);
+assert.ok(geometry({...p,nodes:24,rings:6}).length<100);
+assert.ok(geometry(sample('network')).every(x=>Number.isFinite(x.x)&&Number.isFinite(x.y)));
+for(const fn of [()=>sample('bad'),()=>validate({...p,nodes:2}),()=>validate({...p,rings:7}),()=>validate({...p,rotation:360}),()=>validate({...p,color:'url(x)'}),()=>validate({...p,background:'red'}),()=>validate({...p,seed:-1}),()=>validate({...p,kind:'__proto__'}),()=>validate({...p,name:' '})])assert.throws(fn);
+console.log('17 vector model assertions passed');

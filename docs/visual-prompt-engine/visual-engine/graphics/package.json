@@ -1,0 +1,12 @@
+{
+  "name": "advanced-graphics-404",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs"
+  },
+  "dependencies": {
+    "two.js": "0.8.24"
+  }
+}

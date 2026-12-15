@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {validateRegistry,register,status,handoff} from './core.mjs';
+const a={id:'a',revisions:[{}]},b={id:'b',revisions:[{}]},projects=[a,b],empty={schema:1,items:[]};
+const item={id:'i',projectId:'a',revision:1,kind:'image',name:'test.png',sha256:'a'.repeat(64),bytes:10,status:'GOLD'};
+const reg=register(empty,item,projects);
+assert.equal(reg.items.length,1);
+assert.equal(reg.items[0].status,'BORRADOR_NO_APROBADO');
+assert.equal(empty.items.length,0);
+assert.equal(status(reg.items[0],projects),'VIGENTE_NO_APROBADO');
+assert.equal(status(reg.items[0],[{...a,revisions:[{},{}]}]),'REVISION_DESACTUALIZADA');
+assert.equal(status(reg.items[0],[]),'PROYECTO_NO_DISPONIBLE');
+assert.equal(handoff(reg,a).items.length,1);
+assert.equal(handoff(reg,b).items.length,0);
+assert.equal(handoff(reg,a).publicationAuthorized,false);
+assert.equal(handoff(reg,a).gold,false);
+assert.equal(handoff(reg,{...a,revisions:[{},{}]}).items.length,0);
+for(const fn of [()=>register(reg,{...item,id:'j'},projects),()=>register(empty,{...item,revision:2},projects),()=>register(empty,{...item,projectId:'missing'},projects),()=>validateRegistry({schema:1,items:[item,item]}),()=>validateRegistry({schema:1,items:[{...item,sha256:'bad'}]}),()=>validateRegistry({schema:1,items:[{...item,bytes:0}]}),()=>validateRegistry({schema:1,items:[{...item,kind:'exe'}]}),()=>validateRegistry({schema:1,items:[{...item,name:' '} ]})])assert.throws(fn);
+console.log('19 unified registry assertions passed');

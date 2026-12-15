@@ -1,0 +1,32 @@
+name: Cinematic Studio 404 isolated QA
+on:
+  push:
+    branches:
+      - feature/visual-engine-cinematic-404
+    paths:
+      - 'docs/visual-prompt-engine/visual-engine/cinematic/**'
+      - '.github/workflows/cinematic-studio-404-qa.yml'
+permissions:
+  contents: read
+jobs:
+  storyboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Model and syntax
+        working-directory: docs/visual-prompt-engine/visual-engine/cinematic
+        run: |
+          node --check app.mjs
+          node test.mjs
+      - name: Chromium
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+          python docs/visual-prompt-engine/visual-engine/cinematic/browser-smoke.py
