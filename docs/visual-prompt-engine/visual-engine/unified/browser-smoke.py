@@ -19,7 +19,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
             page.goto(f"http://127.0.0.1:{server.server_port}/visual-prompt-engine/visual-engine/unified/")
             expect(page.locator("#status")).to_have_text("Centro artístico local listo.")
             expect(page.locator("#register")).to_be_disabled()
-            expect(page.locator(".lab-grid a")).to_have_count(10)
+            expect(page.locator(".lab-grid a")).to_have_count(11)
             before=page.evaluate("""async()=>{const d=await import('../../director-core.mjs');const c=await import('../../core.mjs');let s=d.fresh();const bible={medium:'pixel art',palette:['#101724'],camera:'2D',light:'night',materials:'',motifs:'',avoid:'',ids:[],characters:[]};s=d.addProject(s,'a','QA Night',bible,c.catalog,d.types);s=d.addProject(s,'b','QA Other',bible,c.catalog,d.types);const raw=JSON.stringify(s);localStorage.setItem('gs404.art-direction.v1',raw);return raw}""")
             page.locator("#refresh").click()
             page.locator("#project").select_option("a")

@@ -1,0 +1,78 @@
+name: Art Department 404 RC1 acceptance
+on:
+  push:
+    branches:
+      - release/art-department-404-v0.9-rc1
+    paths:
+      - 'docs/visual-prompt-engine/**'
+      - '.github/workflows/art-department-rc1-qa.yml'
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: '1'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install committed locked dependencies and test launcher
+        run: |
+          python docs/visual-prompt-engine/visual-engine/release/prepare.py --print-locks
+          python docs/visual-prompt-engine/visual-engine/release/launch.py --check
+          python docs/visual-prompt-engine/visual-engine/release/test-launcher.py
+      - name: Archive exact committed lockfiles
+        uses: actions/upload-artifact@v4
+        with:
+          name: art404-locks-${{ matrix.os }}
+          path: |
+            docs/visual-prompt-engine/visual-engine/package-lock.json
+            docs/visual-prompt-engine/visual-engine/sprite/package-lock.json
+            docs/visual-prompt-engine/visual-engine/graphics/package-lock.json
+          if-no-files-found: error
+      - name: Art model and visual regression
+        working-directory: docs/visual-prompt-engine
+        run: |
+          set -e
+          for f in test.mjs director-test.mjs intelligence-test.mjs production-test.mjs workspace-test.mjs orchestration-test.mjs; do node "$f"; done
+          cd visual-engine
+          npm test
+          for d in sprite graphics; do (cd "$d" && npm test); done
+          for d in cinematic vfx unified; do (cd "$d" && node test.mjs && node --check app.mjs); done
+      - name: Browser prerequisites
+        run: |
+          python -m pip install playwright==1.51.0 Pillow==11.3.0
+          if [ "$RUNNER_OS" = "Linux" ]; then
+            python -m playwright install --with-deps chromium
+          else
+            python -m playwright install chromium
+          fi
+      - name: Full browser regression and provider mocks
+        working-directory: docs/visual-prompt-engine
+        run: |
+          set -e
+          python provider-test.py
+          python visual-engine/release/run-browser-smoke.py browser-smoke.py
+          python visual-engine/release/run-browser-smoke.py visual-engine/browser-smoke.py
+          for d in cinematic sprite vfx graphics unified; do python visual-engine/release/run-browser-smoke.py "visual-engine/$d/browser-smoke.py"; done
+      - name: NIGHT PATROL local pilot
+        run: python docs/visual-prompt-engine/visual-engine/release/pilot.py
+      - name: Archive measured pilot evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: art404-pilot-${{ matrix.os }}
+          path: ${{ runner.temp }}/art404-pilot/
+          if-no-files-found: error
