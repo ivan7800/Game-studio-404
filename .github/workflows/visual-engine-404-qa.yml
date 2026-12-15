@@ -1,0 +1,36 @@
+name: Visual Engine 404 isolated QA
+on:
+  push:
+    branches:
+      - feature/visual-engine-404
+    paths:
+      - 'docs/visual-prompt-engine/visual-engine/**'
+      - '.github/workflows/visual-engine-404-qa.yml'
+permissions:
+  contents: read
+jobs:
+  composer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install exact local dependency and test
+        working-directory: docs/visual-prompt-engine/visual-engine
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          test -f node_modules/konva/konva.min.js
+          node --check app.mjs
+          npm test
+          npm audit --omit=dev --audit-level=high
+      - name: Browser prerequisites
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Browser acceptance
+        run: python docs/visual-prompt-engine/visual-engine/browser-smoke.py
