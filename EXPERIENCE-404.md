@@ -1,6 +1,6 @@
 # Experience 404 — 3.1.0-alpha.2
 
-Development candidate. The published package remains 3.0 RC7. This change keeps the 19 existing modules and introduces a guided entry route, not a second engine or a web IDE.
+Integrated Alpha 2 candidate, authorized for prerelease. RC7 remains available. This change keeps the 19 existing modules and introduces a guided entry route, not a second engine or a web IDE.
 
 ## First project
 1. Open the desktop studio, Inicio → Nuevo videojuego.
@@ -19,7 +19,7 @@ The starter scenes are minimal; HORROR LAB is a short greybox. Genre and target 
 Use a new name for each creation. The plan is read-only. Failed configuration preserves the newly generated project and reports the failure; do not overwrite or delete it automatically.
 
 ## Academy
-Eight lessons, shared structured source docs/academy.json and static HTML docs/academy.html. Search works offline in desktop; web search requires JavaScript, content remains available without it. Published RC7 users can follow manual Godot routes; Experience CLI and wizard require the 3.1 candidate. The Academy is a presentation/documentation page, not an engine. No new screenshots claimed. The installed guide includes the source data, the web page and styling.
+Eight lessons, shared structured source docs/academy.json and static HTML docs/academy.html. Search works offline in desktop; web search requires JavaScript, content remains available without it. RC7 users can follow manual Godot routes; Experience CLI and wizard require 3.1. The Academy is a presentation/documentation page, not an engine. No new screenshots claimed. The installed guide includes the source data, the web page and styling.
 
 ## Validation
 Unit tests: three actual templates, presets, plan, invalid input, no overwrite, failure preservation, course search and HTML consistency. Tk smoke: actual create button, duplicate rejection and course filter; existing desktop smoke verifies home route. Chromium: desktop/mobile navigation, search, category, reset, command and link. Installer candidate workflow retains upgrade verification and source artifacts. Physical Windows/Linux/controller, accessibility, license and independent acceptance remain pending. No GOLD.

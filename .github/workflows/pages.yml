@@ -13,7 +13,7 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
-  release_rc7:
+  release_alpha2:
     # One exact owner-authorized prerelease only; never publish arbitrary commits.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -25,15 +25,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify and publish exact previously tested RC7 artifact
+      - name: Verify and publish exact previously tested Alpha 2 artifact
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: e10c23da4eb6abef94624b5d1aa727d36df2babf
+          CANDIDATE: 52cba8e1769c2b5ba46ddde934d1edd079812444
           REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          tag=v3.0.0-rc.7
+          tag=v3.1.0-alpha.2
           test "$REPOSITORY" = "ivan7800/Game-studio-404"
           git merge-base --is-ancestor "$CANDIDATE" HEAD
           # Never replace an existing release or reuse an unexpected tag.
@@ -45,20 +45,20 @@ jobs:
           if git show-ref --verify --quiet "refs/tags/$tag"; then
             test "$(git rev-parse "$tag^{commit}")" = "$CANDIDATE"
           fi
-          for run in 49376773910 49376774168 49376774071 49376774025 49376774069; do
+          for run in 49505514844 49505522384 49505515043 49505515241 49505515257; do
             test "$(gh api "repos/$REPOSITORY/actions/runs/$run" --jq .head_sha)" = "$CANDIDATE"
             test "$(gh api "repos/$REPOSITORY/actions/runs/$run" --jq .conclusion)" = success
           done
-          test "$(gh api "repos/$REPOSITORY/actions/artifacts/16802577195" --jq .name)" = omega-3.0-rc7-candidate
-          test "$(gh api "repos/$REPOSITORY/actions/artifacts/16802577195" --jq .workflow_run.id)" = 49376774069
+          test "$(gh api "repos/$REPOSITORY/actions/artifacts/16861319545" --jq .name)" = omega-3.1-alpha2-candidate
+          test "$(gh api "repos/$REPOSITORY/actions/artifacts/16861319545" --jq .workflow_run.id)" = 49505515257
           dir="$(mktemp -d)"
-          gh run download 49376774069 --repo "$REPOSITORY" --name omega-3.0-rc7-candidate --dir "$dir"
+          gh run download 49505515257 --repo "$REPOSITORY" --name omega-3.1-alpha2-candidate --dir "$dir"
           cd "$dir"
-          printf '%s  %s\n' 69425b653d1ad3703ed8cfec369c0c2515fa2fbcf8308811791918d5f0df02e4 GAME-STUDIO-404-PRO-3.0.0-rc.7-Setup-x64.exe fb784b7171ac2291e2207575c23d182fa96dcc0ea7ec43c8362c1e1e9573bb34 GAME-STUDIO-404-PRO-v3.0.0-rc.7.zip 352f3f22e2c9c248e06aad0c7a0d07f49724d8dee116c87534bf1094a750995e SHA256SUMS.txt | sha256sum --check
+          printf '%s  %s\n' b53df88bdb279acabc78689942a4ca2967bb0fd1b2bda531b6c68fda768048eb GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe 3b6e003af26974c0fe3f03b466efcd43023d0d772f854534dd1f3e4477b75fec GAME-STUDIO-404-PRO-v3.1.0-alpha.2.zip 6f7f103180e05f7a370d0b388cf08a27613d83b1002d7fa6d5fb83a5e4be55ca SHA256SUMS.txt | sha256sum --check
           sha256sum --check SHA256SUMS.txt
-          gh release create "$tag" GAME-STUDIO-404-PRO-3.0.0-rc.7-Setup-x64.exe GAME-STUDIO-404-PRO-v3.0.0-rc.7.zip SHA256SUMS.txt --repo "$REPOSITORY" --target "$CANDIDATE" --prerelease --title "GAME-STUDIO-404 · OMEGA EDITION 3.0 RC7" --notes "Candidata de pruebas, no GOLD. Quality 706/706 por sistema; cuatro auditorías Python sin avisos conocidos; exportaciones y ejecución automatizadas; instalador probado en runner. EXE sin firma digital. Aceptación física, mandos, revisión independiente y licencias pendientes. Verificar SHA256SUMS.txt. Código fuente exacto del commit e10c23d."
+          gh release create "$tag" GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe GAME-STUDIO-404-PRO-v3.1.0-alpha.2.zip SHA256SUMS.txt --repo "$REPOSITORY" --target "$CANDIDATE" --prerelease --title "GAME-STUDIO-404 · EXPERIENCE + OMEGA 3.1 ALPHA 2" --notes "Versión preliminar, no GOLD. Experience + OMEGA v2.2: 801/801 por sistema (Windows Server 2022 y Ubuntu 24.04), nueve workflows superados. Instalador probado en runner, sin firma digital. Piloto NIGHT-PATROL: rendimiento y resistencia web superados, derechos pendientes. Aceptación física, independiente, proveedores y alcance completo v2.2 pendientes. Verificar SHA256SUMS.txt. Código fuente exacto 52cba8e. No incluye TEAM-404."
   deploy:
-    needs: release_rc7
+    needs: release_alpha2
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     environment:
@@ -83,11 +83,11 @@ jobs:
           set -euo pipefail
           tmp="$(mktemp -d)"
           cd "$tmp"
-          base="https://github.com/ivan7800/Game-studio-404/releases/download/v3.0.0-rc.7"
-          for file in GAME-STUDIO-404-PRO-3.0.0-rc.7-Setup-x64.exe GAME-STUDIO-404-PRO-v3.0.0-rc.7.zip SHA256SUMS.txt; do
+          base="https://github.com/ivan7800/Game-studio-404/releases/download/v3.1.0-alpha.2"
+          for file in GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe GAME-STUDIO-404-PRO-v3.1.0-alpha.2.zip SHA256SUMS.txt; do
             curl --fail --location --retry 3 --max-time 120 "$base/$file" --output "$file"
           done
-          printf '%s  %s\n' 69425b653d1ad3703ed8cfec369c0c2515fa2fbcf8308811791918d5f0df02e4 GAME-STUDIO-404-PRO-3.0.0-rc.7-Setup-x64.exe fb784b7171ac2291e2207575c23d182fa96dcc0ea7ec43c8362c1e1e9573bb34 GAME-STUDIO-404-PRO-v3.0.0-rc.7.zip 352f3f22e2c9c248e06aad0c7a0d07f49724d8dee116c87534bf1094a750995e SHA256SUMS.txt | sha256sum --check
+          printf '%s  %s\n' b53df88bdb279acabc78689942a4ca2967bb0fd1b2bda531b6c68fda768048eb GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe 3b6e003af26974c0fe3f03b466efcd43023d0d772f854534dd1f3e4477b75fec GAME-STUDIO-404-PRO-v3.1.0-alpha.2.zip 6f7f103180e05f7a370d0b388cf08a27613d83b1002d7fa6d5fb83a5e4be55ca SHA256SUMS.txt | sha256sum --check
           sha256sum --check SHA256SUMS.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
