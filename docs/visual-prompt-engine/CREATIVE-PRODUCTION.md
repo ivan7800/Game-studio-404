@@ -1,0 +1,13 @@
+# CREATIVE PRODUCTION ENGINE — 404 · v0.4.0 ALPHA
+
+Arrancar desde la raíz de esta rama: `python -m http.server 8765 --bind 127.0.0.1 --directory docs`. Abrir http://127.0.0.1:8765/visual-prompt-engine/production.html . Crear proyecto, biblia y encargos previamente en director.html. Recargar tras cambios de otras páginas; esta página usa instantánea local. No modifica la biblia, los encargos originales ni TEAM-404.
+
+- Kanban: columnas derivadas de la revisión artística, prioridad P0–P3, responsable, fase manual y obligatoriedad; vínculos por proyecto y contenido del encargo/biblia. Un cambio de encargo invalida el plan asociado. La aprobación no se puede cambiar aquí. Los opcionales requieren explicación para preflight.
+- Variantes: 1–6 propuestas de prompt sobre cinco ejes, con biblia vigente y restricciones conservadas. No crea imágenes ni altera encargos.
+- Character Reference Pack: ficha, referencias declaradas de esa revisión y seis vistas propuestas. No genera ni verifica semejanza.
+- Animation Studio: PNG estático (rechaza chunks APNG), máximo 1024 × 1024 / 16 MiB, hasta 128 celdas usadas, 1–30 FPS. SHA-256, reproducción de cuadrícula, cajas alfa exactas, contactos con borde, desplazamientos de origen, celdas vacías. No certifica animación jugable ni aprueba automáticamente. El informe no se vincula automáticamente a evidencia de un encargo.
+- Provider Request: exporta solicitud manual con proveedor declarado, cantidad, límite de gasto en céntimos EUR/USD, coste real desconocido y estado NO_AUTORIZADO_NO_EJECUTADO. No es conector operativo; no hace red, ni pide claves, ni garantiza control de gasto externo.
+- Visual Release Guard: preflight local, bloquea encargos obligatorios desactualizados, sin aprobación, sin evidencia técnica o revisión; no permite todo opcional ni planes sin justificar. Sprite sheets obligatorios permanecen bloqueados hasta implementar aceptación independiente de animación. CANDIDATO_REVISION_INDEPENDIENTE no equivale a GOLD, autorización de publicación ni control de GitHub. No detecta recursos que nunca se hayan registrado. Los datos locales no son autenticados y pueden manipularse externamente.
+
+## QA
+41 comprobaciones del modelo en memoria ejecutadas antes del commit. Repetir `node docs/visual-prompt-engine/production-test.mjs`, `node --check docs/visual-prompt-engine/production-app.mjs` y las suites previas; navegador real, lectura PNG, reproducción, persistencia, accesibilidad, pruebas de integración y regresión pendientes. No GOLD.
