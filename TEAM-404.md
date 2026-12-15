@@ -45,3 +45,17 @@ La fase 1 (08e3aae) superó 815/815 en cada sistema; Quality 49516550505, nueve 
     python team404_candidate.py review PROYECTO SHA_CANDIDATA PAQUETE_ACEPTACION SHA_MANIFIESTO 0.1.0-alpha.1 --confirm-local
 
 QA ejecuta y recoge pruebas fuera de este adaptador; utiliza EVIDENCE-404 y RELEASE-GUARD existentes. Review vuelve a medir y reconstruir la candidata, ejecuta guard.evaluate, exige regresión con base del equipo e inventario candidato exacto, y bloquea Release si el gate devuelve BLOCKED. Si pasa, devuelve borrador Release, no permiso de publicación. El hash del paquete debe provenir de una referencia independiente; la integridad no autentica la ejecución. El build base se toma del informe, no se mide de nuevo. No es preflight de Publisher; conserva esa puerta sin cambios. No acepta builds nativos ni carpetas generadas ignoradas; la cola anterior no puede garantizar ejecución contra los mismos bytes fuera del checkout, por eso QA/Release siguen en revisión manual sin staging ni invocación. Cambios del contexto/lecciones exigen nueva revisión. Nueve pruebas nuevas con Git real y paquetes sintéticos, CI pendiente. No prueba independencia ni ejecución de IA, no publica. Próximo: persistencia de resultados/decisiones, reintentos, actualización revisada de contexto, integración de ejecutores.
+
+## MEMORY-404 + LESSONS-404 — fase 3A
+
+Fase 2B (79306d4) Quality 49517901318: 835/835 por sistema, sin fallos, errores ni omisiones. Se incorpora `team404_memory.py`. Historial local por proyecto con registros SHA-256: estado de tareas revisadas, informes de ejecución existentes (referencia y huella), revisión QA mediante el adaptador de candidata, decisiones y propuestas de lecciones. No copia los logs completos, el workspace ni credenciales. Un informe local no autentica ejecución ni independencia; un registro manual no cuenta como ejecución. Las decisiones no cambian la cola ni autorizan publicaciones. Se puede consultar historial tras cambiar HEAD.
+
+    python team404_memory.py record-task PROYECTO SHA_HANDOFF "Resumen real" --confirm-local
+    python team404_memory.py record-task PROYECTO SHA_HANDOFF "Resumen real" --run-id ID --report-sha SHA_INFORME --confirm-local
+    python team404_memory.py record-qa PROYECTO SHA_CANDIDATA PAQUETE SHA_MANIFIESTO 0.1.0-alpha.1 --confirm-local
+    python team404_memory.py history PROYECTO
+    python team404_memory.py decision PROYECTO SHA_RESULTADO REQUEST_CORRECTION "Motivo" --confirm-local
+    python team404_memory.py propose-lesson PROYECTO SHA_DECISION "Leccion concreta" --confirm-local
+    python team404_memory.py apply-lesson PROYECTO SHA_PROPUESTA SHA_ANTES --confirm-local
+
+La aplicación exige la huella previa de lessons.md, archiva los bytes anteriores y reemplaza el contexto local de forma atómica; las nuevas lecciones se leen como datos, no como instrucciones. Cambiar lessons.md invalida los borradores/candidatas anteriores y exige revisión. No sobrescribe registros, no elimina historia y no activa proveedores ni horarios. El historial es un conjunto de snapshots acotados, no un registro firmado/inmutable: no detecta necesariamente eliminación de eventos sin referencias ni autentica autores. Si se interrumpe entre actualizar el contexto y registrar el evento, requiere revisión manual. No se implementa todavía migración de base ni reintento automático de tareas. Las once nuevas pruebas incluyen Git real, informes sintéticos explícitos y una prueba de integración simulada del adaptador QA; no son ejecuciones de agentes. CI pendiente.
