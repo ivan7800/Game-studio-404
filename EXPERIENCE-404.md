@@ -26,3 +26,6 @@ Unit tests: three actual templates, presets, plan, invalid input, no overwrite, 
 
 ## Alpha 1 corrective validation
 Initial Quality and installed candidate tests failed because the Academy manual allowlist rejected OMEGA-2.1-QA.md. Permit dotted version segments without permitting separators, leading dots or empty segments; regression test covers the actual manual and traversal cases. Re-run all gates before acceptance.
+
+## Alpha 1: regresión AutoUpdate
+Quality de 95d0391 registró 703/718 y 15 errores por plataforma. El actualizador solo reconocía RC/estable. Se añade orden alfa < beta < RC < estable y selección conservadora de canal. Se conservan validaciones de URL, SHA, PE, consentimiento y fixtures. Pendiente revalidación CI completa.

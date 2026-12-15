@@ -24,10 +24,10 @@ HOSTS = {'api.github.com','github.com','release-assets.githubusercontent.com','o
 
 
 def version(value):
-    m = re.fullmatch(r'v?(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})(?:-rc\.([1-9][0-9]{0,5}))?', value) if isinstance(value,str) else None
+    m = re.fullmatch(r'v?(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})(?:-(alpha|beta|rc)\.([1-9][0-9]{0,5}))?', value) if isinstance(value,str) else None
     if not m: raise ValueError('Versión no reconocida.')
-    a,b,c,rc = m.groups()
-    return (int(a),int(b),int(c),0 if rc else 1,int(rc or 0))
+    a,b,c,stage,number = m.groups()
+    return (int(a),int(b),int(c),{'alpha':-2,'beta':-1,'rc':0,None:1}[stage],int(number or 0))
 
 
 def installer_name(tag):
@@ -99,7 +99,7 @@ class Candidate:
 
 def select(releases, current=studio.VERSION, *, include_rc=None):
     now=version(current)
-    if include_rc is None:include_rc=now[3]==0
+    if include_rc is None:include_rc=now[3]<=0
     if not isinstance(releases,list) or len(releases)>100:raise ValueError('Respuesta de releases inválida.')
     candidates=[]
     for r in releases:
@@ -108,7 +108,10 @@ def select(releases, current=studio.VERSION, *, include_rc=None):
         if not isinstance(tag,str) or not tag.startswith('v'):continue
         try:v=version(tag)
         except ValueError:continue
-        if v<=now or r.get('prerelease') is not (v[3]==0) or (v[3]==0 and not include_rc):continue
+        # Do not offer a less mature channel even when its major/minor is newer.
+        # Explicit include_rc opts into RC, not alpha or beta, from stable.
+        if v<=now or r.get('prerelease') is not (v[3]<=0):continue
+        if v[3]<=0 and (not include_rc or v[3]<min(now[3],0)):continue
         assets=r.get('assets')
         if not isinstance(assets,list):continue
         exe=installer_name(tag)
