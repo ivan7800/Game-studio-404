@@ -97,3 +97,7 @@ UX 3 (d10d566), Quality 49533696038: 876/876 por sistema, nueve workflows verdes
 ## 3.2 Alpha 2 — UX 5 / PROVIDER CENTER-404
 
 Command Center → Proveedores → PROVIDER CENTER-404 · Diagnóstico. Comprueba presencia local de Git, Node, npm, ejecutable Codex directo y contexto Git del proyecto mediante los adaptadores existentes. Incluye instrucciones de configuración manual y contrato SWARM. No ejecuta Codex, no consulta credenciales, no establece conexión remota ni modifica configuración. Versión y autenticación no comprobadas; piloto real pendiente. Dos pruebas unitarias añadidas; ejecución CI y aceptación integral pendientes. No publicación.
+
+## UX 5B — comprobación local de versión
+
+UX 5A (6e1dedb): cuatro workflows push consultados superados, Quality 49541358842. Nueva operación de versión Codex con doble consentimiento, comando fijo --version sin shell, timeout de cinco segundos, salida filtrada y estados explícitos. No autentica el binario ni comprueba sesión, red o costes. Solo ejecutar instalaciones de confianza. Tres pruebas mock nuevas; no constituyen ejecución real de Codex. CI de esta revisión pendiente. Aceptación integral, piloto real y publicación pendientes.
