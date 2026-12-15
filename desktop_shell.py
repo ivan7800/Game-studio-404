@@ -17,7 +17,7 @@ MODULES = {
     'Combat Intelligence': ('Combate e IA', 'Diseño y simulación de enemigos y jefes.'),
     'Godot Center': ('Godot Command Center', 'Crear proyectos 2D/3D, probar el framework, exportar Windows/Linux/Web y verificar evidencias locales.'),
     'Game Runtime': ('Motor de juego', 'Prototipos 2D y exportaciones web verificables.'),
-    'Creative Engine': ('Estudio multimedia', 'Planes de recursos, generación OhMyGame y diagnóstico MCP.'),
+    'Creative Engine': ('Estudio multimedia', 'Departamento artístico local, recursos y generación OhMyGame bajo autorización.'),
     'Creative Canvas': ('Tablero creativo', 'Organiza y relaciona recursos del proyecto.'),
     'Asset Studio': ('Biblioteca de recursos', 'Importa, verifica y previsualiza imágenes y otros recursos.'),
     'Audio & Atmosphere': ('Audio y atmósfera', 'Perfiles sonoros y ambientación de la experiencia.'),
