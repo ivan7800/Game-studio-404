@@ -1,0 +1,38 @@
+name: Art Department 404 isolated QA
+on:
+  push:
+    branches:
+      - feature/visual-prompt-engine-404
+    paths:
+      - 'docs/visual-prompt-engine/**'
+      - '.github/workflows/art-department-404-qa.yml'
+permissions:
+  contents: read
+jobs:
+  model-and-browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Node syntax and regression
+        working-directory: docs/visual-prompt-engine
+        run: |
+          set -e
+          for f in *.mjs; do node --check "$f"; done
+          for f in test.mjs director-test.mjs intelligence-test.mjs production-test.mjs workspace-test.mjs orchestration-test.mjs; do node "$f"; done
+      - name: Local provider mock tests (no network generation)
+        run: |
+          python -m pip install Pillow==11.3.0
+          python docs/visual-prompt-engine/provider-test.py
+      - name: Browser prerequisites
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Real browser acceptance
+        run: python docs/visual-prompt-engine/browser-smoke.py

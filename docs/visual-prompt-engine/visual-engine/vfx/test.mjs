@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {DEFS,validatePreset,preset,random,particles} from './core.mjs';
+const p=preset('rain');
+assert.equal(Object.keys(DEFS).length,13);
+assert.equal(p.count,160);
+assert.deepEqual(validatePreset(JSON.parse(JSON.stringify(p))),p);
+assert.deepEqual(particles(p,2),particles(p,2));
+assert.notDeepEqual(particles(p,2),particles(p,3));
+assert.notDeepEqual(particles(p,2),particles({...p,seed:405},2));
+assert.deepEqual(particles({...p,reducedMotion:true},2),particles({...p,reducedMotion:true},3));
+assert.deepEqual(particles({...p,speed:0},2),particles({...p,speed:0},3));
+assert.equal(particles(p,10).length,160);
+assert.ok(particles(p,86400).every(q=>q.x>=0&&q.x<1&&q.y>=0&&q.y<=1&&q.alpha<=1));
+assert.ok(random(404,0,0)>=0&&random(404,0,0)<1);
+for(const fn of [()=>preset('bad'),()=>validatePreset({...p,effect:'__proto__'}),()=>validatePreset({...p,seed:-1}),()=>validatePreset({...p,count:301}),()=>validatePreset({...p,speed:4}),()=>validatePreset({...p,intensity:NaN}),()=>validatePreset({...p,color:'url(x)'}),()=>validatePreset({...p,reducedMotion:1}),()=>particles(p,-1),()=>particles(p,Infinity)])assert.throws(fn);
+for(const id of Object.keys(DEFS))assert.ok(particles(preset(id),1).length>0);
+console.log('34 VFX model assertions passed');

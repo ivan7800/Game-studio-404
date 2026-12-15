@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "source": {
+    "repository": "ivan7800/NIGHT-PATROL-404",
+    "ref": "main",
+    "path": "ART-BIBLE.md",
+    "blobSha": "f3ab977463155b39eb2552c4638dfe64ecf70528"
+  },
+  "project": {
+    "id": "night-patrol-pilot",
+    "name": "NIGHT PATROL-404 / RC pilot",
+    "bible": {
+      "medium": "Pixel art nocturno, terror cósmico rural estadounidense, 1987",
+      "palette": [
+        "#080E18",
+        "#14242C",
+        "#29434A",
+        "#526D68",
+        "#A78B59",
+        "#D8C6A2",
+        "#A93542",
+        "#345C9E"
+      ],
+      "camera": "Primera persona 2.5D; raster interno 240p",
+      "light": "Siluetas oscuras, niebla fría y luces cálidas en puntos de interés; sin destellos rápidos",
+      "materials": "Asfalto húmedo, mampostería envejecida y vegetación",
+      "motifs": "Instrumentos de finales de los años 80",
+      "avoid": "No ocultar pistas ni controles; sin recursos externos no autorizados",
+      "ids": [],
+      "characters": []
+    }
+  },
+  "status": "FIXTURE_NO_APROBADA"
+}
