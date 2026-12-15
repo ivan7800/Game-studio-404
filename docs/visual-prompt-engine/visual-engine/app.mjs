@@ -34,7 +34,7 @@ function init(){
   }
   gridLayer=new K.Layer({listening:false});stage.add(gridLayer);
   if(scene.grid){for(let x=scene.grid;x<scene.width;x+=scene.grid)gridLayer.add(new K.Line({points:[x,0,x,scene.height],stroke:'#b4e2eb',opacity:.18,strokeWidth:1}));for(let y=scene.grid;y<scene.height;y+=scene.grid)gridLayer.add(new K.Line({points:[0,y,scene.width,y],stroke:'#b4e2eb',opacity:.18,strokeWidth:1}));}
-  layer.moveToTop();
+  gridLayer.moveToTop();
   transformer=new K.Transformer({nodes:picked?[picked]:[],flipEnabled:false,rotateEnabled:true,keepRatio:false,boundBoxFunc:(old,b)=>Math.abs(b.width)<4||Math.abs(b.height)<4?old:b});layer.add(transformer);
   stage.on('click tap',e=>{if(e.target===stage)select(null)});
   layer.draw();
@@ -54,7 +54,7 @@ function init(){
  $('remove').onclick=guard(()=>{const o=scene.objects.find(o=>o.id===selected);if(!o||o.locked)return;selected=null;commit({...scene,objects:scene.objects.filter(x=>x.id!==o.id)})});
  $('undo').onclick=guard(()=>{if(past.length){future.push(scene);scene=past.pop();render()}});$('redo').onclick=guard(()=>{if(future.length){past.push(scene);scene=future.pop();render()}});
  $('json').onclick=guard(()=>download(new Blob([JSON.stringify(scene,null,2)],{type:'application/json'}),'404-scene.json'));
- $('png').onclick=guard(()=>{if(pending||broken)throw Error('Espera a que todas las imágenes estén decodificadas');transformer.hide();gridLayer.hide();try{const canvas=stage.toCanvas({pixelRatio:1});canvas.toBlob(b=>{if(b)download(b,'404-scene.png');else report('Exportación PNG fallida')},'image/png')}finally{transformer.show();gridLayer.show();stage.draw()}});
+ $('png').onclick=guard(()=>{if(pending||broken)throw Error('Espera a que todas las imágenes estén decodificadas');transformer.hide();gridLayer.hide();try{const canvas=stage.toCanvas({pixelRatio:1,imageSmoothingEnabled:false});canvas.toBlob(b=>{if(b)download(b,'404-scene.png');else report('Exportación PNG fallida')},'image/png')}finally{transformer.show();gridLayer.show();stage.draw()}});
  $('file').onchange=async()=>{const f=$('file').files[0];if(busy)return;busy=true;$('tools').disabled=true;try{if(!f)return;if(f.size>2*1024*1024)throw Error('JSON superior a 2 MiB');const next=validate(JSON.parse(await f.text()));await verifyImages(next);if(confirm('¿Importar el borrador? Puedes deshacer.')){selected=null;commit(next)}}catch(e){report(e.message)}finally{$('file').value='';busy=false;$('tools').disabled=false}};
  function projects(){try{const raw=localStorage.getItem('gs404.art-direction.v1');if(!raw)return [];return validateStudio(JSON.parse(raw),catalog,types).projects.map(p=>({id:p.id,name:p.name,revision:p.revisions.length}))}catch{return []}}
  function refreshProjects(){const list=projects(),el=$('artProject'),value=el.value;el.replaceChildren();const blank=document.createElement('option');blank.value='';blank.textContent='Sin vínculo';el.append(blank);for(const p of list){const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name+' · r'+p.revision;el.append(opt)}el.value=list.some(p=>p.id===value)?value:(scene.binding?.projectId??'');$('bindingStatus').textContent='Biblia: '+bindingStatus(scene.binding,list)+(scene.binding?' · r'+scene.binding.revision:'');}
