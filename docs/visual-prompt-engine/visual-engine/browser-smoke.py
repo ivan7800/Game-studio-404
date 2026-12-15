@@ -65,6 +65,27 @@ with http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
             page.locator("#template").select_option("hud")
             page.locator("#sample").click()
             expect(page.locator("#layers button")).to_have_count(3)
+            page.goto(f"http://127.0.0.1:{server.server_port}/visual-prompt-engine/visual-engine/animation.html")
+            expect(page.locator("#tools")).to_be_enabled()
+            expect(page.locator("#status")).to_contain_text("Anime.js local cargado")
+            page.locator("#layer").select_option("moon")
+            page.locator("#preset").select_option("pulse")
+            page.locator("#duration").fill("1000")
+            page.locator("#add").click()
+            expect(page.locator("#tracks")).to_contain_text("Luna")
+            page.locator("#seek").evaluate("(el) => {el.value='500';el.dispatchEvent(new Event('input'))}")
+            expect(page.locator("#time")).to_have_text("500 ms")
+            page.locator("#stop").click()
+            page.locator("#play").click()
+            expect(page.locator("#time")).to_have_text("1000 ms", timeout=5000)
+            with page.expect_download() as download:
+                page.locator("#export").click()
+            animation = json.loads(download.value.path().read_text())
+            assert animation["animation"]["tracks"][0]["id"] == "moon"
+            assert animation["status"] == "BORRADOR"
+            page.locator("#sceneFile").set_input_files({"name":"qa-animation.json","mimeType":"application/json","buffer":json.dumps(animation).encode()})
+            expect(page.locator("#status")).to_contain_text("importada")
+            expect(page.locator("#tracks")).to_contain_text("Luna")
             assert not errors, errors
             browser.close()
             print("Browser smoke passed: layers, undo/redo, grid, PNG, JSON, save/reload, invalid import, template, isolation.")
