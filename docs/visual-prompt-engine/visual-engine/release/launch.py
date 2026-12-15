@@ -22,6 +22,11 @@ ENTRYPOINTS = ("workspace.html", "director.html", "production.html",
                "visual-engine/sprite/index.html", "visual-engine/vfx/index.html",
                "visual-engine/graphics/index.html")
 
+def version_matches(actual, expected):
+    # Two.js upstream publishes its manifest with a leading 'v'.
+    # Permit only that exact spelling variation, never another release.
+    return isinstance(actual, str) and actual in (expected, "v" + expected)
+
 def check():
     issues = []
     for path in ENTRYPOINTS:
@@ -32,10 +37,12 @@ def check():
             root = folder / "node_modules" / package
             try:
                 meta = json.loads((root / "package.json").read_text(encoding="utf-8"))
-                if meta.get("version") != version or not (root / bundle).is_file():
-                    raise ValueError("versión o bundle incorrecto")
-            except (OSError, ValueError):
-                issues.append(f"{folder.relative_to(ART)}: falta {package}@{version} o su bundle")
+                if not version_matches(meta.get("version"), version):
+                    issues.append(f"{folder.relative_to(ART)}: {package} versión instalada {meta.get('version')!r}, esperada {version}")
+                if not (root / bundle).is_file():
+                    issues.append(f"{folder.relative_to(ART)}: falta bundle {package}/{bundle}")
+            except (OSError, ValueError) as exc:
+                issues.append(f"{folder.relative_to(ART)}: manifiesto {package}@{version} no legible ({exc})")
     return issues
 
 class Handler(http.server.SimpleHTTPRequestHandler):
