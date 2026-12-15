@@ -1,5 +1,7 @@
 name: TEAM-404 3.2 ALPHA 2 installer candidate
 on:
+  push:
+    branches: [feature/team-404-alpha2-provider-center]
   pull_request:
     branches: [main]
   workflow_dispatch:

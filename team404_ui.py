@@ -48,6 +48,8 @@ GROUPS={
   "Registrar revisión QA":("record-qa",(CAND,BUNDLE,MANIFEST,VERSION)),
  },
  "4 · Proveedores": {
+  "PROVIDER CENTER-404 · Diagnóstico":("provider-diagnostics",()),
+  "Comprobar versión Codex (local)":("provider-version",()),
   "Preparar ejecución Codex":("codex-plan",(REF,TIMEOUT)),
   "Ejecutar Developer con Codex":("codex-run",(REF,F("plan_ref","SHA-256 plan revisado"),TIMEOUT)),
   "Exportar solicitud SWARM":("swarm-request",(CAND,GOAL)),
@@ -64,13 +66,15 @@ GROUPS={
 }
 OPTIONS={"provider":team.PROVIDERS,"role":team.ORDER,"transfer-role":("architect","developer"),"decision":memory.DECISIONS}
 SPECS={action:spec for group in GROUPS.values() for action,spec in group.values()}
-READ_ONLY={"status","library","show","history","codex-plan"}
+READ_ONLY={"status","library","show","history","codex-plan","provider-diagnostics"}
 HINTS={
  "init":"Solo una vez por proyecto registrado, limpio y con origen coincidente. No conecta proveedores.",
  "transfer":"La tarea anterior debe estar completada tras revisión humana. Redacta la nota desde Editar o importa JSON.",
  "stage":"Revisa primero el SHA y el prompt. La tarea queda pendiente: apruébala en Agent Engine.",
  "candidate":"Integra manualmente los cambios del Developer en un commit descendiente. Solo web versionada con index.html.",
  "review":"Necesita paquete de aceptación y referencia SHA independiente. No ejecuta pruebas ni autoriza publicar.",
+ "provider-diagnostics":"Diagnóstico local sin ejecutar proveedores ni leer credenciales. Incluye pasos de configuración.",
+ "provider-version":"Ejecuta solo --version tras autorización del binario local. No prueba autenticación ni conexión.",
  "codex-plan":"Revisa el prompt completo, la ruta del ejecutable y el SHA del plan antes de ejecutar.",
  "codex-run":"Solo Developer aprobado. Revisa antes los permisos de Codex/MCP y posibles costes. No integra cambios.",
  "swarm-request":"Exporta un JSON local. Impórtalo manualmente en SWARM-404, sin transferir memoria automáticamente.",
@@ -87,6 +91,68 @@ def read_note(path):
     raw=evidence.file_bytes(evidence.directory(p.parent),p.name,8192)
     return handoff.normalized_note(json.loads(raw))
 
+def provider_diagnostics(project,home):
+    """Read-only preflight. Never starts Codex, reads credentials or sends data."""
+    import shutil
+    import sys
+    import swarm_bridge as swarm
+    checks={}
+    for name in ("git","node","npm"):
+        checks[name]="DETECTED" if shutil.which(name) else "NOT_DETECTED"
+    try:
+        providers.codex_executable()
+        codex="DIRECT_EXECUTABLE_DETECTED"
+    except (ValueError,OSError):
+        codex="MANUAL_PROMPT_REQUIRED"
+    try:
+        swarm.context(project,home)
+        context="LOCAL_CONTEXT_VALID"
+    except (ValueError,OSError,RuntimeError,KeyError):
+        context="BLOCKED"
+    return {"status":"DIAGNOSTIC_ONLY","python":sys.version.split()[0],
+            "dependencies":checks,"codex":codex,"swarm_contract":swarm.FORMAT,
+            "project_context":context,"codex_version":"NOT_CHECKED",
+            "authentication":"NOT_CHECKED","remote_connectivity":"NOT_CHECKED",
+            "provider_invoked":False,"publish_authorized":False,
+            "next_steps":[
+                "Codex: instala o configura el cliente oficial fuera del estudio. Revisa permisos y MCP.",
+                "Usa Comprobar versión Codex (local) o codex --version en una terminal de confianza.",
+                "Si solo existe un shim .cmd/.bat/.ps1, utiliza el prompt manual.",
+                "SWARM: exporta una solicitud de la candidata, revisa el JSON e impórtalo manualmente.",
+                "Registra la respuesta y su SHA-256; verifica los hallazgos mediante QA.",
+                "La detección local no acredita autenticación, conexión ni costes."
+            ]}
+
+def provider_version_probe(*,confirmed=False,trust_config=False):
+    """Opt-in local executable probe, not a login or model request."""
+    import re
+    import subprocess
+    if confirmed is not True or trust_config is not True:
+        raise ValueError("Autoriza ejecutar el binario local de Codex")
+    result={"status":"VERSION_PROBE_ONLY","version":None,
+            "authentication":"NOT_CHECKED","remote_connectivity":"NOT_CHECKED",
+            "model_request_made":False,"publish_authorized":False}
+    try:
+        exe=providers.codex_executable()
+    except (ValueError,OSError):
+        return {**result,"status":"DIRECT_EXECUTABLE_UNAVAILABLE"}
+    try:
+        # Fixed argv, no shell, no config dump, no login, no model prompt.
+        p=subprocess.run([exe,"--version"],stdin=subprocess.DEVNULL,
+                         stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                         timeout=5,check=False,shell=False)
+    except subprocess.TimeoutExpired:
+        return {**result,"status":"VERSION_TIMEOUT"}
+    except OSError:
+        return {**result,"status":"VERSION_EXECUTION_FAILED"}
+    if p.returncode!=0:
+        return {**result,"status":"VERSION_NONZERO_EXIT"}
+    raw=p.stdout[:256]
+    match=re.fullmatch(rb"codex(?:-cli)?[ \t]+([0-9]+\.[0-9]+\.[0-9]+(?:[-+][A-Za-z0-9.+-]{1,60})?)[ \t\r\n]*",raw)
+    if not match or len(p.stdout)>256:
+        return {**result,"status":"VERSION_OUTPUT_UNRECOGNIZED"}
+    return {**result,"status":"VERSION_REPORTED","version":match.group(1).decode("ascii")}
+
 def execute(project,action,values,*,home=None,confirmed=False,trust_config=False):
     if action not in SPECS or set(values)!={f[0] for f in SPECS[action]}:
         raise ValueError("Operación o campos inválidos")
@@ -96,10 +162,12 @@ def execute(project,action,values,*,home=None,confirmed=False,trust_config=False
         raise ValueError("Completa todos los campos")
     for key,label,kind,default in SPECS[action]:
         if kind in OPTIONS and v[key] not in OPTIONS[kind]:raise ValueError("Selección inválida")
-    if action=="codex-run" and trust_config is not True:raise ValueError("Autoriza configuración Codex/MCP y posibles costes")
+    if action in ("codex-run","provider-version") and trust_config is not True:raise ValueError("Autoriza configuración Codex/MCP y posibles costes")
     h=studio.HOME if home is None else Path(home)
     if action=="library":return team.team_markdown(team.library())
-    if action=="status":r=team.status(project,home=h)
+    if action=="provider-diagnostics":r=provider_diagnostics(project,h)
+    elif action=="provider-version":r=provider_version_probe(confirmed=True,trust_config=trust_config)
+    elif action=="status":r=team.status(project,home=h)
     elif action=="init":r=team.init(project,v["provider"],home=h,confirmed=True)
     elif action=="prompt":r=team.prompt(project,v["role"],v["goal"],home=h,confirmed=True)
     elif action=="director":r=handoff.prepare(project,"director",v["goal"],home=h,confirmed=True)
@@ -213,7 +281,7 @@ def window(root,project,on_submit,*,home=None):
         if mode.get() not in GROUPS[group.get()]:return
         action,spec=GROUPS[group.get()][mode.get()]
         hint.set(HINTS.get(action,"Revisa el resultado en el panel principal. No se publica automáticamente."))
-        cfg.state(["!disabled"] if action=="codex-run" else ["disabled"])
+        cfg.state(["!disabled"] if action in ("codex-run","provider-version") else ["disabled"])
         for i,(key,label,kind,default) in enumerate(spec):
             v=tk.StringVar(value=default);values[key]=v
             v.trace_add("write",lambda *_:(trust.set(False),config.set(False)))
@@ -233,7 +301,7 @@ def window(root,project,on_submit,*,home=None):
         action,spec=GROUPS[group.get()][mode.get()]
         args={k:v.get().strip() for k,v in values.items()}
         if not trust.get():error.set("Confirma la operación local.");return
-        if action=="codex-run" and not config.get():error.set("Autoriza Codex/MCP y posibles costes.");return
+        if action in ("codex-run","provider-version") and not config.get():error.set("Autoriza Codex/MCP y posibles costes.");return
         if any(not v for v in args.values()):error.set("Completa los campos.");return
         approved=config.get()
         if on_submit(mode.get(),lambda:execute(project,action,args,home=home,confirmed=True,trust_config=approved)):

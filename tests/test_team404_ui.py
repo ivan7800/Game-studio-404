@@ -9,11 +9,48 @@ from installer.build import payload_paths
 class TeamUITests(unittest.TestCase):
     def test_exact_actions_and_consent(self):
         self.assertEqual(len(ui.GROUPS),5)
-        self.assertEqual(len(ui.SPECS),21)
+        self.assertEqual(len(ui.SPECS),23)
         with patch("team404.init") as init:
             with self.assertRaises(ValueError):ui.execute("Demo","init",{"provider":"manual"})
             with self.assertRaises(ValueError):ui.execute("Demo","init",{"provider":"invalid"},confirmed=True)
             init.assert_not_called()
+    def test_provider_diagnostics_read_only(self):
+        import json
+        with patch("team404_providers.codex_executable",return_value="/fake/codex"), patch("swarm_bridge.context",return_value=("owner/repo","a"*40)), patch("team404_providers.run_codex") as run:
+            result=json.loads(ui.execute("Demo","provider-diagnostics",{},confirmed=True))
+            self.assertEqual(result["codex"],"DIRECT_EXECUTABLE_DETECTED")
+            self.assertEqual(result["project_context"],"LOCAL_CONTEXT_VALID")
+            self.assertEqual(result["authentication"],"NOT_CHECKED")
+            self.assertFalse(result["provider_invoked"])
+            self.assertFalse(result["publish_authorized"])
+            run.assert_not_called()
+    def test_provider_diagnostics_missing(self):
+        import json
+        with patch("team404_providers.codex_executable",side_effect=ValueError("missing")), patch("swarm_bridge.context",side_effect=ValueError("dirty")):
+            result=json.loads(ui.execute("Demo","provider-diagnostics",{},confirmed=True))
+            self.assertEqual(result["codex"],"MANUAL_PROMPT_REQUIRED")
+            self.assertEqual(result["project_context"],"BLOCKED")
+    def test_version_probe_consent(self):
+        with patch("subprocess.run") as run:
+            with self.assertRaises(ValueError):
+                ui.execute("Demo","provider-version",{},confirmed=True)
+            run.assert_not_called()
+    def test_version_probe_fixed_command(self):
+        import subprocess
+        with patch("team404_providers.codex_executable",return_value="/fake/codex"), patch("subprocess.run",return_value=subprocess.CompletedProcess([],0,b"codex-cli 0.99.1\n")) as run:
+            r=ui.provider_version_probe(confirmed=True,trust_config=True)
+            self.assertEqual(r["version"],"0.99.1")
+            self.assertEqual(r["authentication"],"NOT_CHECKED")
+            self.assertEqual(run.call_args.args[0],["/fake/codex","--version"])
+            self.assertFalse(run.call_args.kwargs["shell"])
+    def test_version_probe_timeout_and_redaction(self):
+        import subprocess
+        with patch("team404_providers.codex_executable",return_value="/fake/codex"), patch("subprocess.run",side_effect=subprocess.TimeoutExpired("codex",5)):
+            self.assertEqual(ui.provider_version_probe(confirmed=True,trust_config=True)["status"],"VERSION_TIMEOUT")
+        with patch("team404_providers.codex_executable",return_value="/fake/codex"), patch("subprocess.run",return_value=subprocess.CompletedProcess([],0,b"unexpected secret")):
+            r=ui.provider_version_probe(confirmed=True,trust_config=True)
+            self.assertEqual(r["status"],"VERSION_OUTPUT_UNRECOGNIZED")
+            self.assertNotIn("secret",str(r))
     def test_provider_double_consent(self):
         with patch("team404_providers.run_codex") as run:
             v={"ref":"a"*64,"plan_ref":"b"*64,"timeout":"600"}
