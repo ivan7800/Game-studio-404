@@ -23,7 +23,8 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
             browser=pw.chromium.launch()
             page=browser.new_page(accept_downloads=True,reduced_motion="reduce")
             errors=[]
-            page.on("pageerror",lambda e: errors.append(str(e)))
+            page.on("pageerror",lambda e: (errors.append(str(e)),print("PAGEERROR:",e,flush=True)))
+            page.on("console",lambda msg: print("BROWSER:",msg.text,flush=True) if msg.type=="error" else None)
             page.on("dialog",lambda d:d.accept())
             url=f"http://127.0.0.1:{server.server_port}/visual-engine/"
             page.goto(url+"unified/")
@@ -34,7 +35,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
             page.goto(url+"vfx/")
             expect(page.locator("#status")).to_have_text("Laboratorio local listo.")
             page.locator("#effect").select_option("fog")
-            page.locator("#color").fill("#29434A")
+            page.locator("#color").fill("#29434a")
             page.locator("#reducedMotion").check()
             page.locator("#apply").click()
             with page.expect_download() as dl:
@@ -47,12 +48,13 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
                 page.locator("#export").click()
             preset=out/"night-patrol-fog.json"
             dl.value.save_as(preset)
-            assert json.loads(preset.read_text(encoding="utf-8"))["effect"]=="fog"
+            preset_data=json.loads(preset.read_text(encoding="utf-8"))
+            assert preset_data["effect"]=="fog" and preset_data["color"].lower()=="#29434a"
             page.goto(url+"graphics/")
             expect(page.locator("#status")).to_have_text("Two.js local disponible.")
             page.locator("#kind").select_option("radar")
-            page.locator("#color").fill("#A78B59")
-            page.locator("#background").fill("#080E18")
+            page.locator("#color").fill("#a78b59")
+            page.locator("#background").fill("#080e18")
             page.locator("#apply").click()
             with page.expect_download() as dl:
                 page.locator("#svg").click()
@@ -83,6 +85,7 @@ with http.server.ThreadingHTTPServer(("127.0.0.1",0),handler) as server:
             backup=out/"inventory-backup.json"
             dl.value.save_as(backup)
             page.locator("#restore").set_input_files(str(backup))
+            expect(page.locator("#status")).to_contain_text("Inventario local guardado")
             expect(page.locator("#items .asset")).to_have_count(3)
             # Controlled fixture revision change, not a change to the actual game's bible.
             page.evaluate("""async(f)=>{const d=await import('../../director-core.mjs');const c=await import('../../core.mjs');let s=JSON.parse(localStorage.getItem('gs404.art-direction.v1'));s=d.revise(s,f.project.id,f.project.bible,'QA revision',c.catalog,d.types);localStorage.setItem('gs404.art-direction.v1',JSON.stringify(s))}""",fixture)
