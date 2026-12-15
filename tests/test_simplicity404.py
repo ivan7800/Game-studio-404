@@ -34,6 +34,21 @@ class SimplicityTests(unittest.TestCase):
             self.assertEqual(ux.visible_actions("Creative Engine",labels,mode),labels)
         self.assertEqual(ux.visible_actions("unknown",("a","b","c","d"),"Guiado"),("a","b","c"))
         self.assertEqual(ux.visible_actions("Inicio",(),"Guiado"),())
+    def test_walkthroughs(self):
+        self.assertEqual(set(ux.TOURS),{label for _,label,_ in ux.HOME})
+        for name in ux.TOURS:
+            seq=ux.walkthrough(name)
+            self.assertEqual(len(seq),3)
+            for route,title,instruction,expected in seq:
+                self.assertTrue(route=="wizard" or route in desktop_shell.MODULES)
+                self.assertTrue(title and instruction and expected)
+        self.assertEqual(ux.walkthrough("Publicar videojuego")[-1][0],"GitHub Publisher")
+        with self.assertRaises(ValueError): ux.walkthrough("missing")
+    def test_step_navigation(self):
+        for i,d,result in [(0,-1,0),(0,1,1),(1,-1,0),(1,1,2),(2,1,2)]:
+            self.assertEqual(ux.move_step(i,d,3),result)
+        for args in [(-1,1,3),(3,-1,3),(0,0,3),(0,1,0),(True,1,3)]:
+            with self.assertRaises(ValueError): ux.move_step(*args)
     def test_modes(self):
         self.assertEqual(ux.MODES,("Guiado","Profesional","Experto"))
 
