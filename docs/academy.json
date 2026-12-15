@@ -1,0 +1,114 @@
+[
+  {
+    "id": "instalacion",
+    "category": "Inicio",
+    "title": "1. Instalar y preparar el estudio",
+    "summary": "Antes de crear: instala la versión adecuada, verifica su integridad y comprueba Godot.",
+    "steps": [
+      "Desde la web oficial descarga el instalador publicado y su SHA256SUMS.txt. En Windows, comprueba el hash con Get-FileHash -Algorithm SHA256 y compáralo con el manifiesto. El EXE no está firmado.",
+      "Abre GAME STUDIO 404 PRO. En Configuración, ejecuta Smart Setup 404 y revisa qué herramientas están detectadas; detección no equivale a conexión validada.",
+      "Instala Godot 4.6 estable desde su web oficial por separado. En Godot, instala las plantillas de exportación de esa misma versión. Usa Detectar Godot para elegir su ejecutable o buscarlo en PATH."
+    ],
+    "command": "python studio.py godot detect",
+    "manual": "MANUAL-SMART-SETUP-RC21.md",
+    "result": "El escritorio abre y puedes localizar el ejecutable de Godot. No descargues ni ejecutes componentes desconocidos."
+  },
+  {
+    "id": "primer-juego",
+    "category": "Inicio",
+    "title": "2. Crear tu primer videojuego",
+    "summary": "Obtén un proyecto local Godot sin configurar veinte herramientas.",
+    "steps": [
+      "En Experience 3.1: Inicio → Nuevo videojuego. Elige nombre, carpeta padre y plantilla 2D, 3D básica o HORROR LAB. En 3.0 RC7: Godot Command Center → Crear proyecto con framework o Crear HORROR LAB.",
+      "En Experience elige género, alcance y plataformas objetivo. Pulsa Crear proyecto. Se generan archivos Godot reales, export presets y START-HERE.md con próximos pasos; no una campaña completa. En RC7 configura las exportaciones manualmente.",
+      "Abre el resultado y anota la ruta. En Godot Command Center, Abrir editor Godot, selecciona esa carpeta y autoriza únicamente código de confianza. Pulsa F5 dentro de Godot."
+    ],
+    "command": "python studio.py experience create . \"Mi primer juego\" --profile horror --genre terror --duration short --platform windows --platform web",
+    "manual": "GODOT-COMMAND-CENTER.md",
+    "result": "Existe project.godot y puedes abrir el proyecto. El asistente no inicia Git, no crea repositorio remoto ni publica automáticamente."
+  },
+  {
+    "id": "horror-lab",
+    "category": "Inicio",
+    "title": "3. Jugar y comprender HORROR LAB",
+    "summary": "Aprende con un demostrador 3D que integra inventario, combate, cordura y guardado.",
+    "steps": [
+      "Crea HORROR LAB desde Nuevo videojuego o desde Godot Command Center. Selecciona Ejecutar juego Godot o abre el editor y pulsa F5.",
+      "WASD/flechas y ratón para moverte y mirar; E interactúa, F ataca, 1/2 responde, V cambia cámara, F5/F9 guardan/cargan, Esc libera el ratón.",
+      "Busca la llave, decide cómo responder al susurro, abre la puerta, supera el encuentro y llega a la salida verde. Prueba guardado y carga. Los gráficos son de prototipo, no arte comercial."
+    ],
+    "command": "python studio.py framework lab ./HorrorLab \"Horror Lab 404\"",
+    "manual": "HORROR-LAB-404.md",
+    "result": "Completa el recorrido con tus propias manos. El test automatizado no sustituye la partida real."
+  },
+  {
+    "id": "diseno",
+    "category": "Producción",
+    "title": "4. Diseñar antes de programar",
+    "summary": "Convierte la idea en un plan de producción pequeño y verificable.",
+    "steps": [
+      "Para un repositorio administrado por el estudio, selecciona un proyecto visible en la cartera. En Diseño de juego, Dirección de juego y Diseño de mundos define mecánicas, objetivo del jugador y una primera escena.",
+      "Empieza por un vertical slice corto: movimiento, objetivo, interacción, riesgo y final. Los editores de mundos y runtime son herramientas independientes; no prometen importar automáticamente niveles al motor Godot.",
+      "Usa recursos originales o con licencia compatible. Guarda decisiones y pendientes, y amplía la campaña después de validar la primera escena."
+    ],
+    "command": "",
+    "manual": "MANUAL-DESIGNER.md",
+    "result": "Un documento de diseño y una lista de tareas realizables, no una colección de promesas."
+  },
+  {
+    "id": "codex",
+    "category": "Producción",
+    "title": "5. Trabajar con Codex y agentes",
+    "summary": "Usa un agente para desarrollar un proyecto real, con límites y evidencia.",
+    "steps": [
+      "Abre la carpeta del proyecto local en Codex o en el editor que utilices. Comparte START-HERE.md, el objetivo y las restricciones del proyecto.",
+      "En Game Factory y Centro de agentes, prepara tareas sobre los proyectos registrados. AI Game Creator genera prototipos mediante plantillas, no incluye un modelo LLM. Codex y los proveedores externos se configuran aparte.",
+      "Pide cambios pequeños, pruebas reales, revisión de diferencias y evidencia. Conserva los cambios en una rama de desarrollo y revisa el resultado antes de publicarlo."
+    ],
+    "command": "git status --short",
+    "manual": "MANUAL-MULTI-AGENT-RC16.md",
+    "result": "Tareas concretas y cambios revisables; ningún agente obtiene permiso implícito para publicar."
+  },
+  {
+    "id": "qa",
+    "category": "Calidad",
+    "title": "6. Probar, corregir y verificar",
+    "summary": "Aplica OMEGA-404 v2.1: distingue implementación, evidencia y aceptación.",
+    "steps": [
+      "En Godot Command Center selecciona Probar HORROR LAB si usas el demostrador, o Probar framework Godot si usas una plantilla suministrada. Confirma la ejecución solo si confías en el código.",
+      "Los smoke tests verifican la biblioteca y escenarios suministrados. Si cambias la biblioteca, adapta y ejecuta tus propias pruebas; no declares que el juego completo está verificado por pasar el test inicial.",
+      "Para proyectos web administrados, usa Playtest y escenarios; compara ejecuciones equivalentes mediante REGRESSION-404. Guarda informes y revisa errores, rendimiento, mandos, arte y sonido en hardware real."
+    ],
+    "command": "python godot_framework.py lab-smoke ./HorrorLab --trust-game",
+    "manual": "OMEGA-2.1-QA.md",
+    "result": "Pruebas reproducibles y fallos documentados. No GOLD si hay pruebas obligatorias pendientes."
+  },
+  {
+    "id": "exportar",
+    "category": "Producción",
+    "title": "7. Compilar Windows, Linux y web",
+    "summary": "Genera un build verificable sin confundir exportación con publicación.",
+    "steps": [
+      "Con Godot 4.6 estable y sus plantillas, comprueba el proyecto y las plantillas desde Godot Command Center. Experience genera presets 404 automáticamente; para RC7 utiliza Configurar exportaciones si aún no existen.",
+      "Selecciona Exportar juego y una carpeta nueva fuera del código fuente. Usa Windows, Linux o Web. Conserva todos los archivos de salida, incluido PCK en los formatos nativos.",
+      "Usa Verificar compilación para comparar el inventario y los hashes. El EXE o ejecutable Linux debe probarse en su sistema; web necesita un servidor HTTP(S). Steam Deck requiere comprobación física."
+    ],
+    "command": "python godot_build.py export ./HorrorLab ./HorrorLabWin windows --trust-game",
+    "manual": "BUILD-404.md",
+    "result": "Carpeta de exportación con build-report.json. No es una release pública ni una firma digital."
+  },
+  {
+    "id": "publicar",
+    "category": "Calidad",
+    "title": "8. Publicar sin perder el control",
+    "summary": "Conserva el historial y entrega solo candidatos con aceptación explícita.",
+    "steps": [
+      "Inicializa y registra el repositorio si procede, con licencia y .gitignore adecuados; la creación local no registra el proyecto automáticamente. Revisa cambios y excluye credenciales y datos privados.",
+      "Usa Versiones y GitHub para los proyectos registrados. La publicación web del Publisher/Factory exige evidencia QA, comparación de regresión, commit y build exactos, y revisión humana. El guard no cubre toda publicación nativa ni Git externo.",
+      "Crea una prerelease cuando proceda, conserva los hashes de los archivos y revisa la URL desplegada con un navegador. No publiques un instalador como estable/GOLD sin aceptación física y revisión independiente."
+    ],
+    "command": "git diff --stat",
+    "manual": "RELEASE-GUARD-404.md",
+    "result": "Una entrega identificable y revisada. Fusión, release, despliegue web y validación física son operaciones distintas."
+  }
+]

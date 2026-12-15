@@ -252,3 +252,13 @@ framework404/input_404.gd
 tests/dependency_inventory.py
 tests/dependency_audit_result.py
 tests/test_dependency_audit_result.py
+experience.py
+experience_ui.py
+EXPERIENCE-404.md
+docs/academy.json
+docs/academy.html
+docs/academy.js
+docs/style.css
+docs/mark.svg
+tests/test_experience.py
+tests/experience_gui_smoke.py

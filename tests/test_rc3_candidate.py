@@ -12,7 +12,7 @@ class CandidateTests(unittest.TestCase):
     def test_version_consistency(self):
         source=(ROOT/"installer/windows_setup.py").read_text(encoding="utf-8")
         self.assertIn("VERSION = '"+studio.VERSION+"'",source)
-        self.assertEqual(studio.VERSION,"3.0.0-rc.7")
+        self.assertEqual(studio.VERSION,"3.1.0-alpha.1")
 
     def test_framework_payload(self):
         names={n for n,_ in payload_paths(ROOT)}

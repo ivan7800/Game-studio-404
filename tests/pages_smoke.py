@@ -42,13 +42,14 @@ def check(url):
                 try:
                     response = page.goto(url, wait_until="networkidle", timeout=25000)
                     assert response and response.ok
-                    assert "Web 2026-12-14.7" in page.locator("footer").inner_text()
+                    assert "Web 2026-12-15.1" in page.locator("footer").inner_text()
                     break
                 except Exception:
                     if attempt == 9:
                         raise
                     time.sleep(5)
             assert page.locator("h1").is_visible()
+            assert page.locator("#academy-link").get_attribute("href")=="academy.html"
             assert page.locator(".preview img").evaluate("(el) => { el.scrollIntoView(); return true; }")
             page.wait_for_function("document.querySelector('.preview img').naturalWidth > 0")
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
