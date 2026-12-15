@@ -19,10 +19,13 @@ import experience_ui
 import production_ui
 import team404_ui
 import simplicity404 as ux
+import art_bridge
 
 def run(smoke=False):
+    art=art_bridge.ArtBridge()
     root=tk.Tk(); root.title('GAME STUDIO 404 PRO | '+studio.VERSION); root.geometry('1320x820'); root.minsize(1000,660)
     palette=premium.PALETTE.copy()
+    root.bind('<Destroy>',lambda e:art.close() if e.widget is root else None,add='+')
     root.configure(bg=palette['bg']); root.option_add('*Toplevel.background',palette['panel']); style=ttk.Style(root); style.theme_use('clam')
     style.configure('.',font=('Segoe UI',10),background=palette['panel'],foreground=palette['text'],fieldbackground=palette['surface'])
     style.configure('TButton',padding=(10,7),bordercolor=palette['border'],lightcolor=palette['border'],darkcolor=palette['border'],relief='flat',anchor='w',background=palette['surface']); style.map('TButton',background=[('disabled',palette['panel']),('pressed',palette['select']),('active',palette['select'])],bordercolor=[('focus',palette['accent'])],foreground=[('disabled','#72879b')]); style.configure('Accent.TButton',background=palette['select'],foreground=palette['text']);style.configure('Header.TFrame',background=palette['bg']);style.configure('Header.TLabel',background=palette['bg'],foreground=palette['text'],font=('Segoe UI',19,'bold'));style.configure('HeaderBrand.TLabel',background=palette['bg'],foreground=palette['accent'],font=('Segoe UI',10,'bold'));style.configure('HeaderMuted.TLabel',background=palette['bg'],foreground=palette['muted']);style.configure('Card.TFrame',background=palette['surface']);style.configure('Context.TLabel',background=palette['surface'],foreground=palette['accent'],padding=(10,7),font=('Segoe UI',10,'bold'))
@@ -369,7 +372,7 @@ def run(smoke=False):
             'Godot Center':godot_center.ACTIONS,
             'OMEGA Lab':('Arena · piloto','Bug Hunter · piloto','Balance · piloto','Auditar arte del proyecto','Inspeccionar JSON Game-Anything','Ejecutar Game-Anything (Linux/WSL)','Catálogo OpenGame','Configurar OpenGame MCP','Descubrir OpenGame MCP','Lean · plan de contexto','Lean · fragmento de código','Tema de resultados'),
             'Proyectos':('Inventario ecosistema 404','Exportar inventario 404','Importar repositorios','Estado Git local','Crear rama local','Consultar GitHub remoto','Añadir repositorio','Clonar copia local','Auditar / inventario','Abrir GitHub','Ver dashboard'),
-            'Creative Engine':('Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
+            'Creative Engine':('Abrir estudio artístico','Crear brief artístico','Instalar motor OhMyGame','Abrir motor OhMyGame','Comprobar MCP OhMyGame','MCP: proyectos y herramientas','OhMyGame: integración RC12','Premium Multimedia Studio'),
             'Creative Canvas':('Abrir Creative Canvas 404',),
             'Agent Engine':('TEAM-404 Command Center','Visor de tareas y planes','Nueva tarea de agente','Cola de agentes','Cambiar estado de tarea','Preparar prompt para Codex','Diagnóstico de agentes','Ejecutar tarea Codex','Multi-Agent Intelligence 404','Intercambio SWARM-404'),
             'Asset Studio':('Importar recurso a revisión','Biblioteca / integridad','Asset Studio 404','Animar spritesheet','Multimedia Engine 404'),
@@ -627,6 +630,21 @@ def run(smoke=False):
                 except (ValueError,OSError) as e:messagebox.showerror('Ajustes',str(e));return
             if not messagebox.askyesno('Launcher y costes',f"Herramienta: {plan['tool']}\n{json.dumps(plan['args'],ensure_ascii=False)}\nAjustes: {json.dumps(settings,ensure_ascii=False)}\n¿Confías en el launcher y autorizas una solicitud con posibles cargos?",parent=root):return
             task('Generación única con recibo…',lambda:json.dumps(mm.submit(cfg,n,ident,pid,work,settings,trust=True,paid=True),ensure_ascii=False,indent=2))
+    def open_art_studio():
+        if busy:return
+        try:
+            issues=art.issues()
+            if issues:
+                messagebox.showwarning('Estudio artístico','Faltan componentes gráficos locales.\n\n'+'\n'.join(issues)+'\n\nUsa el instalador candidato con recursos incluidos o prepara los paquetes fijados según MANUAL-INTEGRACION-UX-ARTE.md. No se instalará nada automáticamente.',parent=root)
+                return
+            project=selected() if active is not None else None
+            if project is None and not messagebox.askyesno('Estudio artístico','No hay proyecto activo. ¿Abrir el estudio sin seleccionar un juego?',parent=root):return
+            url=art.open(project)
+            status.set('Estudio artístico abierto en navegador local · conserva el proyecto y exporta tus copias.')
+            show('Estudio artístico local: '+url+'\nLos proyectos artísticos se seleccionan por nombre y no se crean ni se vinculan automáticamente. Cierra el estudio de escritorio solo después de guardar y exportar tus recursos.')
+        except (ValueError,OSError,RuntimeError) as e:
+            messagebox.showerror('Estudio artístico',str(e),parent=root)
+    button(tool_panel,'Abrir estudio artístico',open_art_studio)
     button(tool_panel,'Premium Multimedia Studio',multimedia_menu)
     def canvas_window():
         try:
@@ -1150,9 +1168,14 @@ def run(smoke=False):
         dialog.ux_fields['plan']();root.update()
         recommendation=next(b for b in dialog.ux_fields['result'].winfo_children() if isinstance(b,ttk.Button) and b.cget('text')=='Ir a Estudio multimedia')
         recommendation.invoke();root.update();assert section.get()=='Creative Engine' and not busy
-        assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==2
+        assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==3
         toggle_actions.invoke();root.update();assert all(b.winfo_ismapped() for b in action_index['Creative Engine'])
-        toggle_actions.invoke();root.update();assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==2
+        toggle_actions.invoke();root.update();assert sum(b.winfo_ismapped() for b in action_index['Creative Engine'])==3
+        from unittest.mock import patch
+        art_button=next(b for b in action_index['Creative Engine'] if b.cget('text')=='Abrir estudio artístico')
+        with patch.object(art,'issues',return_value=[]),patch.object(art,'open',return_value='http://127.0.0.1:8765/visual-engine/unified/') as launch,patch.object(messagebox,'askyesno',return_value=True):
+            art_button.invoke();launch.assert_called_once_with(active)
+            assert not busy
         helpwin=help_dialog('Creative Engine');root.update();assert helpwin.winfo_ismapped()
         next(b for b in helpwin.winfo_children()[0].winfo_children() if isinstance(b,ttk.Button) and b.cget('text')=='Recorrido paso a paso').invoke();root.update()
         tour=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Recorrido paso a paso'))
