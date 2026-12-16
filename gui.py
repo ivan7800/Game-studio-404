@@ -85,9 +85,51 @@ def run(smoke=False):
         ('Configuración', 'Configuración inicial', 'Comprueba los requisitos.'),
         ('advanced', 'Herramientas avanzadas', 'Muestra todos los departamentos.'),
     )
+    def production_journey():
+        if busy:return
+        win=tk.Toplevel(root);win.title('Crear videojuego · Guía de producción');win.transient(root);win.geometry('680x520');win.minsize(580,450)
+        frame=ttk.Frame(win,padding=18);frame.pack(fill='both',expand=True)
+        phases=(
+            ('Idea','Describe el juego, su público y objetivo.','Una idea revisada por ti.', 'Game Director'),
+            ('Diseño','Define mecánicas, perspectiva y duración.','Documento de diseño revisado.', 'Game Designer'),
+            ('Tecnología','Comprueba requisitos y crea una plantilla local.','Plantilla abierta y comprobada.', 'Godot Center'),
+            ('Arte','Define estilo, personajes y recursos.','Recursos exportados y revisados.', 'Creative Engine'),
+            ('Narrativa y mundo','Diseña mapas, misiones y progresión.','Mapa y campaña revisados.', 'World Builder'),
+            ('Prototipo','Construye una primera experiencia jugable.','Prototipo local probado.', 'Game Factory'),
+            ('Producción','Amplía contenido y coordina las tareas.','Entregas integradas y revisadas.', 'Agent Engine'),
+            ('Pruebas','Ejecuta pruebas y corrige errores.','Evidencias actuales y bloqueos resueltos.', 'Quality Gate'),
+            ('Publicación','Revisa versión, permisos y evidencias.','Plan aprobado; publicar requiere autorización.', 'GitHub Publisher'),
+        )
+        position=tk.IntVar(value=0);heading=tk.StringVar();instructions=tk.StringVar();expected=tk.StringVar()
+        ttk.Label(frame,textvariable=context,wraplength=580).pack(anchor='w')
+        ttk.Label(frame,textvariable=heading,style='Section.TLabel',wraplength=580).pack(anchor='w',pady=12)
+        ttk.Label(frame,textvariable=instructions,wraplength=580,justify='left').pack(anchor='w',pady=8)
+        ttk.Label(frame,textvariable=expected,wraplength=580,justify='left').pack(anchor='w',pady=8)
+        ttk.Label(frame,text='Navegar no acredita resultados. Guarda tus entregas en las herramientas existentes.',wraplength=580,style='Muted.TLabel').pack(anchor='w',pady=8)
+        def launch():
+            if busy:return
+            if position.get()==2:
+                start_wizard();return
+            try:selected()
+            except ValueError as exc:messagebox.showwarning('Selecciona un proyecto',str(exc),parent=win);return
+            open_module(phases[position.get()][3]);win.destroy()
+        ttk.Button(frame,text='Abrir herramienta de esta fase',command=launch,style='Accent.TButton').pack(fill='x',pady=8)
+        controls=ttk.Frame(frame);controls.pack(fill='x',side='bottom')
+        def render():
+            i=position.get();title,body,result,_=phases[i]
+            heading.set(f'{i+1}/9 · {title}');instructions.set(body);expected.set('Resultado esperado: '+result)
+            prev.state(['disabled'] if i==0 else ['!disabled']);nxt.state(['disabled'] if i==8 else ['!disabled'])
+        def move(delta):
+            position.set(max(0,min(8,position.get()+delta)));render()
+        prev=ttk.Button(controls,text='Anterior',command=lambda:move(-1));prev.pack(side='left')
+        nxt=ttk.Button(controls,text='Siguiente',command=lambda:move(1));nxt.pack(side='right')
+        ttk.Button(frame,text='Cerrar guía',command=win.destroy).pack(anchor='e',pady=8)
+        render()
+        win.journey_position=position
+        return win
     def home_action(m):
         if busy:return
-        if m=='wizard':return start_wizard()
+        if m=='wizard':return production_journey()
         if m=='academy':return experience_ui.academy(root)
         if m=='advanced':
             work_mode.set('Profesional');apply_mode();return
@@ -1218,8 +1260,8 @@ def run(smoke=False):
         # Verify the actual home route before testing the existing modules.
         open_module('Inicio');root.update_idletasks()
         next(b for b in shortcuts.winfo_children() if b.cget('text')=='Nuevo videojuego').invoke();root.update()
-        wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Nuevo videojuego'))
-        assert wizard_window.winfo_ismapped()
+        wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Crear videojuego · Guía'))
+        assert wizard_window.winfo_ismapped() and wizard_window.journey_position.get()==0
         wizard_window.destroy()
         assert [b.cget('text') for b in shortcuts.winfo_children()]==[x[1] for x in creator_home]
         next(b for b in shortcuts.winfo_children() if b.cget('text')=='Herramientas avanzadas').invoke()
