@@ -139,10 +139,51 @@ def run(smoke=False):
         render()
         win.journey_position=position
         return win
+    def guided_setup():
+        if busy:return
+        win=tk.Toplevel(root);win.title('Configuración inicial · Guided Creator');win.transient(root);win.geometry('680x520');win.minsize(580,450)
+        frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text='Prepara solo lo que necesitas',style='Section.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Selecciona tu objetivo. La detección no instala programas ni comprueba cuentas.',wraplength=580).pack(anchor='w',pady=8)
+        choice=tk.StringVar(value='Godot')
+        ttk.Combobox(frame,textvariable=choice,values=('Godot','Web','IA opcional'),state='readonly').pack(fill='x')
+        result=tk.Text(frame,height=12,wrap='word',state='disabled');result.pack(fill='both',expand=True,pady=8)
+        def scan():
+            try:
+                report=smart_setup.scan()
+                import shutil
+                if choice.get()=='Godot':
+                    found=any(shutil.which(n) for n in ('godot','godot4','godot.exe','Godot.exe'))
+                    lines=['Godot 4: '+('detectado en PATH; versión sin comprobar' if found else 'no detectado en PATH; puede estar instalado en otra carpeta'),
+                           'Abre Godot Command Center para comprobar el motor y crear una plantilla.',
+                           'Git: '+report['tools']['git']['status']+' (opcional para empezar; necesario para flujos Git).']
+                elif choice.get()=='Web':
+                    lines=['Playwright: '+report['packages']['playwright']+' (necesario para QA automatizado, no para abrir un HTML).',
+                           'Chromium: '+report['browser']['status'],
+                           'Node: '+report['tools']['node']['status']+' (necesario solo para herramientas que lo requieran).',
+                           'Abre Producción de juegos para preparar un prototipo web.']
+                else:
+                    lines=['Codex: '+report['tools']['codex']['status'],
+                           'REA MCP: '+report['rea_mcp']['status'],
+                           'OhMyGame MCP: '+report['ohmygame_mcp']['status'],
+                           'Todos son opcionales para empezar. Comprueba cuentas y autoriza cada ejecución por separado.']
+                body='\\n\\n'.join(lines)
+            except (OSError,ValueError) as exc:body='No se pudo completar la detección: '+str(exc)
+            result.configure(state='normal');result.delete('1.0','end');result.insert('end',body);result.configure(state='disabled')
+        def go():
+            if busy:return
+            route={'Godot':'Godot Center','Web':'Game Factory','IA opcional':'Configuración'}[choice.get()]
+            win.destroy();open_module(route)
+        ttk.Button(frame,text='Comprobar requisitos',command=scan).pack(fill='x',pady=3)
+        ttk.Button(frame,text='Abrir herramienta correspondiente',command=go,style='Accent.TButton').pack(fill='x',pady=3)
+        choice.trace_add('write',lambda *_:scan())
+        scan()
+        return win
     def home_action(m):
         if busy:return
         if m=='wizard':return production_journey()
         if m=='Proyectos' and active:return production_journey()
+        if m=='Configuración':return guided_setup()
         if m=='academy':return experience_ui.academy(root)
         if m=='advanced':
             work_mode.set('Profesional');apply_mode();return
