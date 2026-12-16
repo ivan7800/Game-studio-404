@@ -184,7 +184,15 @@ def run(smoke=False):
         if m=='wizard':return production_journey()
         if m=='Proyectos' and active:return production_journey()
         if m=='Configuración':return guided_setup()
-        if m=='academy':return experience_ui.academy(root)
+        if m=='academy':
+            from pathlib import Path
+            tutorial=Path(__file__).resolve().parent/'docs'/'black-signal-tutorial.html'
+            if not tutorial.is_file():
+                messagebox.showwarning('Tutorial no incluido','Esta instalación no contiene BLACK SIGNAL. Abriendo la academia existente.',parent=root)
+                return experience_ui.academy(root)
+            if not studio.webbrowser.open(tutorial.as_uri()):
+                messagebox.showerror('Navegador','No se pudo abrir el tutorial local.',parent=root)
+            return
         if m=='advanced':
             work_mode.set('Profesional');apply_mode();return
         open_module(m)
