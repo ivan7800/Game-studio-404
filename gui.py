@@ -53,7 +53,7 @@ def run(smoke=False):
     simple_nav=ttk.Frame(left);simple_nav.pack(fill='x',pady=(0,4))
     ttk.Button(simple_nav,text='Inicio',command=lambda:open_module('Inicio')).pack(fill='x',pady=2)
     ttk.Button(simple_nav,text='Asistente de estudio',command=lambda:assistant_dialog()).pack(fill='x',pady=2)
-    ttk.Button(simple_nav,text='¿Cómo funciona?',command=lambda:help_dialog(section.get())).pack(fill='x',pady=2)
+    ttk.Button(simple_nav,text='¿Cómo funciona?',command=lambda:creator_manual() if section.get()=='Inicio' else help_dialog(section.get())).pack(fill='x',pady=2)
     nav_heading=ttk.Label(left,text='HERRAMIENTAS',style='Brand.TLabel');nav_heading.pack(anchor='w')
     nav_frame=ttk.Frame(left); nav_frame.pack(fill='both',expand=True,pady=4)
     nav=ttk.Treeview(nav_frame,show='tree',selectmode='browse',height=10);nav.column('#0',width=245,minwidth=195,stretch=True);nav.pack(side='left',fill='both',expand=True)
@@ -178,6 +178,20 @@ def run(smoke=False):
         ttk.Button(frame,text='Abrir herramienta correspondiente',command=go,style='Accent.TButton').pack(fill='x',pady=3)
         choice.trace_add('write',lambda *_:scan())
         scan()
+        return win
+    def creator_manual():
+        from pathlib import Path
+        path=Path(__file__).resolve().parent/'GUIDED-CREATOR-404.md'
+        if not path.is_file():
+            messagebox.showwarning('Manual no incluido','Consulta GUIDED-CREATOR-404.md en el repositorio de esta versión.',parent=root);return
+        try:body=path.read_text(encoding='utf-8')
+        except (OSError,UnicodeError) as exc:
+            messagebox.showerror('Manual',str(exc),parent=root);return
+        win=tk.Toplevel(root);win.title('Manual · Guided Creator');win.geometry('780x620')
+        frame=ttk.Frame(win,padding=12);frame.pack(fill='both',expand=True)
+        view=tk.Text(frame,wrap='word',padx=12,pady=12);view.pack(side='left',fill='both',expand=True)
+        scroll=ttk.Scrollbar(frame,command=view.yview);scroll.pack(side='right',fill='y');view.configure(yscrollcommand=scroll.set)
+        view.insert('1.0',body);view.configure(state='disabled')
         return win
     def home_action(m):
         if busy:return
