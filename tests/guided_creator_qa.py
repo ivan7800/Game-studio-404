@@ -37,7 +37,7 @@ class GuidedQA(unittest.TestCase):
             self.assertIn('Turnos: 0',status.inner_text())
             page.keyboard.press('ArrowUp')
             self.assertIn('Turnos: 0',status.inner_text())
-            for key in 'RRRRRRRDRRRDRRRRRDDLLLLLLLLLDDLLLDDLLLUUUUUUU':
+            for key in 'RRRRRRRDRRRDRRRRRDDLLLLLLLLLDDLLLDDLLLUUUUUUUU':
                 page.keyboard.press(dict(R='ArrowRight',L='ArrowLeft',U='ArrowUp',D='ArrowDown')[key])
             self.assertIn('Victoria',status.inner_text())
             page.locator('#reset').click()
