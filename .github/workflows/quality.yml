@@ -28,6 +28,8 @@ jobs:
       - name: Install Chromium (Windows)
         if: runner.os == 'Windows'
         run: python -m playwright install chromium
+      - name: Guided Creator storage and browser acceptance
+        run: python tests/guided_creator_qa.py
       - name: Acceptance suite with persistent evidence
         run: python acceptance.py --output acceptance-results
       - name: Final acceptance probes
