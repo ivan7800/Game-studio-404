@@ -1294,7 +1294,7 @@ def run(smoke=False):
     if smoke:
         root.update()
         assert work_mode.get()=='Guiado' and not nav_frame.winfo_ismapped()
-        assert len(shortcuts.winfo_children())==6
+        assert [b.cget('text') for b in shortcuts.winfo_children()]==['Nuevo videojuego','Continuar proyecto','Aprender con un ejemplo','Configuración inicial','Herramientas avanzadas']
         dialog=assistant_dialog();root.update()
         dialog.ux_fields['goal'].insert('1.0','Mejorar criaturas, niebla y escenarios')
         dialog.ux_fields['plan']();root.update()
