@@ -20,6 +20,7 @@ import production_ui
 import team404_ui
 import simplicity404 as ux
 import art_bridge
+import guided_progress
 
 def run(smoke=False):
     art=art_bridge.ArtBridge()
@@ -52,7 +53,7 @@ def run(smoke=False):
     simple_nav=ttk.Frame(left);simple_nav.pack(fill='x',pady=(0,4))
     ttk.Button(simple_nav,text='Inicio',command=lambda:open_module('Inicio')).pack(fill='x',pady=2)
     ttk.Button(simple_nav,text='Asistente de estudio',command=lambda:assistant_dialog()).pack(fill='x',pady=2)
-    ttk.Button(simple_nav,text='¿Cómo funciona?',command=lambda:help_dialog(section.get())).pack(fill='x',pady=2)
+    ttk.Button(simple_nav,text='¿Cómo funciona?',command=lambda:creator_manual() if section.get()=='Inicio' else help_dialog(section.get())).pack(fill='x',pady=2)
     nav_heading=ttk.Label(left,text='HERRAMIENTAS',style='Brand.TLabel');nav_heading.pack(anchor='w')
     nav_frame=ttk.Frame(left); nav_frame.pack(fill='both',expand=True,pady=4)
     nav=ttk.Treeview(nav_frame,show='tree',selectmode='browse',height=10);nav.column('#0',width=245,minwidth=195,stretch=True);nav.pack(side='left',fill='both',expand=True)
@@ -73,14 +74,145 @@ def run(smoke=False):
     metrics=[tk.StringVar(value='—') for _ in range(3)]
     for i,title in enumerate(('Proyectos registrados','Copias locales','Sin copia Git local')):
         f=ttk.Frame(home_metrics,padding=10,style='Metric.TFrame');f.grid(row=0,column=i,sticky='nsew',padx=(0,7) if i<2 else 0);home_metrics.columnconfigure(i,weight=1,uniform='metrics');ttk.Label(f,text=title,style='MetricCaption.TLabel').pack(anchor='w');ttk.Label(f,textvariable=metrics[i],style='Metric.TLabel').pack(anchor='w')
-    ttk.Label(home_panel,text='¿Qué vamos a crear hoy?',style='Section.TLabel').pack(anchor='w',pady=(2,6))
+    ttk.Label(home_panel,text='Crea tu videojuego',style='Section.TLabel').pack(anchor='w',pady=(2,6))
     home_tree=views.table(home_panel,[('name','Proyecto',210),('state','Estado local',155),('repo','Repositorio',210)],rows=4)
     for tag,color in [('local',palette['accent']),('review',palette['warning']),('pending',palette['muted']),('danger',palette['danger'])]:home_tree.tag_configure(tag,foreground=color)
     home_note=ttk.Label(home_panel,text='Selecciona un proyecto. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620);home_note.pack(anchor='w',pady=(4,4))
     shortcuts=ttk.Frame(home_panel);shortcuts.pack(fill='x',pady=(0,8))
-    for i,(m,label,hint) in enumerate(ux.HOME):
-        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:start_wizard() if m=='wizard' else open_module(m),style='Accent.TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
-    ttk.Label(home_panel,text='Elige una tarea. Para encontrar otras herramientas, utiliza el asistente o cambia a Profesional.',wraplength=620,style='Muted.TLabel').pack(anchor='w',pady=(0,4))
+    creator_home = (
+        ('wizard', 'Nuevo videojuego', 'Crea una plantilla local.'),
+        ('Proyectos', 'Continuar proyecto', 'Selecciona un juego existente.'),
+        ('academy', 'Aprender con un ejemplo', 'Abre las lecciones existentes.'),
+        ('Configuración', 'Configuración inicial', 'Comprueba los requisitos.'),
+        ('advanced', 'Herramientas avanzadas', 'Muestra todos los departamentos.'),
+    )
+    def production_journey():
+        if busy:return
+        win=tk.Toplevel(root);win.title('Crear videojuego · Guía de producción');win.transient(root);win.geometry('680x520');win.minsize(580,450)
+        frame=ttk.Frame(win,padding=18);frame.pack(fill='both',expand=True)
+        phases=(
+            ('Idea','Describe el juego, su público y objetivo.','Una idea revisada por ti.', 'Game Director'),
+            ('Diseño','Define mecánicas, perspectiva y duración.','Documento de diseño revisado.', 'Game Designer'),
+            ('Tecnología','Comprueba requisitos y crea una plantilla local.','Plantilla abierta y comprobada.', 'Godot Center'),
+            ('Arte','Define estilo, personajes y recursos.','Recursos exportados y revisados.', 'Creative Engine'),
+            ('Narrativa y mundo','Diseña mapas, misiones y progresión.','Mapa y campaña revisados.', 'World Builder'),
+            ('Prototipo','Construye una primera experiencia jugable.','Prototipo local probado.', 'Game Factory'),
+            ('Producción','Amplía contenido y coordina las tareas.','Entregas integradas y revisadas.', 'Agent Engine'),
+            ('Pruebas','Ejecuta pruebas y corrige errores.','Evidencias actuales y bloqueos resueltos.', 'Quality Gate'),
+            ('Publicación','Revisa versión, permisos y evidencias.','Plan aprobado; publicar requiere autorización.', 'GitHub Publisher'),
+        )
+        project=active
+        try:initial=guided_progress.load(project) if project else 0
+        except (ValueError,OSError) as exc:
+            win.destroy();messagebox.showerror('Progreso no legible',str(exc),parent=root);return
+        position=tk.IntVar(value=initial);heading=tk.StringVar();instructions=tk.StringVar();expected=tk.StringVar()
+        ttk.Label(frame,text='Proyecto: '+(project or 'Sin seleccionar · recorrido temporal'),wraplength=580).pack(anchor='w')
+        ttk.Label(frame,textvariable=heading,style='Section.TLabel',wraplength=580).pack(anchor='w',pady=12)
+        ttk.Label(frame,textvariable=instructions,wraplength=580,justify='left').pack(anchor='w',pady=8)
+        ttk.Label(frame,textvariable=expected,wraplength=580,justify='left').pack(anchor='w',pady=8)
+        ttk.Label(frame,text='Navegar no acredita resultados. Guarda tus entregas en las herramientas existentes.',wraplength=580,style='Muted.TLabel').pack(anchor='w',pady=8)
+        def launch():
+            if busy:return
+            if active!=project:
+                messagebox.showwarning('Proyecto cambiado','Cierra y vuelve a abrir la guía para el proyecto activo.',parent=win);return
+            if position.get()==2:
+                start_wizard();return
+            try:selected()
+            except ValueError as exc:messagebox.showwarning('Selecciona un proyecto',str(exc),parent=win);return
+            open_module(phases[position.get()][3]);win.destroy()
+        ttk.Button(frame,text='Abrir herramienta de esta fase',command=launch,style='Accent.TButton').pack(fill='x',pady=8)
+        controls=ttk.Frame(frame);controls.pack(fill='x',side='bottom')
+        def render():
+            i=position.get();title,body,result,_=phases[i]
+            heading.set(f'{i+1}/9 · {title}');instructions.set(body);expected.set('Resultado esperado: '+result)
+            prev.state(['disabled'] if i==0 else ['!disabled']);nxt.state(['disabled'] if i==8 else ['!disabled'])
+        def move(delta):
+            target=max(0,min(8,position.get()+delta))
+            try:
+                if project:guided_progress.save(project,target)
+            except (ValueError,OSError) as exc:
+                messagebox.showerror('No se pudo guardar',str(exc),parent=win);return
+            position.set(target);render()
+        prev=ttk.Button(controls,text='Anterior',command=lambda:move(-1));prev.pack(side='left')
+        nxt=ttk.Button(controls,text='Siguiente',command=lambda:move(1));nxt.pack(side='right')
+        ttk.Button(frame,text='Cerrar guía',command=win.destroy).pack(anchor='e',pady=8)
+        render()
+        win.journey_position=position
+        return win
+    def guided_setup():
+        if busy:return
+        win=tk.Toplevel(root);win.title('Configuración inicial · Guided Creator');win.transient(root);win.geometry('680x520');win.minsize(580,450)
+        frame=ttk.Frame(win,padding=16);frame.pack(fill='both',expand=True)
+        ttk.Label(frame,text='Prepara solo lo que necesitas',style='Section.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Selecciona tu objetivo. La detección no instala programas ni comprueba cuentas.',wraplength=580).pack(anchor='w',pady=8)
+        choice=tk.StringVar(value='Godot')
+        ttk.Combobox(frame,textvariable=choice,values=('Godot','Web','IA opcional'),state='readonly').pack(fill='x')
+        result=tk.Text(frame,height=12,wrap='word',state='disabled');result.pack(fill='both',expand=True,pady=8)
+        def scan():
+            try:
+                report=smart_setup.scan()
+                import shutil
+                if choice.get()=='Godot':
+                    found=any(shutil.which(n) for n in ('godot','godot4','godot.exe','Godot.exe'))
+                    lines=['Godot 4: '+('detectado en PATH; versión sin comprobar' if found else 'no detectado en PATH; puede estar instalado en otra carpeta'),
+                           'Abre Godot Command Center para comprobar el motor y crear una plantilla.',
+                           'Git: '+report['tools']['git']['status']+' (opcional para empezar; necesario para flujos Git).']
+                elif choice.get()=='Web':
+                    lines=['Playwright: '+report['packages']['playwright']+' (necesario para QA automatizado, no para abrir un HTML).',
+                           'Chromium: '+report['browser']['status'],
+                           'Node: '+report['tools']['node']['status']+' (necesario solo para herramientas que lo requieran).',
+                           'Abre Producción de juegos para preparar un prototipo web.']
+                else:
+                    lines=['Codex: '+report['tools']['codex']['status'],
+                           'REA MCP: '+report['rea_mcp']['status'],
+                           'OhMyGame MCP: '+report['ohmygame_mcp']['status'],
+                           'Todos son opcionales para empezar. Comprueba cuentas y autoriza cada ejecución por separado.']
+                body='\\n\\n'.join(lines)
+            except (OSError,ValueError) as exc:body='No se pudo completar la detección: '+str(exc)
+            result.configure(state='normal');result.delete('1.0','end');result.insert('end',body);result.configure(state='disabled')
+        def go():
+            if busy:return
+            route={'Godot':'Godot Center','Web':'Game Factory','IA opcional':'Configuración'}[choice.get()]
+            win.destroy();open_module(route)
+        ttk.Button(frame,text='Comprobar requisitos',command=scan).pack(fill='x',pady=3)
+        ttk.Button(frame,text='Abrir herramienta correspondiente',command=go,style='Accent.TButton').pack(fill='x',pady=3)
+        choice.trace_add('write',lambda *_:scan())
+        scan()
+        return win
+    def creator_manual():
+        from pathlib import Path
+        path=Path(__file__).resolve().parent/'GUIDED-CREATOR-404.md'
+        if not path.is_file():
+            messagebox.showwarning('Manual no incluido','Consulta GUIDED-CREATOR-404.md en el repositorio de esta versión.',parent=root);return
+        try:body=path.read_text(encoding='utf-8')
+        except (OSError,UnicodeError) as exc:
+            messagebox.showerror('Manual',str(exc),parent=root);return
+        win=tk.Toplevel(root);win.title('Manual · Guided Creator');win.geometry('780x620')
+        frame=ttk.Frame(win,padding=12);frame.pack(fill='both',expand=True)
+        view=tk.Text(frame,wrap='word',padx=12,pady=12);view.pack(side='left',fill='both',expand=True)
+        scroll=ttk.Scrollbar(frame,command=view.yview);scroll.pack(side='right',fill='y');view.configure(yscrollcommand=scroll.set)
+        view.insert('1.0',body);view.configure(state='disabled')
+        return win
+    def home_action(m):
+        if busy:return
+        if m=='wizard':return production_journey()
+        if m=='Proyectos' and active:return production_journey()
+        if m=='Configuración':return guided_setup()
+        if m=='academy':
+            from pathlib import Path
+            tutorial=Path(__file__).resolve().parent/'docs'/'black-signal-tutorial.html'
+            if not tutorial.is_file():
+                messagebox.showwarning('Tutorial no incluido','Esta instalación no contiene BLACK SIGNAL. Abriendo la academia existente.',parent=root)
+                return experience_ui.academy(root)
+            if not studio.webbrowser.open(tutorial.as_uri()):
+                messagebox.showerror('Navegador','No se pudo abrir el tutorial local.',parent=root)
+            return
+        if m=='advanced':
+            work_mode.set('Profesional');apply_mode();return
+        open_module(m)
+    for i,(m,label,hint) in enumerate(creator_home):
+        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:home_action(m),style='Accent.TButton' if m=='wizard' else 'TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
+    ttk.Label(home_panel,text='Empieza por Nuevo videojuego o continúa uno existente. Las herramientas avanzadas son opcionales.',wraplength=620,style='Muted.TLabel').pack(anchor='w',pady=(0,4))
     tools_status=tk.StringVar(value='');tools_label=ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650);tools_label.pack(anchor='w',pady=(4,0))
     # Allocate bottom controls before the flexible table so compact windows do not clip them.
     tools_label.pack_configure(side='bottom',before=home_tree.master,fill='x');shortcuts.pack_configure(side='bottom',before=home_tree.master);home_note.pack_configure(side='bottom',before=home_tree.master,fill='x')
@@ -1162,7 +1294,7 @@ def run(smoke=False):
     if smoke:
         root.update()
         assert work_mode.get()=='Guiado' and not nav_frame.winfo_ismapped()
-        assert len(shortcuts.winfo_children())==6
+        assert [b.cget('text') for b in shortcuts.winfo_children()]==['Nuevo videojuego','Continuar proyecto','Aprender con un ejemplo','Configuración inicial','Herramientas avanzadas']
         dialog=assistant_dialog();root.update()
         dialog.ux_fields['goal'].insert('1.0','Mejorar criaturas, niebla y escenarios')
         dialog.ux_fields['plan']();root.update()
@@ -1204,9 +1336,12 @@ def run(smoke=False):
         # Verify the actual home route before testing the existing modules.
         open_module('Inicio');root.update_idletasks()
         next(b for b in shortcuts.winfo_children() if b.cget('text')=='Nuevo videojuego').invoke();root.update()
-        wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Nuevo videojuego'))
-        assert wizard_window.winfo_ismapped()
+        wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Crear videojuego · Guía'))
+        assert wizard_window.winfo_ismapped() and 0<=wizard_window.journey_position.get()<=8
         wizard_window.destroy()
+        assert [b.cget('text') for b in shortcuts.winfo_children()]==[x[1] for x in creator_home]
+        next(b for b in shortcuts.winfo_children() if b.cget('text')=='Herramientas avanzadas').invoke()
+        assert work_mode.get()=='Profesional'
         # Exercise real command-center navigation and create callback without launching Godot.
         from unittest.mock import patch
         import tempfile

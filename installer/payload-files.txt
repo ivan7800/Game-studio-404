@@ -420,3 +420,7 @@ tests/art_bridge_browser.py
 installer/art_payload.py
 tests/test_art_payload.py
 MANUAL-INTEGRACION-UX-ARTE.md
+guided_progress.py
+GUIDED-CREATOR-404.md
+docs/black-signal-tutorial.html
+tests/guided_creator_qa.py

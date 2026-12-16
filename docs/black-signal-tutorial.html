@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BLACK SIGNAL 404 — Tutorial</title>
+<style>body{background:#101820;color:#d9e3dc;font:16px system-ui;margin:20px auto;max-width:760px;padding:0 12px}canvas{width:100%;max-width:640px;image-rendering:pixelated;background:#101820;border:1px solid #53685e}button{background:#253c3c;color:white;border:1px solid #708c80;padding:12px;margin:3px;cursor:pointer}p{line-height:1.5}button:focus-visible{outline:3px solid #f1c67b}</style>
+<h1>BLACK SIGNAL — 404</h1><p>Una estación de radio abandonada. Recupera tres señales y vuelve a la salida antes de que la oscuridad te alcance.</p>
+<canvas id="game" width="320" height="192" aria-label="Mapa de la estación"></canvas>
+<p id="status" role="status" aria-live="polite"></p><div><button data-d="0,-1">↑</button><button data-d="-1,0">←</button><button data-d="0,1">↓</button><button data-d="1,0">→</button><button id="reset">Reiniciar</button></div>
+<p>Flechas o WASD. Cada movimiento válido consume un turno. Recoge las señales ámbar y regresa al cuadrado verde. Evita la entidad roja.</p>
+<h2>Aprende a construirlo</h2><ol><li>Idea: investigar una señal imposible.</li><li>Diseño: movimiento por cuadrícula, tres objetos, amenaza y salida.</li><li>Tecnología: HTML y Canvas 2D, sin dependencias externas.</li><li>Arte: paleta nocturna, iluminación limitada y siluetas.</li><li>Mundo: modifica las paredes del mapa y las posiciones de las señales.</li><li>Prototipo: juega y comprueba victoria y derrota.</li><li>Producción: añade sonidos propios o una segunda sala en una copia.</li><li>Pruebas: paredes, reinicio, recogida única, victoria y derrota.</li><li>Publicación: revisa la copia, pruebas y licencias antes de autorizar.</li></ol>
+<script>
+'use strict';
+const map=['####################','#..................#','#..####.....####...#','#..................#','#......####........#','#..................#','#..####......###...#','#..................#','#.......####.......#','#..................#','#..................#','####################'];
+const c=document.getElementById('game'),ctx=c.getContext('2d'),status=document.getElementById('status');let p,e,signals,turn,end;
+function reset(){p=[1,1];e=[18,10];signals=[[8,2],[16,5],[4,9]];turn=0;end='';draw();}
+function same(a,b){return a[0]===b[0]&&a[1]===b[1]}
+function free(x,y){return map[y]?.[x]==='.'}
+function move(dx,dy){if(end||!free(p[0]+dx,p[1]+dy))return;p=[p[0]+dx,p[1]+dy];signals=signals.filter(s=>!same(s,p));turn++;
+if(same(p,e)){end='Derrota: la entidad te alcanzó.'}
+else if(!signals.length&&same(p,[1,1])){end='Victoria: las tres señales están recuperadas.'}
+else if(turn%3===0){const options=[[1,0],[-1,0],[0,1],[0,-1]].map(([x,y])=>[e[0]+x,e[1]+y]).filter(([x,y])=>free(x,y));options.sort((a,b)=>Math.abs(a[0]-p[0])+Math.abs(a[1]-p[1])-Math.abs(b[0]-p[0])-Math.abs(b[1]-p[1]));if(options.length)e=options[0];if(same(p,e))end='Derrota: la entidad te alcanzó.'}
+draw();}
+function tile(a,color){ctx.fillStyle=color;ctx.fillRect(a[0]*16+3,a[1]*16+3,10,10)}
+function draw(){for(let y=0;y<12;y++)for(let x=0;x<20;x++){ctx.fillStyle=map[y][x]==='#'?'#35474b':'#18272b';ctx.fillRect(x*16,y*16,16,16)}tile([1,1],'#78b58a');signals.forEach(s=>tile(s,'#e6b56c'));tile(e,'#b34c55');tile(p,'#c8dce2');status.textContent=end||('Señales: '+(3-signals.length)+'/3 · Turnos: '+turn);}
+document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>move(...b.dataset.d.split(',').map(Number))));document.getElementById('reset').addEventListener('click',reset);document.addEventListener('keydown',ev=>{const d={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]}[ev.key];if(d){ev.preventDefault();move(...d)}});reset();
+</script></html>

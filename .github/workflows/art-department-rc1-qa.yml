@@ -4,10 +4,15 @@ on:
     branches:
       - release/art-department-404-v0.9-rc1
       - release/game-studio-404-simplicity-rc1
+      - feature/guided-creator-404
     paths:
       - 'docs/visual-prompt-engine/**'
       - '.github/workflows/art-department-rc1-qa.yml'
       - 'gui.py'
+      - 'guided_progress.py'
+      - 'GUIDED-CREATOR-404.md'
+      - 'docs/black-signal-tutorial.html'
+      - 'tests/guided_creator_qa.py'
       - 'simplicity404.py'
       - 'art_bridge.py'
       - 'tests/*art*'
@@ -78,7 +83,7 @@ jobs:
           python visual-engine/release/run-browser-smoke.py visual-engine/browser-smoke.py
           for d in cinematic sprite vfx graphics unified; do python visual-engine/release/run-browser-smoke.py "visual-engine/$d/browser-smoke.py"; done
       - name: Integrated native to browser bridge
-        if: github.ref_name == 'release/game-studio-404-simplicity-rc1'
+        if: github.ref_name == 'release/game-studio-404-simplicity-rc1' || github.ref_name == 'feature/guided-creator-404'
         run: |
           python -m unittest discover -s tests -p test_art_bridge.py
           python -m unittest discover -s tests -p test_art_payload.py
@@ -93,7 +98,7 @@ jobs:
           if-no-files-found: error
 
   integrated-installer:
-    if: github.ref_name == 'release/game-studio-404-simplicity-rc1'
+    if: github.ref_name == 'release/game-studio-404-simplicity-rc1' || github.ref_name == 'feature/guided-creator-404'
     needs: acceptance
     runs-on: windows-2022
     timeout-minutes: 45
@@ -119,7 +124,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           python docs/visual-prompt-engine/visual-engine/release/prepare.py
           if ($LASTEXITCODE -ne 0) { throw 'Art package preparation failed' }
-          python installer/build.py --with-art "$env:RUNNER_TEMP/GAME-STUDIO-404-SIMPLICITY-RC1-Setup-x64.exe"
+          python installer/build.py --with-art "$env:RUNNER_TEMP/GAME-STUDIO-404-INTEGRATED-CANDIDATE-Setup-x64.exe"
           if ($LASTEXITCODE -ne 0) { throw 'Candidate build failed' }
       - name: Verify upgrade, bundled art browser and data-preserving uninstall
         shell: pwsh
@@ -136,7 +141,7 @@ jobs:
           Invoke-WebRequest "$base/SHA256SUMS.txt" -OutFile $sum
           $line = Get-Content $sum | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?GAME-STUDIO-404-PRO-2.0.0-rc.1-Setup-x64\.exe$' }
           if (!$line -or (Get-FileHash $old -Algorithm SHA256).Hash -ne ($line -split '\s+')[0]) { throw 'Old installer checksum mismatch' }
-          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-SIMPLICITY-RC1-Setup-x64.exe'
+          $setup = Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-INTEGRATED-CANDIDATE-Setup-x64.exe'
           $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\GAME-STUDIO-404-PRO'
           @('s','n','') | & $old
           if ($LASTEXITCODE -ne 0) { throw 'Old installer failed' }
@@ -155,6 +160,13 @@ jobs:
               & $python -X utf8 -m unittest discover -s tests -p $pattern
               if ($LASTEXITCODE -ne 0) { throw "Installed candidate tests failed: $pattern" }
             }
+            if ('${{ github.ref_name }}' -eq 'feature/guided-creator-404') {
+              foreach ($file in @('guided_progress.py','GUIDED-CREATOR-404.md','docs/black-signal-tutorial.html','tests/guided_creator_qa.py')) {
+                if (!(Test-Path $file -PathType Leaf)) { throw "Missing Guided Creator payload: $file" }
+              }
+              & $python -X utf8 tests/guided_creator_qa.py
+              if ($LASTEXITCODE -ne 0) { throw 'Installed Guided Creator acceptance failed' }
+            }
             & $python -X utf8 tests/art_bridge_browser.py
             if ($LASTEXITCODE -ne 0) { throw 'Installed art bridge browser failed' }
           } finally { Pop-Location }
@@ -166,12 +178,12 @@ jobs:
         run: |
           $out = Join-Path $env:RUNNER_TEMP 'simplicity-distribution'
           New-Item -ItemType Directory -Force $out | Out-Null
-          Copy-Item (Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-SIMPLICITY-RC1-Setup-x64.exe') $out
-          git archive --format=zip --prefix=GAME-STUDIO-404/ -o (Join-Path $out 'GAME-STUDIO-404-SIMPLICITY-RC1-source.zip') HEAD
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'GAME-STUDIO-404-INTEGRATED-CANDIDATE-Setup-x64.exe') $out
+          git archive --format=zip --prefix=GAME-STUDIO-404/ -o (Join-Path $out 'GAME-STUDIO-404-INTEGRATED-CANDIDATE-source.zip') HEAD
           if ($LASTEXITCODE -ne 0) { throw 'Source archive failed' }
           Get-ChildItem $out -File | ForEach-Object { (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant() + '  ' + $_.Name } | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: game-studio-simplicity-rc1-private-candidate
+          name: game-studio-integrated-private-candidate
           path: ${{ runner.temp }}/simplicity-distribution/
           if-no-files-found: error
