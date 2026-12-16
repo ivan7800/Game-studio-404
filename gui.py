@@ -20,6 +20,7 @@ import production_ui
 import team404_ui
 import simplicity404 as ux
 import art_bridge
+import guided_progress
 
 def run(smoke=False):
     art=art_bridge.ArtBridge()
@@ -100,14 +101,20 @@ def run(smoke=False):
             ('Pruebas','Ejecuta pruebas y corrige errores.','Evidencias actuales y bloqueos resueltos.', 'Quality Gate'),
             ('Publicación','Revisa versión, permisos y evidencias.','Plan aprobado; publicar requiere autorización.', 'GitHub Publisher'),
         )
-        position=tk.IntVar(value=0);heading=tk.StringVar();instructions=tk.StringVar();expected=tk.StringVar()
-        ttk.Label(frame,textvariable=context,wraplength=580).pack(anchor='w')
+        project=active
+        try:initial=guided_progress.load(project) if project else 0
+        except (ValueError,OSError) as exc:
+            win.destroy();messagebox.showerror('Progreso no legible',str(exc),parent=root);return
+        position=tk.IntVar(value=initial);heading=tk.StringVar();instructions=tk.StringVar();expected=tk.StringVar()
+        ttk.Label(frame,text='Proyecto: '+(project or 'Sin seleccionar · recorrido temporal'),wraplength=580).pack(anchor='w')
         ttk.Label(frame,textvariable=heading,style='Section.TLabel',wraplength=580).pack(anchor='w',pady=12)
         ttk.Label(frame,textvariable=instructions,wraplength=580,justify='left').pack(anchor='w',pady=8)
         ttk.Label(frame,textvariable=expected,wraplength=580,justify='left').pack(anchor='w',pady=8)
         ttk.Label(frame,text='Navegar no acredita resultados. Guarda tus entregas en las herramientas existentes.',wraplength=580,style='Muted.TLabel').pack(anchor='w',pady=8)
         def launch():
             if busy:return
+            if active!=project:
+                messagebox.showwarning('Proyecto cambiado','Cierra y vuelve a abrir la guía para el proyecto activo.',parent=win);return
             if position.get()==2:
                 start_wizard();return
             try:selected()
@@ -120,7 +127,12 @@ def run(smoke=False):
             heading.set(f'{i+1}/9 · {title}');instructions.set(body);expected.set('Resultado esperado: '+result)
             prev.state(['disabled'] if i==0 else ['!disabled']);nxt.state(['disabled'] if i==8 else ['!disabled'])
         def move(delta):
-            position.set(max(0,min(8,position.get()+delta)));render()
+            target=max(0,min(8,position.get()+delta))
+            try:
+                if project:guided_progress.save(project,target)
+            except (ValueError,OSError) as exc:
+                messagebox.showerror('No se pudo guardar',str(exc),parent=win);return
+            position.set(target);render()
         prev=ttk.Button(controls,text='Anterior',command=lambda:move(-1));prev.pack(side='left')
         nxt=ttk.Button(controls,text='Siguiente',command=lambda:move(1));nxt.pack(side='right')
         ttk.Button(frame,text='Cerrar guía',command=win.destroy).pack(anchor='e',pady=8)
@@ -130,6 +142,7 @@ def run(smoke=False):
     def home_action(m):
         if busy:return
         if m=='wizard':return production_journey()
+        if m=='Proyectos' and active:return production_journey()
         if m=='academy':return experience_ui.academy(root)
         if m=='advanced':
             work_mode.set('Profesional');apply_mode();return
@@ -1261,7 +1274,7 @@ def run(smoke=False):
         open_module('Inicio');root.update_idletasks()
         next(b for b in shortcuts.winfo_children() if b.cget('text')=='Nuevo videojuego').invoke();root.update()
         wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Crear videojuego · Guía'))
-        assert wizard_window.winfo_ismapped() and wizard_window.journey_position.get()==0
+        assert wizard_window.winfo_ismapped() and 0<=wizard_window.journey_position.get()<=8
         wizard_window.destroy()
         assert [b.cget('text') for b in shortcuts.winfo_children()]==[x[1] for x in creator_home]
         next(b for b in shortcuts.winfo_children() if b.cget('text')=='Herramientas avanzadas').invoke()
