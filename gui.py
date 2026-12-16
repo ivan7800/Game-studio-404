@@ -73,14 +73,28 @@ def run(smoke=False):
     metrics=[tk.StringVar(value='—') for _ in range(3)]
     for i,title in enumerate(('Proyectos registrados','Copias locales','Sin copia Git local')):
         f=ttk.Frame(home_metrics,padding=10,style='Metric.TFrame');f.grid(row=0,column=i,sticky='nsew',padx=(0,7) if i<2 else 0);home_metrics.columnconfigure(i,weight=1,uniform='metrics');ttk.Label(f,text=title,style='MetricCaption.TLabel').pack(anchor='w');ttk.Label(f,textvariable=metrics[i],style='Metric.TLabel').pack(anchor='w')
-    ttk.Label(home_panel,text='¿Qué vamos a crear hoy?',style='Section.TLabel').pack(anchor='w',pady=(2,6))
+    ttk.Label(home_panel,text='Crea tu videojuego',style='Section.TLabel').pack(anchor='w',pady=(2,6))
     home_tree=views.table(home_panel,[('name','Proyecto',210),('state','Estado local',155),('repo','Repositorio',210)],rows=4)
     for tag,color in [('local',palette['accent']),('review',palette['warning']),('pending',palette['muted']),('danger',palette['danger'])]:home_tree.tag_configure(tag,foreground=color)
     home_note=ttk.Label(home_panel,text='Selecciona un proyecto. Los estados describen la copia local, no la disponibilidad en GitHub.',style='Muted.TLabel',wraplength=620);home_note.pack(anchor='w',pady=(4,4))
     shortcuts=ttk.Frame(home_panel);shortcuts.pack(fill='x',pady=(0,8))
-    for i,(m,label,hint) in enumerate(ux.HOME):
-        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:start_wizard() if m=='wizard' else open_module(m),style='Accent.TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
-    ttk.Label(home_panel,text='Elige una tarea. Para encontrar otras herramientas, utiliza el asistente o cambia a Profesional.',wraplength=620,style='Muted.TLabel').pack(anchor='w',pady=(0,4))
+    creator_home = (
+        ('wizard', 'Nuevo videojuego', 'Crea una plantilla local.'),
+        ('Proyectos', 'Continuar proyecto', 'Selecciona un juego existente.'),
+        ('academy', 'Aprender con un ejemplo', 'Abre las lecciones existentes.'),
+        ('Configuración', 'Configuración inicial', 'Comprueba los requisitos.'),
+        ('advanced', 'Herramientas avanzadas', 'Muestra todos los departamentos.'),
+    )
+    def home_action(m):
+        if busy:return
+        if m=='wizard':return start_wizard()
+        if m=='academy':return experience_ui.academy(root)
+        if m=='advanced':
+            work_mode.set('Profesional');apply_mode();return
+        open_module(m)
+    for i,(m,label,hint) in enumerate(creator_home):
+        shortcuts.columnconfigure(i%3,weight=1,uniform='quick');ttk.Button(shortcuts,text=label,command=lambda m=m:home_action(m),style='Accent.TButton' if m=='wizard' else 'TButton').grid(row=i//3,column=i%3,sticky='ew',padx=3,pady=3)
+    ttk.Label(home_panel,text='Empieza por Nuevo videojuego o continúa uno existente. Las herramientas avanzadas son opcionales.',wraplength=620,style='Muted.TLabel').pack(anchor='w',pady=(0,4))
     tools_status=tk.StringVar(value='');tools_label=ttk.Label(home_panel,textvariable=tools_status,style='Muted.TLabel',wraplength=650);tools_label.pack(anchor='w',pady=(4,0))
     # Allocate bottom controls before the flexible table so compact windows do not clip them.
     tools_label.pack_configure(side='bottom',before=home_tree.master,fill='x');shortcuts.pack_configure(side='bottom',before=home_tree.master);home_note.pack_configure(side='bottom',before=home_tree.master,fill='x')
@@ -1207,6 +1221,9 @@ def run(smoke=False):
         wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Nuevo videojuego'))
         assert wizard_window.winfo_ismapped()
         wizard_window.destroy()
+        assert [b.cget('text') for b in shortcuts.winfo_children()]==[x[1] for x in creator_home]
+        next(b for b in shortcuts.winfo_children() if b.cget('text')=='Herramientas avanzadas').invoke()
+        assert work_mode.get()=='Profesional'
         # Exercise real command-center navigation and create callback without launching Godot.
         from unittest.mock import patch
         import tempfile
