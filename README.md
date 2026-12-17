@@ -1,4 +1,12 @@
-# GAME-STUDIO-404 · SIMPLICITY RC1 (candidata de integración privada)
+# GAME-STUDIO-404 PRO — GUIDED CREATOR EDITION 3.3.0 RC1
+
+**Versión preliminar publicada (no GOLD).** Crea proyectos sin GitHub, sigue nueve fases, guarda entregas de texto y reutiliza la idea en el prototipo web 2D. Instalador integrado con paquetes artísticos bloqueados, ZIP fuente, manual en español y SHA-256. Cinco workflows de aceptación superados; pendiente de firma digital, pruebas humanas de usabilidad y pruebas físicas Windows 11/Linux Mint.
+
+[Descarga oficial RC1](https://github.com/ivan7800/Game-studio-404/releases/tag/v3.3.0-rc.1) · [Manual Guided Creator](GUIDED-CREATOR-404.md) · [Evidencia de aceptación](https://github.com/ivan7800/Game-studio-404/actions/runs/50087174763) · [GitHub Pages](https://ivan7800.github.io/Game-studio-404/)
+
+## Historial de candidatas anteriores (referencia histórica)
+
+### GAME-STUDIO-404 · SIMPLICITY RC1 (candidata de integración privada)
 
 **Candidata no publicada.** TEAM-404, UX guiada y ART DEPARTMENT integrados en una rama de aceptación. Consulta [manual de integración](MANUAL-INTEGRACION-UX-ARTE.md). El contenido histórico de versiones siguientes no acredita esta candidata; CI conjunta e instalador pendientes. No GOLD.
 

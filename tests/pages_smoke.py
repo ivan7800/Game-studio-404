@@ -11,12 +11,13 @@ from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 REPO = "https://github.com/ivan7800/Game-studio-404"
-RELEASE = REPO + "/releases/download/v3.1.0-alpha.2/"
+RELEASE = REPO + "/releases/download/v3.3.0-rc.1/"
 ASSETS = {
-    "download-exe": "GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe",
-    "download-exe-secondary": "GAME-STUDIO-404-PRO-3.1.0-alpha.2-Setup-x64.exe",
-    "download-zip": "GAME-STUDIO-404-PRO-v3.1.0-alpha.2.zip",
+    "download-exe": "GAME-STUDIO-404-PRO-3.3.0-rc.1-Setup-x64.exe",
+    "download-exe-secondary": "GAME-STUDIO-404-PRO-3.3.0-rc.1-Setup-x64.exe",
+    "download-zip": "GAME-STUDIO-404-PRO-v3.3.0-rc.1.zip",
     "download-sha": "SHA256SUMS.txt",
+    "download-manual": "GUIDED-CREATOR-404.md",
 }
 
 @contextlib.contextmanager
@@ -42,7 +43,7 @@ def check(url):
                 try:
                     response = page.goto(url, wait_until="networkidle", timeout=25000)
                     assert response and response.ok
-                    assert "Web 2026-12-15.2" in page.locator("footer").inner_text()
+                    assert "Web 2026-12-17.1" in page.locator("footer").inner_text()
                     break
                 except Exception:
                     if attempt == 9:
@@ -62,9 +63,9 @@ def check(url):
                 assert page.locator(target).is_visible(), target
             for key, filename in ASSETS.items():
                 assert page.locator("#" + key).get_attribute("href") == RELEASE + filename
-            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v3.1.0-alpha.2"
+            assert page.locator("#release-notes").get_attribute("href") == REPO + "/releases/tag/v3.3.0-rc.1"
             assert page.locator(".card-link").count() == 9
-            assert "3.1 Alpha 2" in page.locator(".chip").inner_text()
+            assert "3.3.0 RC1" in page.locator(".chip").inner_text()
             assert page.locator("#godot").is_visible() and page.locator("#validation").is_visible()
             # Intercept the external navigation to validate the click target without
             # downloading/executing the EXE or relying on a third-party page layout.
@@ -88,7 +89,7 @@ def check(url):
                 page.wait_for_url(expected)
                 assert page.url == expected
                 page.unroute("https://github.com/**")
-            print(f"PASS: {width}x{height}, all internal anchors, 4 download controls, release, 9 manuals, 3 evidence links, image and layout")
+            print(f"PASS: {width}x{height}, all internal anchors, 5 download controls, release, 9 manuals, 3 evidence links, image and layout")
             context.close()
         browser.close()
 
