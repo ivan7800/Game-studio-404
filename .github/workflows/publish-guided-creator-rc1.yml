@@ -1,0 +1,58 @@
+name: Publish verified Guided Creator 3.3.0 RC1
+on:
+  push:
+    branches: [release/publish-guided-creator-3.3.0-rc1]
+    paths: [.github/workflows/publish-guided-creator-rc1.yml]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Confirm accepted commit and artifact
+        run: |
+          set -euo pipefail
+          gh api repos/$GH_REPO/compare/3435d86ca5a2987357f8ded3f5c8419d809c2927...f868e11ade53e27ac6140dffe08dbd6b24ac6488 --jq '.files | length' | grep -x 0
+          gh api repos/$GH_REPO/actions/runs/50087174763 --jq '.conclusion + " " + .head_sha' | grep -x 'success 3435d86ca5a2987357f8ded3f5c8419d809c2927'
+          gh api repos/$GH_REPO/actions/artifacts/17132251429 --jq '.workflow_run.head_sha + " " + .digest' | grep -x '3435d86ca5a2987357f8ded3f5c8419d809c2927 sha256:b09e10599449ce97a9692de2294d49ac8edf4133dc90b0abb245eb3f8231e871'
+          gh api repos/$GH_REPO/actions/artifacts/17132251429/zip > artifact.zip
+          echo 'b09e10599449ce97a9692de2294d49ac8edf4133dc90b0abb245eb3f8231e871  artifact.zip' | sha256sum -c
+          mkdir dist
+          unzip -q artifact.zip -d dist
+          cd dist
+          sha256sum -c SHA256SUMS.txt
+          python - <<'PY'
+          import pathlib, zipfile
+          expected={'GAME-STUDIO-404-PRO-3.3.0-rc.1-Setup-x64.exe','GAME-STUDIO-404-PRO-v3.3.0-rc.1.zip','GUIDED-CREATOR-404.md','SHA256SUMS.txt'}
+          assert {p.name for p in pathlib.Path('.').iterdir()}==expected
+          with open('GAME-STUDIO-404-PRO-3.3.0-rc.1-Setup-x64.exe','rb') as exe:
+              assert exe.read(2)==b'MZ'
+          with zipfile.ZipFile('GAME-STUDIO-404-PRO-v3.3.0-rc.1.zip') as archive:
+              assert archive.testzip() is None
+              assert b"VERSION = '3.3.0-rc.1'" in archive.read('GAME-STUDIO-404/studio.py')
+          PY
+      - name: Publish prerelease without replacing an existing release
+        run: |
+          set -euo pipefail
+          if gh release view v3.3.0-rc.1 >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.'
+            exit 1
+          fi
+          cat > notes.md <<'END'
+          GAME-STUDIO-404 PRO — Guided Creator Edition 3.3.0 RC1
+
+          - Local projects without a remote, nine guided phases, persistent text handoffs and idea reuse in the 2D web prototype.
+          - Integrated installer with locked artistic browser bundles; source ZIP, Spanish manual and SHA-256 sums.
+          - Automated acceptance passed for the exact candidate (3435d86); merged into main without file changes (f868e11).
+          - Windows runner installation, upgrade and data-preserving uninstall passed. Windows and Ubuntu automated acceptance, security and Godot export workflows passed.
+          - Unsigned installer. External engines/providers require separate setup. Human usability and physical Windows 11/Linux Mint testing remain pending. Not GOLD.
+          - Evidence: https://github.com/ivan7800/Game-studio-404/actions/runs/50087174763
+          END
+          gh release create v3.3.0-rc.1 dist/* --target f868e11ade53e27ac6140dffe08dbd6b24ac6488 --prerelease --title "GAME-STUDIO-404 PRO 3.3.0 RC1 — Guided Creator Edition" --notes-file notes.md
+          gh release view v3.3.0-rc.1 --json url,isPrerelease,isDraft,tagName,assets
