@@ -21,6 +21,7 @@ import team404_ui
 import simplicity404 as ux
 import art_bridge
 import guided_progress
+import guided_handoff
 
 def run(smoke=False):
     art=art_bridge.ArtBridge()
@@ -88,7 +89,7 @@ def run(smoke=False):
     )
     def production_journey():
         if busy:return
-        win=tk.Toplevel(root);win.title('Crear videojuego · Guía de producción');win.transient(root);win.geometry('680x520');win.minsize(580,450)
+        win=tk.Toplevel(root);win.title('Crear videojuego · Guía de producción');win.transient(root);win.geometry('780x700');win.minsize(650,620)
         frame=ttk.Frame(win,padding=18);frame.pack(fill='both',expand=True)
         phases=(
             ('Idea','Describe el juego, su público y objetivo.','Una idea revisada por ti.', 'Game Director'),
@@ -110,23 +111,74 @@ def run(smoke=False):
         ttk.Label(frame,textvariable=heading,style='Section.TLabel',wraplength=580).pack(anchor='w',pady=12)
         ttk.Label(frame,textvariable=instructions,wraplength=580,justify='left').pack(anchor='w',pady=8)
         ttk.Label(frame,textvariable=expected,wraplength=580,justify='left').pack(anchor='w',pady=8)
-        ttk.Label(frame,text='Navegar no acredita resultados. Guarda tus entregas en las herramientas existentes.',wraplength=580,style='Muted.TLabel').pack(anchor='w',pady=8)
+        delivery_status=tk.StringVar()
+        ttk.Label(frame,textvariable=delivery_status,wraplength=620,style='Muted.TLabel').pack(anchor='w')
+        ttk.Label(frame,text='Entrega de esta fase (resumen, resultado o referencias de archivos):').pack(anchor='w',pady=(6,2))
+        delivery=tk.Text(frame,height=6,wrap='word',undo=True)
+        delivery.pack(fill='both',expand=True)
+        def save_delivery():
+            if busy or active!=project or not project:return
+            try:
+                guided_handoff.save(project,position.get(),delivery.get('1.0','end-1c'))
+                delivery_status.set(guided_handoff.status(project,position.get())+' · Guardado local; no es una aprobación.')
+            except (ValueError,OSError) as exc:messagebox.showerror('Entrega',str(exc),parent=win)
+        def previous_delivery():
+            if not project or active!=project or position.get()==0:return
+            try:r=guided_handoff.load(project,position.get()-1)
+            except (ValueError,OSError) as exc:messagebox.showerror('Entrega',str(exc),parent=win);return
+            if not r:messagebox.showinfo('Entrega anterior','Todavía no hay una entrega anterior.',parent=win);return
+            popup=tk.Toplevel(win);popup.title('Entrega anterior · '+project);popup.geometry('650x420')
+            t=tk.Text(popup,wrap='word');t.pack(fill='both',expand=True);t.insert('1.0',r['text']);t.configure(state='disabled')
+            def copy():
+                root.clipboard_clear();root.clipboard_append(r['text'])
+            ttk.Button(popup,text='Copiar entrega anterior',command=copy).pack(fill='x')
+        delivery_actions=ttk.Frame(frame);delivery_actions.pack(fill='x')
+        save_button=ttk.Button(delivery_actions,text='Guardar entrega',command=save_delivery);save_button.pack(side='left')
+        previous_button=ttk.Button(delivery_actions,text='Ver entrega anterior',command=previous_delivery);previous_button.pack(side='left')
+        def paste_result():
+            if busy or active!=project or result_scope!=project or not project:return
+            delivery.insert('end',output.get('1.0','end-1c'))
+        paste_button=ttk.Button(delivery_actions,text='Traer último resultado',command=paste_result);paste_button.pack(side='left')
+        ttk.Label(frame,text='Registrar una entrega no verifica su calidad ni autoriza publicar.',wraplength=620,style='Muted.TLabel').pack(anchor='w')
+        def leave_changes():
+            if not project or delivery.cget('state')!='normal':return True
+            try:r=guided_handoff.load(project,position.get())
+            except (ValueError,OSError) as exc:messagebox.showerror('Entrega',str(exc),parent=win);return False
+            return delivery.get('1.0','end-1c')==(r['text'] if r else '') or messagebox.askyesno('Cambios sin guardar','¿Salir de esta fase sin guardar los cambios?',parent=win)
         def launch():
-            if busy:return
+            if busy or not leave_changes():return
             if active!=project:
                 messagebox.showwarning('Proyecto cambiado','Cierra y vuelve a abrir la guía para el proyecto activo.',parent=win);return
             if position.get()==2:
                 start_wizard();return
             try:selected()
             except ValueError as exc:messagebox.showwarning('Selecciona un proyecto',str(exc),parent=win);return
+            if position.get()==5:
+                try:idea=guided_handoff.load(project,0)
+                except (ValueError,OSError) as exc:messagebox.showerror('Idea',str(exc),parent=win);return
+                open_module('Game Factory');win.destroy()
+                if idea:creator_new(prefill=idea['text'])
+                return
             open_module(phases[position.get()][3]);win.destroy()
         ttk.Button(frame,text='Abrir herramienta de esta fase',command=launch,style='Accent.TButton').pack(fill='x',pady=8)
         controls=ttk.Frame(frame);controls.pack(fill='x',side='bottom')
         def render():
             i=position.get();title,body,result,_=phases[i]
             heading.set(f'{i+1}/9 · {title}');instructions.set(body);expected.set('Resultado esperado: '+result)
+            delivery.configure(state='normal');delivery.delete('1.0','end')
+            try:
+                record=guided_handoff.load(project,i) if project else None
+                if record:delivery.insert('1.0',record['text'])
+                delivery_status.set(guided_handoff.status(project,i) if project else 'Crea o selecciona un proyecto para guardar entregas.')
+            except (ValueError,OSError) as exc:
+                delivery_status.set('Entrega no legible: '+str(exc));delivery.configure(state='disabled')
+            if not project:delivery.configure(state='disabled')
+            save_button.state(['!disabled'] if project else ['disabled'])
+            previous_button.state(['!disabled'] if project and i else ['disabled'])
+            paste_button.state(['!disabled'] if project and result_scope==project else ['disabled'])
             prev.state(['disabled'] if i==0 else ['!disabled']);nxt.state(['disabled'] if i==8 else ['!disabled'])
         def move(delta):
+            if not leave_changes():return
             target=max(0,min(8,position.get()+delta))
             try:
                 if project:guided_progress.save(project,target)
@@ -135,7 +187,10 @@ def run(smoke=False):
             position.set(target);render()
         prev=ttk.Button(controls,text='Anterior',command=lambda:move(-1));prev.pack(side='left')
         nxt=ttk.Button(controls,text='Siguiente',command=lambda:move(1));nxt.pack(side='right')
-        ttk.Button(frame,text='Cerrar guía',command=win.destroy).pack(anchor='e',pady=8)
+        def close_guide():
+            if leave_changes():win.destroy()
+        win.protocol('WM_DELETE_WINDOW',close_guide)
+        ttk.Button(frame,text='Cerrar guía',command=close_guide).pack(anchor='e',pady=8)
         render()
         win.journey_position=position
         return win
@@ -195,7 +250,13 @@ def run(smoke=False):
         return win
     def home_action(m):
         if busy:return
-        if m=='wizard':return production_journey()
+        if m=='wizard':
+            name=simpledialog.askstring('Nuevo videojuego','Nombre del proyecto (letras, números, guiones; no requiere GitHub):',parent=root)
+            if not name:return
+            try:
+                studio.register_local(name);query.set('');state_filter.set('Todos');refresh();pick_project(name)
+            except (ValueError,OSError) as exc:messagebox.showerror('Nuevo videojuego',str(exc),parent=root);return
+            return production_journey()
         if m=='Proyectos' and active:return production_journey()
         if m=='Configuración':return guided_setup()
         if m=='academy':
@@ -225,8 +286,10 @@ def run(smoke=False):
         root.clipboard_clear();root.clipboard_append(output.get('1.0','end-1c'))
     ttk.Button(result_header,text='Copiar resultado',command=copy_output).pack(side='right')
     footer=ttk.Frame(shell);footer.pack(fill='x',pady=(8,0));status=tk.StringVar(value='Preparado');ttk.Label(footer,textvariable=status,style='Muted.TLabel').pack(side='left');progress=ttk.Progressbar(footer,mode='indeterminate',length=100);ttk.Label(footer,text='Local · Publicación bajo autorización',style='Muted.TLabel').pack(side='right',padx=10)
-    q=queue.Queue(); buttons=list(shortcuts.winfo_children()); busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False
-    def show(s):
+    q=queue.Queue(); buttons=list(shortcuts.winfo_children()); busy=False; data={'projects':[],'registered':0,'local':0}; active=None; syncing=False; result_scope=None
+    def show(s,keep_scope=False):
+        nonlocal result_scope
+        if not keep_scope:result_scope=None
         output.configure(state='normal'); output.delete('1.0','end'); output.insert('end',s); output.configure(state='disabled')
     def display_actions():
         m=section.get()
@@ -410,7 +473,7 @@ def run(smoke=False):
     def refresh():
         nonlocal data
         data=desktop.dashboard();urls=studio.catalog()
-        for p in data['projects']:p['url']=urls.get(p['project'],'').removeprefix('https://github.com/')
+        for p in data['projects']:p['url']=urls.get(p['project'],'').removeprefix('https://github.com/') or 'Solo local'
         for var,value in zip(metrics,(data['registered'],data['local'],data['registered']-data['local'])):var.set(str(value))
         try:
             diag=desktop.diagnostics();e=diag['executables']
@@ -421,9 +484,10 @@ def run(smoke=False):
         if active is None or active not in box.get(0,'end'):raise ValueError('Selecciona un proyecto visible en el panel lateral.')
         return active
     def task(label,fn,*,scope=None):
-        nonlocal busy
+        nonlocal busy,result_scope
         if busy:return
-        busy=True;status.set(label);result_title.set(label+' · '+(scope or active or 'Sin proyecto activo'));show('Operación en curso…');progress.pack(side='right');progress.start(12)
+        result_scope=scope or active
+        busy=True;status.set(label);result_title.set(label+' · '+(scope or active or 'Sin proyecto activo'));show('Operación en curso…',keep_scope=True);progress.pack(side='right');progress.start(12)
         for b in buttons:b.state(['disabled'])
         search.state(['disabled']);filters.state(['disabled']);box.configure(state='disabled');home_tree.state(['disabled'])
         def worker():
@@ -431,9 +495,11 @@ def run(smoke=False):
             except Exception as e:q.put((False,str(e)))
         threading.Thread(target=worker,daemon=True).start()
     def poll():
-        nonlocal busy
+        nonlocal busy,result_scope
         try:
-            ok,s=q.get_nowait();show(s);status.set('Operación finalizada; consulta el resultado' if ok else 'Error: consulta el resultado');busy=False;progress.stop();progress.pack_forget()
+            ok,s=q.get_nowait();show(s,keep_scope=True);
+            if not ok:result_scope=None
+            status.set('Operación finalizada; consulta el resultado' if ok else 'Error: consulta el resultado');busy=False;progress.stop();progress.pack_forget()
             for b in buttons:b.state(['!disabled'])
             search.state(['!disabled']);filters.state(['!disabled']);box.configure(state='normal');home_tree.state(['!disabled'])
             if section.get()=='Inicio':open_module('Proyectos')
@@ -495,6 +561,10 @@ def run(smoke=False):
         if not n:return
         u=simpledialog.askstring('Proyecto','URL HTTPS de GitHub:',parent=root)
         if not u:return
+        if studio.catalog().get(n)=='' and messagebox.askyesno('Vincular repositorio','¿Vincular este proyecto local a la URL indicada? No se clona ni publica.',parent=root):
+            try:studio.attach_remote(n,u);refresh()
+            except (ValueError,OSError) as exc:messagebox.showerror('Proyecto',str(exc),parent=root)
+            return
         if studio.main(['add',n,u])==0:refresh()
         else:messagebox.showerror('Proyecto','Nombre o URL no válidos o duplicados.')
     def confirmed(label,fn):
@@ -654,7 +724,7 @@ def run(smoke=False):
     button(tool_panel,'Estado Git local',local_git)
     button(tool_panel,'Crear rama local',local_branch)
     button(tool_panel,'Consultar GitHub remoto',remote_git)
-    button(tool_panel,'Añadir repositorio',add); button(tool_panel,'Clonar copia local',lambda:project_task('Clonando…',studio.clone)); button(tool_panel,'Auditar / inventario',lambda:project_task('Auditando…',lambda n:json.dumps(studio.audit(n)[0],ensure_ascii=False,indent=2))); button(tool_panel,'Abrir GitHub',lambda:project_task('Abriendo GitHub…',lambda n:studio.webbrowser.open(studio.catalog()[n])))
+    button(tool_panel,'Añadir repositorio',add); button(tool_panel,'Clonar copia local',lambda:project_task('Clonando…',studio.clone)); button(tool_panel,'Auditar / inventario',lambda:project_task('Auditando…',lambda n:json.dumps(studio.audit(n)[0],ensure_ascii=False,indent=2))); button(tool_panel,'Abrir GitHub',lambda:project_task('Abriendo GitHub…',lambda n:studio.webbrowser.open(studio.repo_url(studio.catalog()[n]))))
     def mcp_tools():
         cfg=desktop.preferences()['mcp_config']
         if not cfg: messagebox.showerror('MCP','Configura primero el launcher MCP.'); return
@@ -1167,12 +1237,12 @@ def run(smoke=False):
         listing.bind('<<ListboxSelect>>',display)
         if records: listing.selection_set(0); display()
     button(tool_panel,'Abrir Game Factory',factory_window)
-    def creator_new():
+    def creator_new(prefill=None):
         try: n=selected()
         except ValueError as e:messagebox.showerror('AI Game Creator',str(e),parent=root);return
         title=simpledialog.askstring('AI Game Creator','Título del nuevo prototipo:',parent=root)
         if not title:return
-        description=simpledialog.askstring('Idea del juego','Describe el mundo, género y objetivo (máximo 1600 caracteres):',parent=root)
+        description=simpledialog.askstring('Idea del juego','Describe el mundo, género y objetivo (máximo 1600 caracteres):',parent=root,initialvalue=(prefill or '')[:1600])
         if not description:return
         try: plan=ai_creator.suggest(title,description)
         except ValueError as e:messagebox.showerror('AI Game Creator',str(e),parent=root);return
@@ -1335,10 +1405,18 @@ def run(smoke=False):
             for b in panels[m].winfo_children():assert b.winfo_ismapped(),(m,b.cget('text'))
         # Verify the actual home route before testing the existing modules.
         open_module('Inicio');root.update_idletasks()
-        next(b for b in shortcuts.winfo_children() if b.cget('text')=='Nuevo videojuego').invoke();root.update()
+        with patch.object(simpledialog,'askstring',return_value='Nuevo-Smoke'):
+            next(b for b in shortcuts.winfo_children() if b.cget('text')=='Nuevo videojuego').invoke();root.update()
+        assert active=='Nuevo-Smoke' and studio.catalog()[active]==''
         wizard_window=next(w for w in root.winfo_children() if isinstance(w,tk.Toplevel) and w.title().startswith('Crear videojuego · Guía'))
         assert wizard_window.winfo_ismapped() and 0<=wizard_window.journey_position.get()<=8
-        wizard_window.destroy()
+        frame=wizard_window.winfo_children()[0]
+        field=next(w for w in frame.winfo_children() if isinstance(w,tk.Text))
+        field.insert('1.0','Idea de prueba local')
+        actions=next(w for w in frame.winfo_children() if isinstance(w,ttk.Frame) and any(isinstance(b,ttk.Button) and b.cget('text')=='Guardar entrega' for b in w.winfo_children()))
+        next(b for b in actions.winfo_children() if b.cget('text')=='Guardar entrega').invoke()
+        assert guided_handoff.load('Nuevo-Smoke',0)['text']=='Idea de prueba local'
+        wizard_window.destroy();pick_project(first)
         assert [b.cget('text') for b in shortcuts.winfo_children()]==[x[1] for x in creator_home]
         next(b for b in shortcuts.winfo_children() if b.cget('text')=='Herramientas avanzadas').invoke()
         assert work_mode.get()=='Profesional'

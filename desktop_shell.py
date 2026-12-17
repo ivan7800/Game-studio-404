@@ -35,7 +35,7 @@ GROUPS = (
     ('INTELIGENCIA Y CALIDAD', ('Agent Engine','Playtest','OMEGA Lab','Quality Gate','GitHub Publisher')),
     ('SISTEMA', ('Configuración',)),
 )
-STATUS_LABELS = {'LOCAL':'Copia local','DIRECTORIO EXISTENTE':'Carpeta sin Git','SIN CLONAR':'Sin clonar','RUTA INSEGURA':'Ruta insegura'}
+STATUS_LABELS = {'SOLO LOCAL':'Proyecto sin remoto','LOCAL':'Copia local','DIRECTORIO EXISTENTE':'Carpeta sin Git','SIN CLONAR':'Sin clonar','RUTA INSEGURA':'Ruta insegura'}
 REPORT_KINDS = {
     'quality': ('Control de calidad', ('quality',), 'report.json'),
     'playtest': ('Playtest web', ('playtests',), 'report.json'),

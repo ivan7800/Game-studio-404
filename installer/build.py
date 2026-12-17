@@ -24,7 +24,7 @@ def payload_paths(root=ROOT):
         yield name,src
 
 
-def build(output, *, with_art=False):
+def build(output, *, with_art=True):
     entries=list(payload_paths())
     if with_art:
         from installer.art_payload import payload
@@ -43,7 +43,7 @@ if __name__=='__main__':
     import argparse
     sys.path.insert(0,str(ROOT))
     parser=argparse.ArgumentParser()
-    parser.add_argument("output",nargs="?",type=Path,default=ROOT.parent/'GAME-STUDIO-404-PRO-3.2.0-alpha.2-Setup-x64.exe')
-    parser.add_argument("--with-art",action="store_true",help="Include verified locked browser bundles and licenses")
+    parser.add_argument("output",nargs="?",type=Path,default=ROOT.parent/'GAME-STUDIO-404-PRO-3.3.0-rc.1-Setup-x64.exe')
+    parser.add_argument("--with-art",action="store_true",default=True,help="Included by default: verified locked browser bundles and licenses")
     args=parser.parse_args()
     build(args.output.resolve(),with_art=args.with_art)

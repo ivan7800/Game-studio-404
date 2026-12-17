@@ -39,7 +39,7 @@ def plan_import(raw, home=studio.HOME):
         raise ValueError('Introduce entre 1 y 100 URL HTTPS de GitHub.')
     catalog_path(home)
     current=studio.catalog(home)
-    known={canonical(v).casefold() for v in current.values()}
+    known={canonical(v).casefold() for v in current.values() if v}
     names={k.casefold() for k in current}
     additions={}; skipped=[]
     for value in urls:

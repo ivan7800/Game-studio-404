@@ -36,10 +36,11 @@ def set_mcp_config(path,home=studio.HOME):
 
 def dashboard(home=studio.HOME):
     projects=[]
-    for name in studio.catalog(home):
+    catalog=studio.catalog(home)
+    for name in catalog:
         try:
             p=studio.project_path(name,home)
-            status='LOCAL' if (p/'.git').exists() else ('DIRECTORIO EXISTENTE' if p.exists() else 'SIN CLONAR')
+            status='LOCAL' if (p/'.git').exists() else ('SOLO LOCAL' if not catalog[name] else ('DIRECTORIO EXISTENTE' if p.exists() else 'SIN CLONAR'))
         except ValueError: status='RUTA INSEGURA'
         projects.append({'project':name,'status':status})
     return {'version':studio.VERSION,'home':str(home),'registered':len(projects),'local':sum(p['status']=='LOCAL' for p in projects),'projects':projects}
