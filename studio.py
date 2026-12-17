@@ -12,7 +12,7 @@ import sys
 import tempfile
 import webbrowser
 
-VERSION = '3.2.0-alpha.2'
+VERSION = '3.3.0-rc.1'
 ENGINE_COMMIT = '12f7e671c7db48ec2e55f2d1d1e81435d21e82ed'
 UPSTREAM = 'https://github.com/WhiteTowerAI/ohmygame.git'
 HOME = Path(os.environ.get('GAME_STUDIO_HOME', str(Path.home() / 'GAME-STUDIO-404'))).expanduser().resolve()
@@ -47,9 +47,36 @@ def catalog(home=HOME):
         data=json.loads(p.read_text(encoding='utf-8'))
         if not isinstance(data,dict) or not all(isinstance(k,str) and isinstance(v,str) for k,v in data.items()):
             raise ValueError('Catálogo inválido; no se ha sobrescrito.')
-        for k,v in data.items(): valid_name(k); repo_url(v)
+        for k,v in data.items():
+            valid_name(k)
+            if v: repo_url(v)
+        if len({k.casefold() for k in data})!=len(data): raise ValueError("Catálogo con nombres ambiguos.")
         return data
     return {n:f'https://github.com/ivan7800/{n}' for n in REPOS}
+
+def register_local(name,home=HOME):
+    """Register a local-only creative workspace; no fake remote or Git writes."""
+    valid_name(name)
+    home=Path(home)
+    p=home/'catalog.json'
+    if any(linked(q) for q in (p,*p.parents)):
+        raise ValueError("Catálogo enlazado.")
+    c=catalog(home)
+    if any(k.casefold()==name.casefold() for k in c) or project_path(name,home).exists() or any((home/q/name).exists() or linked(home/q/name) for q in ('creative','guided-creator')):
+        raise ValueError("Nombre o carpeta ya existente.")
+    write_json(p,{**c,name:""})
+    return name
+
+def attach_remote(name,url,home=HOME):
+    valid_name(name); url=repo_url(url)
+    p=home/'catalog.json'
+    if any(linked(q) for q in (p,*p.parents)):
+        raise ValueError("Catálogo enlazado.")
+    c=catalog(home)
+    if name not in c or c[name]!="": raise ValueError("No es un proyecto exclusivamente local.")
+    if any(v.rstrip('/').removesuffix('.git').casefold()==url.removesuffix('.git').casefold() for v in c.values() if v):
+        raise ValueError("Repositorio ya registrado.")
+    write_json(p,{**c,name:url})
 
 def linked(path):
     """Reject symlinks, junctions and other Windows reparse points (Python 3.11+)."""

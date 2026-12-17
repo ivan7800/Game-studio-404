@@ -30,7 +30,7 @@ def canonical(url):
     return swarm_bridge.canonical(url).casefold()
 
 def local_inventory(name, url, home):
-    row = {"project":name,"repository":studio.repo_url(url),"local":"NOT_CLONED",
+    row = {"project":name,"repository":studio.repo_url(url) if url else None,"local":"NOT_CLONED" if url else "LOCAL_ONLY",
            "commit":None,"dirty":None,"origin_matches":None,"engines":[]}
     try:
         root=studio.project_path(name,home)
@@ -47,6 +47,9 @@ def local_inventory(name, url, home):
             if p.is_file() and not studio.linked(p):
                 row["engines"].append(engine)
         if not (root/".git").is_dir() or studio.linked(root/".git"):
+            return row
+        if not url:
+            row["local"]="LOCAL_ONLY"
             return row
         origin=studio.git(["config","--local","--get","remote.origin.url"],root,timeout=10)
         row["origin_matches"]=canonical(origin)==canonical(url)
@@ -68,7 +71,7 @@ def inventory(home=studio.HOME):
     services=[]
     for name,role,capability,adapter in SERVICES:
         repo="https://github.com/ivan7800/"+name
-        matches=[row["project"] for row in projects if canonical(row["repository"])==canonical(repo)]
+        matches=[row["project"] for row in projects if row["repository"] and canonical(row["repository"])==canonical(repo)]
         services.append({"repository":repo,"role":role,"capability":capability,"adapter":adapter,
                          "registered_projects":matches,"remote_status":"NOT_CHECKED"})
     return {"schema":1,"format":"404-ecosystem-inventory-v1",

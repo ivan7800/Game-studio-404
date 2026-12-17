@@ -424,3 +424,5 @@ guided_progress.py
 GUIDED-CREATOR-404.md
 docs/black-signal-tutorial.html
 tests/guided_creator_qa.py
+guided_handoff.py
+tests/test_guided_handoff.py

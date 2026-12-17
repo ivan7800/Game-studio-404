@@ -1,11 +1,11 @@
 # GAME-STUDIO-404 — GUIDED CREATOR EDITION
-Manual de usuario en castellano · candidata de desarrollo, no release certificada.
+Manual de usuario en castellano · 3.3.0-rc.1 · candidata, no release certificada.
 
 ## Empieza aquí
 1. Abre Configuración inicial. Selecciona Godot, Web o IA opcional. Lee el diagnóstico y abre la herramienta recomendada. Detectar un ejecutable no verifica su versión ni su autenticación.
 2. Pulsa Aprender con un ejemplo. BLACK SIGNAL es un HTML local: recupera tres señales y vuelve a la salida evitando la entidad. Usa flechas, WASD o botones. Reinicia para repetir. Si falta el HTML, se abre la academia anterior.
-3. Pulsa Nuevo videojuego para abrir la guía. Si no tienes proyecto registrado, la navegación es temporal. Para crear una plantilla, avanza a Tecnología y abre el asistente existente. Revisa nombre, tipo y carpeta antes de confirmar. Una plantilla no equivale a un juego acabado.
-4. Para trabajar con herramientas que requieren proyecto, regístralo desde Proyectos (Continuar proyecto sin selección). Añadir repositorio requiere una URL HTTPS de GitHub; clonar es una operación separada. Selecciona el proyecto en la cartera. No se registra automáticamente una plantilla local por abrir la guía.
+3. Pulsa Nuevo videojuego e introduce un nombre único, sin URL de GitHub. Se crea una identidad local en el catálogo, no un repositorio remoto. Guarda la idea en la fase 1. Para Godot, usa Tecnología y revisa nombre, tipo y carpeta; para web 2D, en Prototipo se recupera la idea guardada y se propone un borrador editable.
+4. Las herramientas de creación local pueden usar esa identidad. Git, TEAM, QA de publicación y SWARM pueden exigir un checkout limpio con remoto coincidente. En Proyectos → Añadir repositorio puedes vincular explícitamente un proyecto local a una URL real; no clona ni publica. La plantilla Godot sigue en la carpeta elegida, separada del catálogo.
 5. Con el proyecto seleccionado, pulsa Continuar proyecto. Se recupera el último paso guardado. Cierra y vuelve a abrir la guía si cambias de proyecto.
 
 ## Las nueve fases
@@ -21,7 +21,7 @@ Manual de usuario en castellano · candidata de desarrollo, no release certifica
 | 8 Pruebas | Control de calidad | Informes, errores y regresión |
 | 9 Publicación | Versiones y GitHub | Plan de lanzamiento y autorización |
 
-Anterior y Siguiente cambian el cursor, no aprueban entregas. Abrir herramienta lleva a la pantalla existente; vuelve a Inicio para continuar. La fase Tecnología abre el asistente de creación existente. No hay transferencia automática de entregas ni bloqueo por dependencias entre fases en esta candidata.
+Anterior y Siguiente cambian el cursor, no aprueban entregas. En cada fase, escribe o pega el resultado y pulsa Guardar entrega. Tras una operación de ese mismo proyecto, vuelve a Inicio → Continuar proyecto → Traer último resultado. Ver entrega anterior permite leer y copiar el contexto guardado. La fase Prototipo utiliza directamente el texto de la idea (hasta 1600 caracteres, editable en el diálogo) para el generador 2D. Si cambias una entrega previa, las posteriores indican que debes revisar el contexto; si falta una entrega previa, se indica. No es una aprobación ni un bloqueo de calidad. Los archivos binarios y proyectos Godot se gestionan en sus herramientas originales. No se transfieren automáticamente todos los formatos.
 
 ## Herramientas y seguridad
 - Herramientas avanzadas activa el modo Profesional. El selector lateral permite volver a Guiado o elegir Experto.
@@ -32,4 +32,4 @@ Anterior y Siguiente cambian el cursor, no aprueban entregas. Abrir herramienta 
 - Publicar requiere revisar rama, commit, pruebas obligatorias y autorización. No se publica automáticamente desde la guía.
 
 ## Estado y aceptación
-Fases 1–6: implementación inicial, pendiente de pruebas integrales. Pendientes: transferencia de entregas, flujo de creación sin registro previo, pruebas de usabilidad humana, regresión en Windows y Linux, inclusión de tutorial y manual en instalador, actualización de descarga y Pages. No declarar GOLD sin evidencia. La documentación técnica anterior se conserva como referencia.
+La candidata incluye registro sin remoto, entregas de texto por fase y reutilización de idea para prototipo web. Prueba reproducible: tests/test_guided_handoff.py genera LA ESTACIÓN SIN MAREA, verifica la exportación y recorre los tres niveles con el motor Node (no un jugador humano). Pendientes: usabilidad humana, pruebas físicas Windows 11 y Linux Mint, aceptación CI del instalador completo y publicación. El instalador requiere preparar las dependencias artísticas bloqueadas antes de compilar; los motores y proveedores externos no se incluyen. No declarar GOLD sin evidencia. La documentación técnica anterior se conserva como referencia.
